@@ -36,9 +36,10 @@ def hnum(s):
 CASTELLI = ["Città di San Marino", "Borgo Maggiore", "Serravalle", "Domagnano", "Faetano",
             "Fiorentino", "Montegiardino", "Chiesanuova", "Acquaviva"]
 
-ROAD_W = {"motorway": 3, "trunk": 3, "primary": 3, "secondary": 3, "tertiary": 2,
-          "motorway_link": 2, "trunk_link": 2, "primary_link": 2, "secondary_link": 2, "tertiary_link": 2,
-          "unclassified": 2, "residential": 2, "living_street": 2, "road": 2, "service": 1, "busway": 2}
+# larghezze in tessere (6 m l'una): più larghe del vero per rendere le strade guidabili
+ROAD_W = {"motorway": 5, "trunk": 5, "primary": 4, "secondary": 4, "tertiary": 3,
+          "motorway_link": 3, "trunk_link": 3, "primary_link": 3, "secondary_link": 3, "tertiary_link": 3,
+          "unclassified": 3, "residential": 3, "living_street": 3, "road": 3, "service": 2, "busway": 3}
 PATHS = {"footway", "path", "steps", "cycleway", "bridleway", "corridor"}
 
 
@@ -275,9 +276,9 @@ def main(src, out):
         if hw in PATHS:
             order.append((0, P, 1, pts, name))
         elif hw == "track":
-            order.append((1, DIRT, 1, pts, name))
+            order.append((1, DIRT, 2, pts, name))
         elif hw == "pedestrian":
-            order.append((2, Q, 2, pts, name))
+            order.append((2, Q, 3, pts, name))
         elif hw in ROAD_W:
             order.append((3 + ROAD_W[hw], R, ROAD_W[hw], pts, name))
     for pr, v, w, pts, name in sorted(order, key=lambda o: o[0]):
