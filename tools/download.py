@@ -7,13 +7,30 @@ import sys, time, urllib.request, urllib.parse, os
 
 BBOX = "43.888,12.395,43.996,12.525"  # sud, ovest, nord, est
 QUERY = f"""
-[out:xml][timeout:600][maxsize:1073741824][bbox:{BBOX}];
+[out:xml][timeout:300][maxsize:536870912][bbox:{BBOX}];
 (
-  way;
-  node[~"."~"."];
+  way[highway];
+  way[building];
+  way[landuse];
+  way[natural];
+  way[leisure];
+  way[amenity];
+  way[waterway];
+  way[barrier];
+  way[historic];
+  way[aerialway];
+  way[railway];
+  way[place];
+  way[man_made];
+  node[place];
+  node[amenity];
+  node[historic];
+  node[tourism];
+  node[aerialway];
+  node[leisure];
+  node[shop~"supermarket|mall"];
   rel[type=multipolygon];
-  rel[boundary=administrative][admin_level=2]["ISO3166-1"="SM"];
-  rel[boundary=administrative][admin_level~"^(8|9)$"];
+  rel[boundary=administrative][admin_level~"^(2|8)$"]["name"~"San Marino|Borgo Maggiore|Serravalle|Domagnano|Faetano|Fiorentino|Montegiardino|Chiesanuova|Acquaviva"];
 );
 (._;>;);
 out;
@@ -34,7 +51,7 @@ def main(out):
             try:
                 print("Scarico da", url, flush=True)
                 req = urllib.request.Request(url, data=data, headers={"User-Agent": "titano-97-map-builder/1.0"})
-                with urllib.request.urlopen(req, timeout=900) as r, open(out, "wb") as f:
+                with urllib.request.urlopen(req, timeout=420) as r, open(out, "wb") as f:
                     n = 0
                     while True:
                         b = r.read(1 << 20)
