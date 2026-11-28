@@ -1,0 +1,351 @@
+"""Trasforma i dati OpenStreetMap di San Marino nella mappa a tessere di Titano '97.
+
+Uso: python tools/build_map.py data_raw/sm.osm data
+
+Scrive in data/:
+  t.bin.gz  tipo di tessera (uint8)        vedi TIPI qui sotto
+  h.bin.gz  piani (bit 0-3) + stile (bit 4-7) degli edifici (uint8)
+  s.bin.gz  id della via (uint16, 0 = senza nome)
+  z.bin.gz  castello (uint8, 0 = fuori)
+  meta.json dimensioni, proiezione, nomi di vie e castelli, luoghi
+"""
+import sys, os, json, gzip, math, re, hashlib
+import numpy as np
+from PIL import Image, ImageDraw
+import osmium
+
+# Tipi di tessera (devono combaciare con index.html)
+G, R, S, B, T, K, P, WT, Q, F, FARM, WATER, PARK, WOOD, WALL, DIRT, URB, GARD, CEM = range(19)
+
+MPT = 6.0  # metri per tessera
+LON0, LON1, LAT0, LAT1 = 12.395, 12.525, 43.888, 43.996
+COSL = math.cos(math.radians((LAT0 + LAT1) / 2))
+W = int((LON1 - LON0) * COSL * 111320 / MPT)
+H = int((LAT1 - LAT0) * 110540 / MPT)
+SS = 2  # sovracampionamento per i poligoni
+
+
+def proj(lon, lat):
+    return ((lon - LON0) * COSL * 111320 / MPT, (LAT1 - lat) * 110540 / MPT)
+
+
+def hnum(s):
+    return int(hashlib.md5(str(s).encode()).hexdigest()[:8], 16)
+
+
+CASTELLI = ["Città di San Marino", "Borgo Maggiore", "Serravalle", "Domagnano", "Faetano",
+            "Fiorentino", "Montegiardino", "Chiesanuova", "Acquaviva"]
+
+ROAD_W = {"motorway": 3, "trunk": 3, "primary": 3, "secondary": 3, "tertiary": 2,
+          "motorway_link": 2, "trunk_link": 2, "primary_link": 2, "secondary_link": 2, "tertiary_link": 2,
+          "unclassified": 2, "residential": 2, "living_street": 2, "road": 2, "service": 1, "busway": 2}
+PATHS = {"footway", "path", "steps", "cycleway", "bridleway", "corridor"}
+
+
+class Raccolta(osmium.SimpleHandler):
+    def __init__(self):
+        super().__init__()
+        self.roads, self.lines, self.polys, self.blds, self.pois, self.zones, self.border = [], [], [], [], [], [], []
+        self.places, self.funivia = [], []
+
+    def node(self, n):
+        t = n.tags
+        name = t.get("name")
+        if not n.location.valid():
+            return
+        x, y = proj(n.location.lon, n.location.lat)
+        if "place" in t and name and t["place"] in ("town", "village", "hamlet", "suburb", "neighbourhood", "quarter", "locality", "isolated_dwelling"):
+            self.places.append([name, round(x, 1), round(y, 1), t["place"]])
+        k = kind(t)
+        if k:
+            self.pois.append({"n": name or "", "k": k, "x": round(x, 1), "y": round(y, 1)})
+
+    def way(self, w):
+        t = w.tags
+        try:
+            pts = [proj(n.lon, n.lat) for n in w.nodes if n.location.valid()]
+        except osmium.InvalidLocationError:
+            return
+        if len(pts) < 2:
+            return
+        hw = t.get("highway")
+        if hw and t.get("area") != "yes":
+            self.roads.append((hw, pts, t.get("name", ""), t.get("tunnel", "no") != "no", t.get("surface", "")))
+        if t.get("natural") == "cliff":
+            self.lines.append(("cliff", pts))
+        if t.get("barrier") in ("city_wall", "wall") or t.get("historic") in ("citywalls", "city_walls"):
+            if t.get("barrier") == "city_wall" or t.get("historic") in ("citywalls", "city_walls"):
+                self.lines.append(("citywall", pts))
+        if t.get("waterway") in ("river", "stream", "canal"):
+            self.lines.append(("river" if t["waterway"] == "river" else "stream", pts))
+        if t.get("aerialway") in ("cable_car", "gondola"):
+            self.funivia.append([[round(a, 1), round(b, 1)] for a, b in pts])
+        if t.get("railway") in ("abandoned", "disused", "rail", "narrow_gauge") and t.get("tunnel", "no") == "no":
+            self.lines.append(("rail", pts))
+
+    def area(self, a):
+        t = a.tags
+        rings = []
+        try:
+            for outer in a.outer_rings():
+                o = [proj(n.lon, n.lat) for n in outer]
+                inn = [[proj(n.lon, n.lat) for n in inner] for inner in a.inner_rings(outer)]
+                rings.append((o, inn))
+        except osmium.InvalidLocationError:
+            return
+        if not rings:
+            return
+        name = t.get("name", "")
+        cx = sum(p[0] for p in rings[0][0]) / len(rings[0][0])
+        cy = sum(p[1] for p in rings[0][0]) / len(rings[0][0])
+        if t.get("boundary") == "administrative":
+            lvl = t.get("admin_level")
+            if lvl == "2" and t.get("ISO3166-1") == "SM":
+                self.border = [[[round(x, 1), round(y, 1)] for x, y in o] for o, _ in rings]
+            elif lvl == "8" and name in CASTELLI:
+                self.zones.append((name, rings))
+            return
+        k = kind(t)
+        if k:
+            self.pois.append({"n": name, "k": k, "x": round(cx, 1), "y": round(cy, 1)})
+        if "building" in t and t.get("building") not in ("no", "roof") and t.get("location") != "underground":
+            self.blds.append((rings, building_style(t, a.orig_id(), cx, cy), name))
+            return
+        code = land_code(t)
+        if code is not None:
+            self.polys.append((code[0], code[1], rings))
+
+
+def kind(t):
+    a = t.get("amenity")
+    if a in ("hospital", "police", "fuel", "townhall", "bus_station", "parking", "pharmacy", "bar", "restaurant", "cafe", "place_of_worship", "fire_station", "bank"):
+        return a
+    if t.get("healthcare") == "hospital":
+        return "hospital"
+    h = t.get("historic")
+    if h in ("castle", "fort", "tower", "monument", "city_gate"):
+        return h
+    if t.get("man_made") == "tower" and t.get("tower:type") in ("defensive", None):
+        return "tower"
+    if t.get("tourism") in ("attraction", "viewpoint", "museum", "hotel"):
+        return t["tourism"]
+    if t.get("leisure") == "stadium":
+        return "stadium"
+    if t.get("aerialway") == "station":
+        return "aerialway"
+    if t.get("public_transport") == "station" or t.get("highway") == "bus_stop":
+        return "bus"
+    if t.get("shop") in ("supermarket", "mall", "department_store"):
+        return "shop"
+    if t.get("office") == "government" or t.get("government"):
+        return "government"
+    return None
+
+
+def land_code(t):
+    """(priorità, tipo) per le aree di terreno"""
+    lu, nat, le, am = t.get("landuse"), t.get("natural"), t.get("leisure"), t.get("amenity")
+    if nat == "water" or lu in ("reservoir", "basin") or t.get("waterway") == "riverbank":
+        return (60, WATER)
+    if nat in ("bare_rock", "scree", "cliff", "stone"):
+        return (55, K)
+    if t.get("highway") in ("pedestrian", "footway") and t.get("area") == "yes" or t.get("place") == "square":
+        return (70, Q)
+    if am == "parking" and t.get("parking") not in ("underground", "multi-storey"):
+        return (65, PARK)
+    if le in ("pitch", "stadium", "track", "sports_centre"):
+        return (50, F)
+    if le in ("park", "garden", "playground") or lu in ("recreation_ground", "village_green"):
+        return (40, GARD)
+    if lu == "cemetery" or am == "grave_yard":
+        return (45, CEM)
+    if nat in ("wood", "scrub", "heath") or lu in ("forest",):
+        return (20, WOOD)
+    if lu in ("farmland", "orchard", "vineyard", "allotments", "plant_nursery"):
+        return (15, FARM)
+    if lu in ("meadow", "grass") or nat in ("grassland",):
+        return (16, G)
+    if lu in ("residential", "commercial", "retail", "industrial", "construction", "railway", "garages") or am in ("school", "university", "hospital", "college"):
+        return (30, URB)
+    return None
+
+
+# stili tetto: 0-2 coppi, 3 ghiaia grigia, 4 bianco piatto, 5-6 pietra, 7 capannone, 8 chiesa, 15 torre
+def building_style(t, oid, cx, cy):
+    b = t.get("building", "yes")
+    lv = t.get("building:levels")
+    levels = None
+    try:
+        if lv:
+            levels = int(float(lv.split(";")[0]))
+        elif t.get("height"):
+            levels = int(float(re.sub(r"[^0-9.]", "", t["height"]) or 0) / 3.2)
+    except ValueError:
+        levels = None
+    hsh = hnum(oid)
+    name = (t.get("name") or "").lower()
+    torre = any(x in name for x in ("guaita", "cesta", "montale", "torre")) or t.get("historic") in ("castle", "fort", "tower") or t.get("man_made") == "tower"
+    if torre:
+        return (max(levels or 0, 6) if levels is None or levels < 6 else min(levels, 12), 15)
+    if b in ("church", "chapel", "cathedral", "basilica") or t.get("amenity") == "place_of_worship":
+        return (levels or 4, 8)
+    if b in ("industrial", "warehouse", "factory", "hangar", "manufacture"):
+        return (levels or 2, 7)
+    if b in ("apartments", "commercial", "office", "retail", "hotel", "hospital", "public", "civic", "government", "school"):
+        st = 3 + hsh % 2
+        return (levels or (3 + hsh % 3), st)
+    if b in ("garage", "garages", "shed", "hut", "carport", "kiosk", "greenhouse"):
+        return (1, 3 if hsh % 2 else 0)
+    return (levels or (2 + hsh % 2), hsh % 3)
+
+
+def main(src, out):
+    os.makedirs(out, exist_ok=True)
+    h = Raccolta()
+    h.apply_file(src, locations=True, idx="flex_mem")
+    print(f"Mappa {W}x{H} tessere — vie {len(h.roads)}, edifici {len(h.blds)}, aree {len(h.polys)}, castelli {len(h.zones)}, luoghi {len(h.pois)}", flush=True)
+
+    sw, sh = W * SS, H * SS
+    img = Image.new("L", (sw, sh), G)
+    d = ImageDraw.Draw(img)
+
+    def poly(drawer, rings, v, scale=SS, hole=None):
+        for o, inn in rings:
+            if len(o) >= 3:
+                drawer.polygon([(x * scale, y * scale) for x, y in o], fill=v)
+            for i in inn:
+                if len(i) >= 3:
+                    drawer.polygon([(x * scale, y * scale) for x, y in i], fill=hole if hole is not None else G)
+
+    # terreni per priorità
+    for pr, code, rings in sorted(h.polys, key=lambda p: p[0]):
+        poly(d, rings, code, hole=None if code not in (URB,) else URB)
+    # fiumi, falesie
+    for k, pts in h.lines:
+        sp = [(x * SS, y * SS) for x, y in pts]
+        if k == "river":
+            d.line(sp, fill=WATER, width=3 * SS)
+        elif k == "stream":
+            d.line(sp, fill=WATER, width=SS)
+        elif k == "cliff":
+            d.line(sp, fill=K, width=2 * SS)
+    # edifici (su immagine a parte con piani+stile)
+    himg = Image.new("L", (sw, sh), 0)
+    hd = ImageDraw.Draw(himg)
+    for rings, (lv, st), name in h.blds:
+        v = (min(max(lv, 1), 15)) | (st << 4)
+        poly(d, rings, B, hole=G)
+        poly(hd, rings, v, hole=0)
+    for k, pts in h.lines:
+        if k == "citywall":
+            sp = [(x * SS, y * SS) for x, y in pts]
+            d.line(sp, fill=WALL, width=SS)
+            hd.line(sp, fill=2 | (6 << 4), width=SS)
+    # riduco a risoluzione di gioco (moda dei campioni ~ prendo il centro)
+    t = np.array(img)[SS // 2::SS, SS // 2::SS][:H, :W].copy()
+    hh = np.array(himg)[SS // 2::SS, SS // 2::SS][:H, :W].copy()
+
+    # strade a risoluzione piena
+    rimg = Image.fromarray(t)
+    rd = ImageDraw.Draw(rimg)
+    simg = Image.new("I", (W, H), 0)
+    sd = ImageDraw.Draw(simg)
+    streets = [""]
+    sid = {}
+
+    def street_id(n):
+        if not n:
+            return 0
+        if n not in sid:
+            sid[n] = len(streets)
+            streets.append(n)
+        return sid[n]
+
+    def line(drawer, pts, v, w):
+        if w <= 1:
+            drawer.line(pts, fill=v, width=1)
+        else:
+            drawer.line(pts, fill=v, width=w, joint="curve")
+            for x, y in (pts[0], pts[-1]):
+                r = (w - 1) / 2
+                drawer.ellipse([x - r, y - r, x + r, y + r], fill=v)
+
+    order = []
+    for hw, pts, name, tunnel, surf in h.roads:
+        if hw in PATHS:
+            order.append((0, P, 1, pts, name))
+        elif hw == "track":
+            order.append((1, DIRT, 1, pts, name))
+        elif hw == "pedestrian":
+            order.append((2, Q, 2, pts, name))
+        elif hw in ROAD_W:
+            order.append((3 + ROAD_W[hw], R, ROAD_W[hw], pts, name))
+    for pr, v, w, pts, name in sorted(order, key=lambda o: o[0]):
+        line(rd, pts, v, w)
+        if v in (R, Q, DIRT) and name:
+            line(sd, pts, street_id(name), w)
+    for k, pts in h.lines:
+        if k == "rail":
+            pass
+    t = np.array(rimg)
+    s = np.array(simg).astype(np.uint16)
+    hh[(t != B) & (t != WALL)] = 0
+
+    # marciapiedi: accanto alle strade in zone abitate
+    road = (t == R)
+    near = np.zeros_like(road)
+    near[1:, :] |= road[:-1, :]; near[:-1, :] |= road[1:, :]; near[:, 1:] |= road[:, :-1]; near[:, :-1] |= road[:, 1:]
+    bld = (t == B)
+    bb = bld.copy()
+    for _ in range(3):
+        n2 = bb.copy()
+        n2[1:, :] |= bb[:-1, :]; n2[:-1, :] |= bb[1:, :]; n2[:, 1:] |= bb[:, :-1]; n2[:, :-1] |= bb[:, 1:]
+        bb = n2
+    urban = (t == URB) | bb
+    side = near & urban & np.isin(t, [G, URB, GARD, FARM, WOOD, PARK, F])
+    t[side] = S
+
+    # alberi: boschi fitti, qualche albero in giardini e campagna
+    rnd = np.random.default_rng(1997).random((H, W))
+    t[(t == WOOD) & (rnd < 0.42)] = T
+    t[(t == GARD) & (rnd < 0.10)] = T
+    t[(t == G) & (rnd < 0.012)] = T
+    t[(t == CEM) & (rnd < 0.06)] = T
+    # niente alberi addosso alle strade
+    t[(t == T) & near] = WOOD
+
+    # castelli
+    zimg = Image.new("L", (W, H), 0)
+    zd = ImageDraw.Draw(zimg)
+    znames = []
+    for name, rings in h.zones:
+        if name in znames:
+            continue
+        znames.append(name)
+        poly(zd, rings, len(znames), scale=1, hole=0)
+    z = np.array(zimg)
+
+    def save(arr, fn):
+        with gzip.open(os.path.join(out, fn), "wb", compresslevel=9) as f:
+            f.write(np.ascontiguousarray(arr).tobytes())
+
+    save(t.astype(np.uint8), "t.bin.gz")
+    save(hh.astype(np.uint8), "h.bin.gz")
+    save(s.astype("<u2"), "s.bin.gz")
+    save(z.astype(np.uint8), "z.bin.gz")
+
+    # luoghi: tengo i più utili
+    pois = [p for p in h.pois if p["k"] not in ("bar", "restaurant", "cafe", "parking", "bus") or p["n"]]
+    border = [[[round(x, 1), round(y, 1)] for x, y in ring[::3]] for ring in h.border] if h.border else []
+    meta = {"W": W, "H": H, "mpt": MPT, "lon0": LON0, "lat1": LAT1, "cosl": COSL,
+            "streets": streets, "zones": znames, "places": h.places, "pois": pois,
+            "funivia": h.funivia, "border": border,
+            "fonte": "© OpenStreetMap contributors, ODbL"}
+    with open(os.path.join(out, "meta.json"), "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False, separators=(",", ":"))
+    counts = {k: int((t == v).sum()) for k, v in [("strada", R), ("marciapiede", S), ("edificio", B), ("albero", T), ("roccia", K), ("sentiero", P), ("piazza", Q), ("acqua", WATER)]}
+    print("Tessere:", counts, "vie con nome:", len(streets) - 1, flush=True)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "data_raw/sm.osm", sys.argv[2] if len(sys.argv) > 2 else "data")

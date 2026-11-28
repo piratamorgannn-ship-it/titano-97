@@ -1,0 +1,42 @@
+name: Costruisci la mappa di San Marino
+
+on:
+  push:
+    paths:
+      - "tools/**"
+      - ".github/workflows/mappa.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 1 * *"   # una volta al mese aggiorna lo stradario
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mappa
+  cancel-in-progress: true
+
+jobs:
+  mappa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Librerie
+        run: pip install osmium numpy pillow
+      - name: Scarica OpenStreetMap
+        run: python tools/download.py data_raw/sm.osm
+      - name: Costruisci le tessere
+        run: python tools/build_map.py data_raw/sm.osm data
+      - name: Salva nel repository
+        run: |
+          git config user.name "titano-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet && echo "Nessun cambiamento" && exit 0
+          git commit -m "Mappa aggiornata da OpenStreetMap"
+          git pull --rebase origin ${{ github.ref_name }}
+          git push
