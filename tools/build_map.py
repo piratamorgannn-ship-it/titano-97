@@ -37,9 +37,9 @@ CASTELLI = ["Città di San Marino", "Borgo Maggiore", "Serravalle", "Domagnano",
             "Fiorentino", "Montegiardino", "Chiesanuova", "Acquaviva"]
 
 # larghezze in tessere (6 m l'una): più larghe del vero per rendere le strade guidabili
-ROAD_W = {"motorway": 5, "trunk": 5, "primary": 4, "secondary": 4, "tertiary": 3,
-          "motorway_link": 3, "trunk_link": 3, "primary_link": 3, "secondary_link": 3, "tertiary_link": 3,
-          "unclassified": 3, "residential": 3, "living_street": 3, "road": 3, "service": 2, "busway": 3}
+ROAD_W = {"motorway": 7, "trunk": 7, "primary": 6, "secondary": 6, "tertiary": 5,
+          "motorway_link": 4, "trunk_link": 4, "primary_link": 4, "secondary_link": 4, "tertiary_link": 4,
+          "unclassified": 4, "residential": 4, "living_street": 4, "road": 4, "service": 3, "busway": 4}
 PATHS = {"footway", "path", "steps", "cycleway", "bridleway", "corridor"}
 
 
@@ -48,6 +48,7 @@ class Raccolta(osmium.SimpleHandler):
         super().__init__()
         self.roads, self.lines, self.polys, self.blds, self.pois, self.zones, self.border = [], [], [], [], [], [], []
         self.places, self.funivia = [], []
+        self.graph = []
 
     def node(self, n):
         t = n.tags
@@ -65,6 +66,7 @@ class Raccolta(osmium.SimpleHandler):
         t = w.tags
         try:
             pts = [proj(n.lon, n.lat) for n in w.nodes if n.location.valid()]
+            refs = [n.ref for n in w.nodes if n.location.valid()]
         except osmium.InvalidLocationError:
             return
         if len(pts) < 2:
@@ -72,6 +74,9 @@ class Raccolta(osmium.SimpleHandler):
         hw = t.get("highway")
         if hw and t.get("area") != "yes":
             self.roads.append((hw, pts, t.get("name", ""), t.get("tunnel", "no") != "no", t.get("surface", "")))
+            if hw in ROAD_W:
+                ow = 1 if (t.get("oneway") in ("yes", "1", "true") or t.get("junction") in ("roundabout", "circular")) else (-1 if t.get("oneway") == "-1" else 0)
+                self.graph.append((refs, pts, ROAD_W[hw], ow))
         if t.get("natural") == "cliff":
             self.lines.append(("cliff", pts))
         if t.get("barrier") in ("city_wall", "wall") or t.get("historic") in ("citywalls", "city_walls"):
@@ -276,9 +281,9 @@ def main(src, out):
         if hw in PATHS:
             order.append((0, P, 1, pts, name))
         elif hw == "track":
-            order.append((1, DIRT, 2, pts, name))
+            order.append((1, DIRT, 3, pts, name))
         elif hw == "pedestrian":
-            order.append((2, Q, 3, pts, name))
+            order.append((2, Q, 4, pts, name))
         elif hw in ROAD_W:
             order.append((3 + ROAD_W[hw], R, ROAD_W[hw], pts, name))
     for pr, v, w, pts, name in sorted(order, key=lambda o: o[0]):
@@ -338,6 +343,33 @@ def main(src, out):
     # luoghi: tengo i più utili
     pois = [p for p in h.pois if p["k"] not in ("bar", "restaurant", "cafe", "parking", "bus") or p["n"]]
     border = [[[round(x, 1), round(y, 1)] for x, y in ring[::3]] for ring in h.border] if h.border else []
+    # grafo stradale per far seguire le strade alle auto
+    use = {}
+    for refs, pts, w, ow in h.graph:
+        for k, r in enumerate(refs):
+            use[r] = use.get(r, 0) + (2 if k in (0, len(refs) - 1) else 1)
+    nid, nodes, edges = {}, [], []
+
+    def node(r, p):
+        if r not in nid:
+            nid[r] = len(nodes)
+            nodes.append(p)
+        return nid[r]
+    for refs, pts, w, ow in h.graph:
+        if ow == -1:
+            refs, pts, ow = refs[::-1], pts[::-1], 1
+        start = 0
+        for k in range(1, len(refs)):
+            if use.get(refs[k], 0) > 1 or k == len(refs) - 1:
+                seg = pts[start:k + 1]
+                if len(seg) >= 2:
+                    edges.append([node(refs[start], pts[start]), node(refs[k], pts[k]), w, ow,
+                                  [round(c, 1) for p in seg for c in p]])
+                start = k
+    with gzip.open(os.path.join(out, "roads.json.gz"), "wt", encoding="utf-8", compresslevel=9) as f:
+        json.dump({"n": [round(c, 1) for p in nodes for c in p], "e": edges}, f, separators=(",", ":"))
+    print(f"Grafo: {len(nodes)} incroci, {len(edges)} tratti", flush=True)
+
     meta = {"W": W, "H": H, "mpt": MPT, "lon0": LON0, "lat1": LAT1, "cosl": COSL,
             "streets": streets, "zones": znames, "places": h.places, "pois": pois,
             "funivia": h.funivia, "border": border,
