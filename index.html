@@ -179,7 +179,7 @@ function buildChunk(ci,cj){const c=document.createElement('canvas');c.width=c.he
    edge(up,x,y+2,TS,1.5);edge(dn,x,y+TS-3.5,TS,1.5);edge(lf,x+2,y,1.5,TS);edge(rt,x+TS-3.5,y,1.5,TS);
    g.fillStyle='#e2bf2e';
    if(lf===R&&rt===R){let a=0,b=0;while(a<5&&tl(I,J-a-1)===R)a++;while(b<5&&tl(I,J+b+1)===R)b++;const w=a+b+1;if(w>=2&&w<=5&&(I&1)){if(w%2===0&&a===w/2-1)g.fillRect(x+3,y+TS-1,TS-6,2);else if(w%2===1&&w>1&&a===(w-1)/2)g.fillRect(x+3,y+TS/2-1,TS-6,2)}}
-   if(up===R&&dn===R){let a=0,b=0;while(a<5&&tl(I-a-1,J)===R)a++;while(b<5&&tl(I+b+1,J)===R)b++;const w=a+b+1;if(w>=2&&w<=5&&(J&1)){if(w%2===0&&a===w/2-1)g.fillRect(x+TS-1,y+3,2,TS-6);else if(w%2===1&&w>1&&a===(w-1)/2)g.fillRect(x+TS/2-1,y+3,2,TS-6)}}
+   if(up===R&&dn===R){let a=0,b=0;while(a<5&&tl(I-a-1,J)===R)a++;while(b<5&&tl(I+b+1,J)===R)b++;const w=a+b+1;if(w>=2&&w<=5&&(J&1)){if(w%2===0&&a===w/2-1)g.fillRect(x+TS-1,y+3,2,TS-6);else if(w%2===1&&w>1&&a===(w-1)/2)g.fillRect(x+TS/2-1,y+3,2,TS-6)}}}
   if(v===S){g.fillStyle='#dcd5c4';const c2=(n)=>n===R||n===PARK;if(c2(tl(I,J-1)))g.fillRect(x,y,TS,2.5);if(c2(tl(I,J+1)))g.fillRect(x,y+TS-2.5,TS,2.5);if(c2(tl(I-1,J)))g.fillRect(x,y,2.5,TS);if(c2(tl(I+1,J)))g.fillRect(x+TS-2.5,y,2.5,TS);
    if(hsh(I,J,5)%19===0&&(tl(I+1,J)===R||tl(I-1,J)===R||tl(I,J+1)===R||tl(I,J-1)===R)){lamps.push([(I+.5)*TS,(J+.5)*TS]);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x+13,y+13,4,4);g.fillStyle='#2b2b2b';g.fillRect(x+10,y+10,4,4)}}
   if(v===WATER&&tl(I,J-1)!==WATER){g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x,y,TS,4)}
