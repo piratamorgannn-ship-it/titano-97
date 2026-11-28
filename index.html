@@ -285,7 +285,7 @@ let L={};
 function locate(){
  const hosp0=poi(['hospital'],/ospedale|stato/i,43.9447,12.4553,900);
  L.hosp=snap(hosp0,onRoad);L.hospF=snap(hosp0,onCurb);
- L.cmd=snap(poi(['police'],/gendarmeria|comando|polizia/i,43.9405,12.4475,1500),onRoad);
+ L.cmd=snap(poi(['police'],/comando/i,43.9405,12.4475,5000),onRoad);
  L.simon=snap([hosp0[0]-28,hosp0[1]+22],(v,i,j)=>v===R&&(TALL[tl(i+1,j)]||TALL[tl(i-1,j)]||TALL[tl(i,j+1)]||TALL[tl(i,j-1)]||tl(i,j+1)===S||tl(i,j-1)===S));
  L.borgo=snap(place('Borgo Maggiore',43.9418,12.4485),onRoad);L.dogana=snap(place('Dogana',43.9810,12.4890),onRoad);
  L.dogF=snap(place('Dogana',43.9810,12.4890),onCurb);
@@ -698,6 +698,7 @@ async function boot(){const lb=$('load');try{
  catch(e){console.error(e);lb.textContent='Lo stradario non è ancora pronto (la GitHub Action lo sta costruendo). Riprova tra qualche minuto.'}}
 $('play').addEventListener('click',()=>{try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}$('title').classList.remove('on');running=true;populate();
  if(!Object.keys(st.done).length)intro();else phone('SIMON','Bentornato sul Titano, fratè.',4)});
+if(location.search.includes('debug'))window.T97={st,player,get L(){return L},get cars(){return cars},get MS(){return MS},startMission,cam};
 boot();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 let last=performance.now();
