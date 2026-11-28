@@ -70,7 +70,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 .panel{background:#0d1418;border:3px solid var(--az);padding:18px;width:min(470px,100%);max-height:90vh;overflow:auto}
 .panel h3{margin:0 0 12px;font:12px/1.4 "Press Start 2P",monospace;color:var(--yl)}
 .panel ol{padding-left:22px;font-size:20px;line-height:1.12;margin:0 0 14px}
-.panel li.done{color:#7fd67f}.panel li.cur{color:var(--yl)}.panel li.lock{color:#6c7a84}
+.panel li{margin-bottom:6px}.panel li .play{margin:0 0 0 6px;min-height:30px;padding:6px 8px;font-size:8px}.panel li.done{color:#7fd67f}.panel li.cur{color:var(--yl)}.panel li.lock{color:#6c7a84}
 .panel .row{display:flex;flex-wrap:wrap;gap:10px}.panel .sb{margin:0}
 #mapwrap{position:relative;max-width:100%;max-height:100%}
 #mapc{display:block;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);border:3px solid var(--az)}
@@ -103,7 +103,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <p class="fine">Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
 </div></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA</h3><ol id="mlist"></ol>
+ <h3>PAUSA — SCEGLI UNA MISSIONE</h3><ol id="mlist"></ol>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="mapov"><div id="mapwrap"><canvas id="mapc"></canvas></div></div>
@@ -739,8 +739,13 @@ function toggleMap(){if(!tt)return;const ov=$('mapov');if(ov.classList.toggle('o
  else paused=$('menu').classList.contains('on')}
 $('mapov').addEventListener('click',toggleMap);$('bMap').addEventListener('click',toggleMap);
 function toggleMenu(){if(!running)return;const mn=$('menu');if(mn.classList.toggle('on')){paused=true;const av=avail();
-  $('mlist').innerHTML=MS.map(ms=>`<li class="${st.done[ms.id]?'done':av.includes(ms)?'cur':'lock'}">${ms.giver==='simon'?'Simon':'Mike'}: ${ms.t} — $${ms.pay.toLocaleString('it-IT')}</li>`).join('')}else paused=$('mapov').classList.contains('on')}
+  $('mlist').innerHTML=MS.map(ms=>`<li class="${st.done[ms.id]?'done':av.includes(ms)?'cur':'lock'}">${ms.giver==='simon'?'Simon':'Mike'}: ${ms.t} — $${ms.pay.toLocaleString('it-IT')} <button class="sb play" data-id="${ms.id}">GIOCA</button></li>`).join('')}else paused=$('mapov').classList.contains('on')}
 $('bMenu').addEventListener('click',toggleMenu);
+$('mlist').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;const def=MS.find(m=>m.id===b.dataset.id);if(!def)return;
+ toggleMenu();if(st.m)failM('',true);st.wanted=0;st.over=null;player.hp=100;
+ if(!player.car){const o=pp();let spot=null;for(let r=0;r<8&&!spot;r++)for(let k=0;k<12&&!spot;k++){const a=k/12*6.283,x=o.x+Math.cos(a)*(10+r*8),y=o.y+Math.sin(a)*(10+r*8);const c=mkCar('oddi',x,y,a,'player');if(!hitC(c,x,y))spot=c}
+  if(spot){cars.push(spot);player.car=spot}}
+ startMission(def)});
 $('bSave').addEventListener('click',()=>{if(!running||st.over)return;if(st.wanted>0){big('NON ORA','Con la polizia alle calcagna non si salva',2);return}const ok=save(true);big(ok?'PARTITA SALVATA':'SALVATAGGIO FALLITO',ok?(st.m?'La missione in corso ripartirà da capo':'Riprendi da qui quando vuoi'):'Il browser non permette di salvare',2);sfx('chime')});$('mRes').addEventListener('click',toggleMenu);
 $('mAud').addEventListener('click',()=>{muted=!muted;$('mAud').textContent='AUDIO: '+(muted?'NO':'SÌ')});
 $('mNew').addEventListener('click',()=>{st.money=0;st.done={};st.won=false;st.wanted=0;if(st.m)failM('',true);try{localStorage.removeItem('titano97b')}catch(e){}saved=null;save();spawnStart();toggleMenu();intro()});
