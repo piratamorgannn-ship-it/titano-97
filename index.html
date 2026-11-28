@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Titano '97</title>
+<title>Titano '99</title>
 <meta name="theme-color" content="#0d1418">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -378,7 +378,7 @@ function collideCars(){const o=pp(),Lc=cars.filter(c=>Math.abs(c.x-o.x)<700&&Mat
   if(cl>20){a.spd*=.55;b.spd*=.55;const pl=a===player.car||b===player.car;
    if(cl>60&&Math.max(a.bump,b.bump)<=0){dmg(a,cl*.07);dmg(b,cl*.07);a.bump=b.bump=.3;spark((a.x+b.x)/2,(a.y+b.y)/2);if(pl)sfx('crash')}
    if(pl){const ot=a===player.car?b:a;if(ot.type==='pol'&&cl>40)crime(1,true)}}}}
-const RADIOS=['Radio Titano 97.3','Libertas FM','Onda Serenissima','Radio Tre Torri','Superstrada Hits','Radio Piadina Groove'];
+const RADIOS=['Radio Titano 99.3','Libertas FM','Onda Serenissima','Radio Tre Torri','Superstrada Hits','Radio Piadina Groove'];
 function toggleCar(){if(st.over||!running||paused)return;
  if(player.car){const c=player.car;if(Math.abs(c.spd)>90)return hint('Rallenta per scendere');
   const ca=Math.cos(c.a),sa=Math.sin(c.a);let spot=null;
