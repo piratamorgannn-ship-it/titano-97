@@ -108,10 +108,10 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <li>Tastiera: frecce o WASD, E auto, Spazio freno, Q sirena, M mappa</li>
   <li>Per installarlo: menu del browser, "Aggiungi a schermata Home"</li>
  </ul>
- <p class="fine">Versione 44 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+ <p class="fine">Versione 45 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
 </div></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v44</span></h3><ol id="mlist"></ol>
+ <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v45</span></h3><ol id="mlist"></ol>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
@@ -324,7 +324,7 @@ function locate(){
  L.chiesa=snap(poi(['place_of_worship'],/basilica|pieve|san marino/i,43.9375,12.4474,700),(v)=>v===S||v===Q||v===P||v===URB);
  L.fuel=snap(poi(['fuel'],null,43.9420,12.4520,4000),onRoad);
  {let bi=null,bs=-1e9;for(let j=2;j<H-2;j++)for(let i=2;i<W-2;i++){if(i>12&&j>12&&i<W-12&&j<H-12)continue;if(tt[j*W+i]!==R)continue;const sc=i-j;if(sc>bs){bs=sc;bi=[i,j]}}L.gEdge=bi||[W-6,6]}
- SPRAY=[];for(const [nm,lat,lon] of [['Dogana',43.9810,12.4890],['Serravalle',43.9690,12.4800],['Borgo Maggiore',43.9418,12.4485],['Domagnano',43.9490,12.4680],['Faetano',43.9284,12.4979],['Fiorentino',43.9095,12.4569],['Chiesanuova',43.9192,12.4200],['Acquaviva',43.9455,12.4180]]){const c0=place(nm,lat,lon);const t=snap([c0[0]-7,c0[1]+5],(v,i,j)=>(v===S||v===PARK||v===URB||v===G)&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>tl(i+a,j+b)===R)&&!TALL[tl(i+1,j)]&&!TALL[tl(i-1,j)],25);SPRAY.push({x:t[0],y:t[1],zone:nm,cd:0})}
+ SPRAY=[];for(const [nm,lat,lon] of [['Dogana',43.9810,12.4890],['Serravalle',43.9690,12.4800],['Domagnano',43.9490,12.4680],['Faetano',43.9284,12.4979],['Fiorentino',43.9095,12.4569],['Chiesanuova',43.9192,12.4200],['Acquaviva',43.9455,12.4180]]){const c0=place(nm,lat,lon);const t=snap([c0[0]-7,c0[1]+5],(v,i,j)=>(v===S||v===PARK||v===URB||v===G)&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>tl(i+a,j+b)===R)&&!TALL[tl(i+1,j)]&&!TALL[tl(i-1,j)],25);SPRAY.push({x:t[0],y:t[1],zone:nm,cd:0})}
  DEALERS=[];for(const [nm,lat,lon,lab] of [['Borgo Maggiore',43.9418,12.4485,'Borgo'],['Dogana',43.9810,12.4890,'Dogana']]){const c0=place(nm,lat,lon);let best=null,bd=170;for(const q of meta.pois||[])if(q.k==='dealer'){const d=hyp(q.x-c0[0],q.y-c0[1]);if(d<bd){bd=d;best=q}}
   const at=best?[best.x,best.y]:[c0[0]+6,c0[1]+4];const t=snap(at,(v,i,j)=>(v===S||v===PARK||v===URB)&&(tl(i+1,j)===R||tl(i-1,j)===R||tl(i,j+1)===R||tl(i,j-1)===R),20);DEALERS.push({x:t[0],y:t[1],name:best&&best.n?best.n:'Concessionario '+lab})}L.bombT=snap([L.borgo[0]+9,L.borgo[1]+5],onCurb);
  SMUVI=(meta.smuvi||[]).map(([x,y,st2,zn])=>({x,y,name:(st2?st2:'Fermata')+' — '+zn,zone:zn}));
@@ -412,7 +412,7 @@ let structs=[],fires=[];
 function sprayTick(dt){for(const g of SPRAY)if(g.cd>0)g.cd-=dt;const c=player.car;
  if(st.spray){st.spray.t-=dt;if(c){c.spd=0}st.bust=0;if(st.spray.t<=0){const sp=st.spray;st.spray=null;if(c&&c.mode!=='wreck'){const cols=['#2a7a3a','#1f4fb0','#e9b62e','#e8e4d6','#8e44ad','#1b1b1e','#d8662a','#5eb6e4','#c8302a','#7f8c8d'].filter(x=>x!==c.col);c.col=cols[Math.random()*cols.length|0]}
    st.wanted=0;st.cool=0;for(const q of cars)if(q.mode==='police')aiReset(q);peds=peds.filter(p=>!p.cop||vis(p.x,p.y,10));for(const p of peds)if(p.cop)p.cop=0;sp.g.cd=20;if(st.m)st.m.sprayed=1;sfx('chime');big('SCHIZZA&SCAPPA','Nuovo colore: la Gendarmeria non ti riconosce più',2.6)}return}
- if(!c||st.over)return;for(const g of SPRAY){const [x,y]=ctrT(g.x,g.y);if(hyp(c.x-x,c.y-y)<TS*1.4){if(g.cd>0)continue;if(st.wanted===0){if(!g.msg||time-g.msg>4){g.msg=time;hint('Schizza&Scappa: torna quando sei ricercato')}continue}if(Math.abs(c.spd)>90){hint('Rallenta per entrare nel garage');continue}
+ if(!c||st.over)return;for(const g of SPRAY){const [x,y]=ctrT(g.x,g.y);if(hyp(c.x-x,c.y-y)<TS*2.4){if(g.cd>0)continue;if(st.wanted===0){if(!g.msg||time-g.msg>4){g.msg=time;hint('Schizza&Scappa: torna quando sei ricercato')}continue}
    st.spray={t:2,g};c.x=x;c.y=y;c.spd=0;popup(x,y-22,'SPRUZZ...','#ff4fa3');sfx('skid');return}}}
 function drawSpray(){for(const g of SPRAY){const x=(g.x+.5)*TS,y=(g.y+.5)*TS;if(!vis(x,y,120))continue;const T=box3d(x,y,15,0,0,15,0,30,'#b9bcc0');
  ctx.fillStyle='#ff4fa3';ctx.beginPath();ctx.moveTo(...T[0]);for(let k=1;k<4;k++)ctx.lineTo(...T[k]);ctx.closePath();ctx.globalAlpha=.25;ctx.fill();ctx.globalAlpha=1;
