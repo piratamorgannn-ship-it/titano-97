@@ -108,10 +108,10 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <li>Tastiera: frecce o WASD, E auto, Spazio freno, Q sirena, M mappa</li>
   <li>Per installarlo: menu del browser, "Aggiungi a schermata Home"</li>
  </ul>
- <p class="fine">Versione 42 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+ <p class="fine">Versione 43 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
 </div></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v42</span></h3><ol id="mlist"></ol>
+ <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v43</span></h3><ol id="mlist"></ol>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
@@ -408,7 +408,7 @@ const FW=144,flow=new Int16Array(FW*FW),qd=new Int32Array(FW*FW);let fo=[0,0];
 let structs=[],fires=[];
 function sprayTick(dt){for(const g of SPRAY)if(g.cd>0)g.cd-=dt;const c=player.car;
  if(st.spray){st.spray.t-=dt;if(c){c.spd=0}st.bust=0;if(st.spray.t<=0){const sp=st.spray;st.spray=null;if(c&&c.mode!=='wreck'){const cols=['#2a7a3a','#1f4fb0','#e9b62e','#e8e4d6','#8e44ad','#1b1b1e','#d8662a','#5eb6e4','#c8302a','#7f8c8d'].filter(x=>x!==c.col);c.col=cols[Math.random()*cols.length|0]}
-   st.wanted=0;st.cool=0;for(const q of cars)if(q.mode==='police')aiReset(q);peds=peds.filter(p=>!p.cop||vis(p.x,p.y,10));for(const p of peds)if(p.cop)p.cop=0;sp.g.cd=20;sfx('chime');big('SCHIZZA&SCAPPA','Nuovo colore: la Gendarmeria non ti riconosce più',2.6)}return}
+   st.wanted=0;st.cool=0;for(const q of cars)if(q.mode==='police')aiReset(q);peds=peds.filter(p=>!p.cop||vis(p.x,p.y,10));for(const p of peds)if(p.cop)p.cop=0;sp.g.cd=20;if(st.m)st.m.sprayed=1;sfx('chime');big('SCHIZZA&SCAPPA','Nuovo colore: la Gendarmeria non ti riconosce più',2.6)}return}
  if(!c||st.over)return;for(const g of SPRAY){const [x,y]=ctrT(g.x,g.y);if(hyp(c.x-x,c.y-y)<TS*1.4){if(g.cd>0)continue;if(st.wanted===0){if(!g.msg||time-g.msg>4){g.msg=time;hint('Schizza&Scappa: torna quando sei ricercato')}continue}if(Math.abs(c.spd)>90){hint('Rallenta per entrare nel garage');continue}
    st.spray={t:2,g};c.x=x;c.y=y;c.spd=0;popup(x,y-22,'SPRUZZ...','#ff4fa3');sfx('skid');return}}}
 function drawSpray(){for(const g of SPRAY){const x=(g.x+.5)*TS,y=(g.y+.5)*TS;if(!vis(x,y,120))continue;const T=box3d(x,y,15,0,0,15,0,30,'#b9bcc0');
@@ -629,8 +629,8 @@ function buildMissions(){const S_='SIMON',M_='DOTTOR MIKE';
   steps:[{goto:'luke',car:true,rig:true,txt:'Porta un\'auto all\'officina di Luke a Falciano'},{goto:'bombT',bomb:true,txt:'Parcheggia l\'autobomba sotto la gru a Borgo'},{detonate:true,txt:'Scendi e allontanati dall\'autobomba!'}],
   outro:'Che botto, bel! Ingegneria applicata. Adesso però c\'è un ultimo problema da risolvere: il mio Capo.'},
  {id:'L3',who:'LUKE',giver:'luke',t:'Il Capo',req:['L2'],pay:15000,
-  intro:'Bel, ascolta: il mio Capo firma progetti di motori che si piantano e dà la colpa a me. Oggi passeggia in Città con la scorta. Investilo. Ripeto: investilo. Poi semina la Gendarmeria, che ci sarà da fare.',
-  steps:[{boss:true,hostile:2,car:true,txt:'Investi il Capo di Luke in Città'},{lose:true,txt:'Semina la Gendarmeria'}],
+  intro:'Bel, ascolta: il mio Capo firma progetti di motori che si piantano e dà la colpa a me. Oggi passeggia in Città con la scorta. Investilo. Ripeto: investilo. Poi fila dritto allo Schizza&Scappa più vicino, che ti cambiano colore e la Gendarmeria ti perde.',
+  steps:[{boss:true,hostile:2,car:true,txt:'Investi il Capo di Luke in Città'},{spray:1,txt:'Vai allo Schizza&Scappa più vicino'}],
   outro:'Il Capo è in ottime mani, quelle dell\'Ospedale di Stato. Mike dice che se la caverà, purtroppo. Comunque grazie bel: da domani il capo sono io.'},
  {id:'F1',who:S_,giver:'hospF',t:'Fuga dal Titano',req:['S4','M4'],pay:25000,
   intro:'La mala vuole tutti e tre. Prendi l\'ambulanza, carica Mike qui e me al Comando, e portaci al confine di Dogana. Poi Rimini, piadina e nuova vita!',
@@ -683,6 +683,7 @@ function updMission(dt){const o=pp(),m=st.m;
  const s=m.def.steps[m.i];let ok=false;const spd=player.car?Math.abs(player.car.spd):0;
  if(s.grab)ok=player.car===m.car;
  else if(s.lose)ok=st.wanted===0;
+ else if(s.spray)ok=!!m.sprayed;
  else if(s.destroy!=null)ok=!!m.structs[s.destroy].dead;
  else if(s.boss){if(m.boss&&m.boss.dead){ok=true;crime(3,true)}else if(m.boss&&!peds.includes(m.boss))peds.push(m.boss)}
  else if(s.collect){for(let k=m.items.length-1;k>=0;k--){const [x,y]=ctrT(...m.items[k]);if(hyp(o.x-x,o.y-y)<TS*1.3){m.items.splice(k,1);m.got++;sfx('chime');popup(x,y-14,'Caccola di troll '+m.got+'/'+s.collect,'#7fd67f')}}if(!m.items.length)ok=true}
@@ -703,7 +704,7 @@ const RIMINI=['Ciao. Ma quando passi a Rimini a trovarmi?','Ehi. Sono a Rimini, 
 function gCall(){const ask=RIMINI[Math.random()*RIMINI.length|0];const def=MS.find(m=>m.giver==='g'&&!st.done[m.id]&&m.req.every(r=>st.done[r]));
  if(def){def.introNow=ask+' Comunque, prima di tutto, una cosa da fare. '+def.intro;startMission(def)}else phone('G',ask);save()}
 function target(){const m=st.m;if(!m){const a=givers();if(!a.length)return null;const o=pp();a.sort((p,q)=>hyp(ctrT(...p.gpos)[0]-o.x,ctrT(...p.gpos)[1]-o.y)-hyp(ctrT(...q.gpos)[0]-o.x,ctrT(...q.gpos)[1]-o.y));return ctrT(...a[0].gpos)}
- const s=m.def.steps[m.i];if(s.collect){if(!m.items||!m.items.length)return null;const o=pp();let b=null,bd=1e9;for(const it of m.items){const [x,y]=ctrT(...it),d=hyp(x-o.x,y-o.y);if(d<bd){bd=d;b=[x,y]}}return b}if(s.meetG&&m.vip)return [m.vip.x,m.vip.y];if(s.grab)return m.car?[m.car.x,m.car.y]:null;if(s.destroy!=null){const o=m.structs[s.destroy];return [o.x,o.y]}if(s.boss)return m.boss?[m.boss.x,m.boss.y]:null;if(s.detonate||s.lose)return null;if(s.pick)return m.vip?[m.vip.x,m.vip.y]:null;return ctrT(...(s.at?L[s.at]:L[s.goto]))}
+ const s=m.def.steps[m.i];if(s.collect){if(!m.items||!m.items.length)return null;const o=pp();let b=null,bd=1e9;for(const it of m.items){const [x,y]=ctrT(...it),d=hyp(x-o.x,y-o.y);if(d<bd){bd=d;b=[x,y]}}return b}if(s.meetG&&m.vip)return [m.vip.x,m.vip.y];if(s.grab)return m.car?[m.car.x,m.car.y]:null;if(s.destroy!=null){const o=m.structs[s.destroy];return [o.x,o.y]}if(s.boss)return m.boss?[m.boss.x,m.boss.y]:null;if(s.detonate||s.lose)return null;if(s.spray){const o=pp();let b=null,bd=1e9;for(const g of SPRAY){const [x,y]=ctrT(g.x,g.y),d=hyp(x-o.x,y-o.y);if(d<bd){bd=d;b=[x,y]}}return b}if(s.pick)return m.vip?[m.vip.x,m.vip.y]:null;return ctrT(...(s.at?L[s.at]:L[s.goto]))}
 
 /* ================= POPOLAZIONE ================= */
 function visR(){return hyp(cv.width,cv.height)/(2*cam.z*TS)+3}
