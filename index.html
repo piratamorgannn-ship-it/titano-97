@@ -403,7 +403,7 @@ function chaseCtl(c,dt,ram){const o=pp(),dx=o.x-c.x,dy=o.y-c.y,d=hyp(dx,dy);let 
   for(let dj=-1;dj<2;dj++)for(let di=-1;di<2;di++){if(!di&&!dj)continue;if(di&&dj&&(SOLIDC[tl(ci+di,cj)]||SOLIDC[tl(ci,cj+dj)]))continue;const v=fl(ci+di,cj+dj);if(v<bv){bv=v;bi=ci+di;bj=cj+dj}}ci=bi;cj=bj}
   [gx,gy]=ctrT(ci,cj)}}
  const df=wrap(Math.atan2(gy-c.y,gx-c.x)-c.a);let th=Math.abs(df)>1.3?.45:1,sv=clamp(df*3,-1,1);
- if(!ram&&!player.car&&d<75)th=c.spd>15?-1:0;if(!ram&&player.car&&d<70&&st.wanted<4)th=Math.min(th,.45);
+ if(!ram&&!player.car&&d<75)th=c.spd>15?-1:0;if(!ram&&player.car&&d<70&&st.wanted<4)th=Math.min(th,.45);if(player.car&&d<40&&st.wanted<4)th=Math.min(th,0);
  if(st.wanted>=3&&(c.mode==='police')&&d<150)shootFrom(c,c.type==='swat'?.9:1.5,c.type==='swat'?7:5,dt);
  if(c.rev>0){c.rev-=dt;th=-1;sv=-sv}
  c.stk+=dt;if(c.stk>1.3){if(hyp(c.x-c.sx,c.y-c.sy)<14&&!(!ram&&!player.car&&d<90))c.rev=.9;c.stk=0;c.sx=c.x;c.sy=c.y}
@@ -464,9 +464,9 @@ function collideCars(){const o=pp(),Lc=cars.filter(c=>Math.abs(c.x-o.x)<700&&Mat
   for(const s1 of [-1,1])for(const s2 of [-1,1]){const ax=a.x+Math.cos(a.a)*s1*ta.len/4,ay=a.y+Math.sin(a.a)*s1*ta.len/4,bx=b.x+Math.cos(b.a)*s2*tb.len/4,by=b.y+Math.sin(b.a)*s2*tb.len/4;
    const d=hyp(bx-ax,by-ay),ov=ta.wd/2+tb.wd/2+1-d;if(ov>0&&(!best||ov>best.ov))best={ov,nx:(bx-ax)/(d||1),ny:(by-ay)/(d||1)}}
   if(!best)continue;const {ov,nx,ny}=best;
-  for(const [c,s] of [[a,-1],[b,1]]){const x=c.x+nx*ov/2*s,y=c.y+ny*ov/2*s;if(!hitC(c,x,y)){c.x=x;c.y=y}}
+  const pa=a===player.car?.25:b===player.car?1.75:1;for(const [c,s,f] of [[a,-1,pa],[b,1,2-pa]]){const x=c.x+nx*ov/2*s*f,y=c.y+ny*ov/2*s*f;if(!hitC(c,x,y)){c.x=x;c.y=y}}
   const cl=(Math.cos(a.a)*a.spd-Math.cos(b.a)*b.spd)*nx+(Math.sin(a.a)*a.spd-Math.sin(b.a)*b.spd)*ny;
-  if(cl>20){a.spd*=.55;b.spd*=.55;const pl=a===player.car||b===player.car;
+  if(cl>20){const pl=a===player.car||b===player.car;a.spd*=a===player.car?.82:.55;b.spd*=b===player.car?.82:.55;if(pl){const ot=a===player.car?b:a;if(ot.mode==='police'||ot.mode==='gang'){ot.rev=.7;ot.stk=0}}
    if(cl>60&&Math.max(a.bump,b.bump)<=0){dmg(a,cl*.07);dmg(b,cl*.07);a.bump=b.bump=.3;spark((a.x+b.x)/2,(a.y+b.y)/2);if(pl)sfx('crash')}
    if(pl){const ot=a===player.car?b:a;if(ot.type==='pol'&&cl>40)crime(1,true)}}}}
 const RADIOS=['Radio Titano 99.3','Libertas FM','Onda Serenissima','Radio Tre Torri','Superstrada Hits','Radio Piadina Groove'];
@@ -513,30 +513,30 @@ function buildMissions(){const S_='SIMON',M_='DOTTOR MIKE';
   steps:[{grab:true,heat:2,txt:'Ruba il furgone dal Comando'},{goto:'simon',tgt:true,txt:'Porta il furgone a casa di Simon'}],
   outro:'Bravo. Ah, e passa da Mike all\'Ospedale: lavora sempre, ma per un vecchio amico un lavoretto strano lo trova.'},
  {id:'M2',who:M_,giver:'hospF',t:'Il primario squattrinato',req:[],pay:6000,
-  intro:'Fratè! Sei tornato davvero! Quanto tempo... Io qui faccio il terzo turno di fila, non esco dall\'Ospedale da martedì. Visto che ci sei, mi fai un favore? Il primario deve dei soldi a gente brutta. Porta questa busta al loro uomo a Faetano. Poi torna qui senza farti seguire... o almeno prova.',
+  intro:'Mio caro amico, che piacere rivederti dopo tanto tempo! Perdona la fretta: sono al terzo turno consecutivo e non varco la soglia dell\'Ospedale da martedì. Giacché sei qui, potresti rendermi un servigio? Il primario ha contratto debiti con persone assai poco raccomandabili. Recapita questa busta al loro emissario a Faetano, poi torna qui senza farti seguire... o perlomeno provaci.',
   steps:[{goto:'faet',car:true,txt:'Consegna la busta a Faetano'},{goto:'hosp',car:true,hostile:2,txt:'Torna all\'Ospedale: ti seguono!'}],
-  outro:'Sei ancora vivo, ottimo segno. La mala vuole di più, però.'},
+  outro:'Constato con sollievo che sei ancora tutto intero. Purtroppo la malavita pretende di più.'},
  {id:'M1',who:M_,giver:'hospF',t:'Ricetta speciale',req:['M2'],pay:3000,time:100,
-  intro:'Sempre di turno, figurati. Ho un altro lavoretto per te: c\'è una scatola di farmaci al pronto soccorso che deve arrivare in una farmacia a Serravalle. Niente domande, niente ricevute.',
+  intro:'Sono ancora di turno, come avrai intuito. Avrei un\'altra piccola incombenza: una scatola di farmaci giace al pronto soccorso e deve giungere a una farmacia di Serravalle. Nessuna domanda, e soprattutto nessuna ricevuta.',
   steps:[{goto:'hosp',txt:'Ritira la scatola al pronto soccorso',heat:1},{goto:'pharm',car:true,txt:'Consegna alla farmacia di Serravalle'}],
-  outro:'Puntuale. Con questi soldi il primario paga un\'altra rata alla mala.'},
+  outro:'Puntualità impeccabile. Con questo denaro il primario potrà onorare un\'altra rata con la malavita.'},
  {id:'S3',who:S_,giver:'simon',t:'Debora al Comando',req:['S2'],pay:3000,time:120,
   intro:'Debora vuole vedermi in servizio, le piacciono le divise. È a Dogana: portala al Comando. E se vedi la Panda di Jessica, cambia strada!',
   steps:[{pick:'Debora',at:'dogana',txt:'Prendi Debora a Dogana'},{drop:true,at:'cmd',txt:'Porta Debora al Comando'}],
   outro:'...Fratè. Jessica era al bar davanti al Comando. Le ha viste tutte e due insieme. Ho un brutto presentimento.'},
  {id:'M3',who:M_,giver:'hospF',t:'Pillole a domicilio',req:['M1'],pay:7000,time:170,
-  intro:'Non ho tempo neanche per un caffè. Tre clienti affezionati, tre consegne: Domagnano, Fiorentino, Chiesanuova. La merce scade, e anche la mia pazienza.',
+  intro:'Non ho il tempo nemmeno per un caffè, perdonami. Tre clienti affezionati attendono la loro consegna: Domagnano, Fiorentino e Chiesanuova. La merce ha una scadenza, e la mia pazienza pure.',
   steps:[{goto:'doma',car:true,txt:'Consegna a Domagnano'},{goto:'fior',car:true,txt:'Consegna a Fiorentino'},{goto:'chie',car:true,txt:'Consegna a Chiesanuova'}],
-  outro:'Il primario ha pagato una rata. Ne mancano solo... tutte le altre.'},
+  outro:'Il primario ha saldato una rata. Ne restano soltanto... tutte le altre, temo.'},
  {id:'S4',who:S_,giver:'simon',t:'Le fidanzate lo sanno',req:['S3','M2'],pay:8000,
   intro:'AIUTO! Jessica, Debora e Samantha si sono alleate! Sono sotto casa con le macchine dei fratelli. Vieni a prendermi e portami alla funivia di Borgo, scappo in Città!',
   steps:[{pick:'Simon',at:'simon',hostile:3,txt:'Recupera Simon sotto casa sua'},{drop:true,at:'funB',txt:'Porta Simon alla funivia di Borgo'}],
   outro:'Mi hai salvato la vita. Da domani giuro fedeltà. A una. Forse.'},
  {id:'M4',who:M_,giver:'hospF',t:'Il debito',req:['M3'],pay:10000,
-  intro:'Ho un paziente in sala e il cercapersone che suona, quindi vai tu: la mala si è presa la Mercedenz nera del direttore sanitario, con dentro le cartelle che non devono uscire. È a Montegiardino. Riportala qui.',
+  intro:'Ho un paziente in sala operatoria e il cercapersone che non si placa, dunque andrai tu. La malavita si è impossessata della Mercedenz nera del direttore sanitario, con a bordo cartelle cliniche che non devono assolutamente circolare. Si trova a Montegiardino: riportala qui, te ne prego.',
   spawn:{type:'merce',col:'#141416',at:'monte'},
   steps:[{grab:true,hostile:3,txt:'Ruba la Mercedenz nera a Montegiardino'},{goto:'hosp',tgt:true,txt:'Riporta la Mercedenz all\'Ospedale'}],
-  outro:'Cartelle salve, direttore salvo, primario quasi salvo. Ultima cosa: io e Simon abbiamo un piano.'},
+  outro:'Cartelle in salvo, direttore in salvo, primario quasi in salvo. Un\'ultima cosa: Simon e io abbiamo elaborato un piano.'},
  {id:'F1',who:S_,giver:'hospF',t:'Fuga dal Titano',req:['S4','M4'],pay:25000,
   intro:'La mala vuole tutti e tre. Prendi l\'ambulanza, carica Mike qui e me al Comando, e portaci al confine di Dogana. Poi Rimini, piadina e nuova vita!',
   spawn:{type:'amb',at:'hosp'},
@@ -608,7 +608,7 @@ function wantedTick(dt){const o=pp(),w=st.wanted;
    shells.push({x:o.x+vx*1.1+(Math.random()-.5)*70,y:o.y+vy*1.1+(Math.random()-.5)*70,t:1.4});popup(o.x,o.y-26,'ARTIGLIERIA!','#ff5a5a')}}
  if(st.over)return;let near=0;
  for(const p of peds)if(p.cop&&p.down<=0){const d=hyp(p.x-o.x,p.y-o.y);if(!player.car&&d<14)near=.7;if(player.car&&d<20&&Math.abs(player.car.spd)<15)near=Math.max(near,1.2)}
- if(w>=2)for(const c of cars)if(c.mode==='police'){const d=hyp(c.x-o.x,c.y-o.y);if(!player.car&&d<36&&Math.abs(c.spd)<60)near=near||.9;if(player.car&&d<42&&Math.abs(player.car.spd)<15)near=near||2.5}
+ if(w>=2)for(const c of cars)if(c.mode==='police'){const d=hyp(c.x-o.x,c.y-o.y);if(!player.car&&d<36&&Math.abs(c.spd)<60)near=near||.9;if(player.car&&d<42&&Math.abs(player.car.spd)<10)near=near||3.5}
  if(near){st.bust+=dt;if(st.bust>near)over('busted')}else st.bust=Math.max(0,st.bust-dt)}
 let shells=[],bullets=[];
 function los(x0,y0,x1,y1){const n=Math.ceil(hyp(x1-x0,y1-y0)/10);for(let k=1;k<n;k++){const x=x0+(x1-x0)*k/n,y=y0+(y1-y0)*k/n;if(SOLIDF[tAt(x,y)]&&tAt(x,y)!==WATER)return false}return true}
