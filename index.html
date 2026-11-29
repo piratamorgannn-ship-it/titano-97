@@ -108,10 +108,10 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <li>Tastiera: frecce o WASD, E auto, Spazio freno, Q sirena, M mappa</li>
   <li>Per installarlo: menu del browser, "Aggiungi a schermata Home"</li>
  </ul>
- <p class="fine">Versione 45 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+ <p class="fine">Versione 46 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
 </div></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v45</span></h3><ol id="mlist"></ol>
+ <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v46</span></h3><ol id="mlist"></ol>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
@@ -414,10 +414,22 @@ function sprayTick(dt){for(const g of SPRAY)if(g.cd>0)g.cd-=dt;const c=player.ca
    st.wanted=0;st.cool=0;for(const q of cars)if(q.mode==='police')aiReset(q);peds=peds.filter(p=>!p.cop||vis(p.x,p.y,10));for(const p of peds)if(p.cop)p.cop=0;sp.g.cd=20;if(st.m)st.m.sprayed=1;sfx('chime');big('SCHIZZA&SCAPPA','Nuovo colore: la Gendarmeria non ti riconosce più',2.6)}return}
  if(!c||st.over)return;for(const g of SPRAY){const [x,y]=ctrT(g.x,g.y);if(hyp(c.x-x,c.y-y)<TS*2.4){if(g.cd>0)continue;if(st.wanted===0){if(!g.msg||time-g.msg>4){g.msg=time;hint('Schizza&Scappa: torna quando sei ricercato')}continue}
    st.spray={t:2,g};c.x=x;c.y=y;c.spd=0;popup(x,y-22,'SPRUZZ...','#ff4fa3');sfx('skid');return}}}
-function drawSpray(){for(const g of SPRAY){const x=(g.x+.5)*TS,y=(g.y+.5)*TS;if(!vis(x,y,120))continue;const T=box3d(x,y,15,0,0,15,0,30,'#b9bcc0');
- ctx.fillStyle='#ff4fa3';ctx.beginPath();ctx.moveTo(...T[0]);for(let k=1;k<4;k++)ctx.lineTo(...T[k]);ctx.closePath();ctx.globalAlpha=.25;ctx.fill();ctx.globalAlpha=1;
- const pc=[(T[0][0]+T[2][0])/2,(T[0][1]+T[2][1])/2],w=Math.abs(T[1][0]-T[0][0]);ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=Math.max(5,w/9)+'px "Press Start 2P",monospace';ctx.lineWidth=3;ctx.strokeStyle='#0d1418';ctx.strokeText('SCHIZZA',pc[0],pc[1]-w*.12);ctx.strokeText('&SCAPPA',pc[0],pc[1]+w*.12);ctx.fillStyle='#ff4fa3';ctx.fillText('SCHIZZA',pc[0],pc[1]-w*.12);ctx.fillStyle='#ffd21f';ctx.fillText('&SCAPPA',pc[0],pc[1]+w*.12);ctx.restore()
- if(st.spray&&st.spray.g===g){ctx.fillStyle='rgba(255,79,163,.25)';ctx.beginPath();ctx.moveTo(...T[0]);for(let k=1;k<4;k++)ctx.lineTo(...T[k]);ctx.fill()}}}
+function drawSpray(){for(const g of SPRAY){const x=(g.x+.5)*TS,y=(g.y+.5)*TS;if(!vis(x,y,160))continue;
+ if(!g.dir){g.dir=[0,1];for(const [a,b] of [[0,1],[1,0],[0,-1],[-1,0]])if(tl(g.x+a,g.y+b)===R){g.dir=[a,b];break}}
+ const T=box3d(x,y,17,0,0,17,0,30,'#d9dcdf');
+ // tetto rosa a strisce ben visibile
+ ctx.save();ctx.beginPath();ctx.moveTo(...T[0]);for(let k=1;k<4;k++)ctx.lineTo(...T[k]);ctx.closePath();ctx.fillStyle='#ff4fa3';ctx.fill();ctx.clip();
+ const w=Math.abs(T[1][0]-T[0][0])||1,hgt=Math.abs(T[3][1]-T[0][1])||1;ctx.fillStyle='#ffd21f';for(let k=-4;k<8;k++){ctx.beginPath();ctx.moveTo(T[0][0]+k*w/4,T[0][1]);ctx.lineTo(T[0][0]+k*w/4+w/8,T[0][1]);ctx.lineTo(T[0][0]+k*w/4+w/8-hgt,T[0][1]+hgt);ctx.lineTo(T[0][0]+k*w/4-hgt,T[0][1]+hgt);ctx.fill()}
+ ctx.restore();ctx.strokeStyle='#0d1418';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(...T[0]);for(let k=1;k<4;k++)ctx.lineTo(...T[k]);ctx.closePath();ctx.stroke();
+ const pc=[(T[0][0]+T[2][0])/2,(T[0][1]+T[2][1])/2];ctx.fillStyle='#0d1418';ctx.beginPath();ctx.arc(pc[0],pc[1],w*.22,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font=Math.max(6,w/7)+'px "Press Start 2P",monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('S&S',pc[0],pc[1]+1);
+ // cartellone alto davanti, sopra il marciapiede: non blocca il passaggio
+ const sx=x+g.dir[0]*TS*1.1,sy=y+g.dir[1]*TS*1.1+(g.dir[1]?0:-TS*.2);
+ box3d(sx+26,sy,1.3,0,0,1.3,0,58,'#444');box3d(sx-26,sy,1.3,0,0,1.3,0,58,'#444');
+ const B=box3d(sx,sy,34,0,0,12,54,60,'#0d1418');
+ const bx=(B[0][0]+B[2][0])/2,by=(B[0][1]+B[2][1])/2,bw=Math.max(Math.abs(B[2][0]-B[0][0]),Math.abs(B[2][1]-B[0][1]));
+ const bh=Math.abs(B[2][1]-B[0][1]);ctx.save();ctx.translate(bx,by);ctx.textAlign='center';ctx.textBaseline='middle';const fs=Math.max(6,Math.min(bw/9.5,bh/2.7));ctx.font=fs+'px "Press Start 2P",monospace';
+ ctx.fillStyle='#ff4fa3';ctx.fillText('SCHIZZA',0,-fs*.6,bw*.9);ctx.fillStyle='#ffd21f';ctx.fillText('&SCAPPA',0,fs*.7,bw*.9);ctx.restore();
+ if(st.spray&&st.spray.g===g){ctx.fillStyle='rgba(255,79,163,.35)';ctx.beginPath();ctx.moveTo(...T[0]);for(let k=1;k<4;k++)ctx.lineTo(...T[k]);ctx.fill()}}}
 function fireTick(dt){for(const f of fires){f.t-=dt;for(let k=0;k<3;k++)if(Math.random()<.9)parts.push({x:f.x+(Math.random()-.5)*60,y:f.y+(Math.random()-.5)*40,vx:(Math.random()-.5)*8,vy:-20-Math.random()*25,l:.8+Math.random()*.6,c:['#ff7a1a','#ffd21f','#e0201b','#555'][Math.random()*4|0],s:4+Math.random()*4,smoke:1})}fires=fires.filter(f=>f.t>0)}
 const SK={cabina:{w:24,h:15,z:24,col:'#e0b030',hp:110},cartellone:{w:34,h:7,z:42,col:'#eeeeee',hp:130},gru:{w:22,h:22,z:80,col:'#f2c40c',hp:1e9}};
 function mkStruct(kind,tile,name){const [x,y]=ctrT(...tile),k=SK[kind];return {kind,x,y,w:k.w,h:k.h,z:k.z,col:k.col,hp:k.hp,max:k.hp,name,dead:0}}
