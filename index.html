@@ -506,7 +506,7 @@ let MS=[];
 function buildMissions(){const S_='SIMON',M_='DOTTOR MIKE';
  MS=[
  {id:'S1',who:S_,giver:'simon',t:'Il passaggio di Jessica',req:[],pay:1500,time:90,
-  intro:'Fratè, sei tornato! Brutta storia l\'Abruzzo, lo so. Senti, fammi un favore: Jessica è a Borgo Maggiore, portala a casa mia. Veloce, che alle sette arriva Debora.',
+  intro:'Fratm\', sei tornato! Brutta storia l\'Abruzzo, lo so. Senti, fammi un favore: Jessica è a Borgo Maggiore, portala a casa mia. Veloce, che alle sette arriva Debora.',
   steps:[{pick:'Jessica',at:'borgo',txt:'Prendi Jessica a Borgo Maggiore'},{drop:true,at:'simon',txt:'Porta Jessica a casa di Simon'}],
   outro:'Perfetto. Jessica non sa di Debora, e Debora non sa di Jessica. Tu non sai niente di nessuna, ok?'},
  {id:'S2',who:S_,giver:'simon',t:'Merce sequestrata',req:['S1'],pay:4000,
@@ -525,7 +525,7 @@ function buildMissions(){const S_='SIMON',M_='DOTTOR MIKE';
  {id:'S3',who:S_,giver:'simon',t:'Debora al Comando',req:['S2'],pay:3000,time:120,
   intro:'Debora vuole vedermi in servizio, le piacciono le divise. È a Dogana: portala al Comando. E se vedi la Panda di Jessica, cambia strada!',
   steps:[{pick:'Debora',at:'dogana',txt:'Prendi Debora a Dogana'},{drop:true,at:'cmd',txt:'Porta Debora al Comando'}],
-  outro:'...Fratè. Jessica era al bar davanti al Comando. Le ha viste tutte e due insieme. Ho un brutto presentimento.'},
+  outro:'...Fratm\'. Jessica era al bar davanti al Comando. Le ha viste tutte e due insieme. Ho un brutto presentimento.'},
  {id:'M3',who:M_,giver:'hospF',t:'Pillole a domicilio',req:['M1'],pay:7000,time:170,
   intro:'Non ho il tempo nemmeno per un caffè, perdonami. Tre clienti affezionati attendono la loro consegna: Domagnano, Fiorentino e Chiesanuova. La merce ha una scadenza, e la mia pazienza pure.',
   steps:[{goto:'doma',car:true,txt:'Consegna a Domagnano'},{goto:'fior',car:true,txt:'Consegna a Fiorentino'},{goto:'chie',car:true,txt:'Consegna a Chiesanuova'}],
@@ -870,7 +870,7 @@ $('bSave').addEventListener('click',()=>{if(!running||st.over)return;if(st.wante
 $('mAud').addEventListener('click',()=>{muted=!muted;$('mAud').textContent='AUDIO: '+(muted?'NO':'SÌ')});
 $('mNew').addEventListener('click',()=>{st.money=0;st.done={};st.won=false;st.wanted=0;if(st.m)failM('',true);try{localStorage.removeItem('titano97b')}catch(e){}saved=null;save();spawnStart();toggleMenu();intro()});
 function spawnStart(){if(!saved||!saved.pos){const p=ctrT(...(L.start||L.dogF));if(player.car){player.car.mode='park';player.car=null}player.x=cam.x=p[0];player.y=cam.y=p[1];player.hp=100;if(L.arch){player.a=Math.atan2(L.arch.y-p[1],L.arch.x-p[0]);cam.x=L.arch.x;cam.y=L.arch.y}return}if(saved&&saved.pos){const sv=saved;saved=null;player.car=null;player.x=cam.x=sv.pos[0];player.y=cam.y=sv.pos[1];player.hp=100;if(sv.car&&CT[sv.car.type]){const c=mkCar(sv.car.type,sv.pos[0],sv.pos[1],sv.car.a,'player',sv.car.col);c.hp=Math.max(40,sv.car.hp||100);cars.push(c);player.car=c}else if(solidF(player.x,player.y)){const t=snap([player.x/TS,player.y/TS],onCurb,30);[player.x,player.y]=ctrT(...t);cam.x=player.x;cam.y=player.y}return}const p=ctrT(...L.dogF);if(player.car){player.car.mode='park';player.car=null}player.x=cam.x=p[0];player.y=cam.y=p[1];player.hp=100}
-function intro(){phone('SIMON','Pronto? Fratè, sei tu?! Sei tornato dall\'Abruzzo? Senza lavoro e senza morosa... dai, che ti sistemo io. Prendi una macchina, una qualsiasi, e vieni da me: abito vicino all\'Ospedale di Stato.',12)}
+function intro(){phone('SIMON','Pronto? Fratm\', sei tu?! Sei tornato dall\'Abruzzo? Senza lavoro e senza morosa... dai, che ti sistemo io. Prendi una macchina, una qualsiasi, e vieni da me: abito vicino all\'Ospedale di Stato.',12)}
 
 /* ================= AVVIO ================= */
 function resize(){cv.width=innerWidth;cv.height=innerHeight}
@@ -883,7 +883,7 @@ async function boot(){const lb=$('load');try{
   lb.textContent=`${meta.streets.length-1} vie, ${meta.zones.length} castelli. Pronto.`;$('play').disabled=false;$('play').textContent='GIOCA'}
  catch(e){console.error(e);lb.textContent='Lo stradario non è ancora pronto (la GitHub Action lo sta costruendo). Riprova tra qualche minuto.'}}
 $('play').addEventListener('click',()=>{try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}$('title').classList.remove('on');running=true;populate();
- if(!Object.keys(st.done).length&&!player.car&&hyp(player.x-ctrT(...(L.start||L.dogF))[0],player.y-ctrT(...(L.start||L.dogF))[1])<50)intro();else phone('SIMON','Bentornato sul Titano, fratè.',4)});
+ if(!Object.keys(st.done).length&&!player.car&&hyp(player.x-ctrT(...(L.start||L.dogF))[0],player.y-ctrT(...(L.start||L.dogF))[1])<50)intro();else phone('SIMON','Bentornato sul Titano, fratm\'.',4)});
 if(location.search.includes('debug'))window.T97={st,player,get L(){return L},get cars(){return cars},get MS(){return MS},startMission,cam,tAt,get peds(){return peds},get SMUVI(){return SMUVI},get RISTORI(){return RISTORI},openMap,travelTo};
 boot();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
