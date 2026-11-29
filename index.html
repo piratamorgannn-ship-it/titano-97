@@ -114,7 +114,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <div class="story">In Abruzzo il lavoro è saltato, e la convivenza con la morosa pure. Torni a San Marino col pullman, senza un soldo in tasca, e scendi al Ponte di Confine di Dogana, sotto la scritta "Benvenuti nell'antica terra della libertà".<br><br>Al telefono risponde solo <b>Simon</b>: amico di sempre, sbirro, e non proprio onesto. Presto ritroverai anche il <b>Dottor Mike</b>, sempre di turno all'Ospedale di Stato, e <b>Luke</b>, ingegnere meccanico di Falciano. E poi c'è <b>G</b>, l'amico d'infanzia, che da Rimini continua a chiederti quando passi a trovarlo.</div>
   <div class="row"><button class="big" id="play" disabled>CARICO LA MAPPA…</button><button class="big alt" id="tutB">TUTORIAL</button></div>
   <div id="load">Scarico lo stradario di San Marino…</div>
-  <p class="fine">Versione 52 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+  <p class="fine">Versione 53 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
  </div>
 </div>
 <div class="ov" id="tut"><div class="panel tutp">
@@ -148,7 +148,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <div class="row"><button class="sb" id="tutX">CHIUDI</button></div>
 </div></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v52</span></h3><ol id="mlist"></ol>
+ <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v53</span></h3><ol id="mlist"></ol>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
@@ -699,7 +699,7 @@ function buildMissions(){const S_='SIMON',M_='DOTTOR MIKE';
   outro:'Fresca e intera. Questa è amicizia vera. Però da solo non la apro: a 28 gradi va bevuta in compagnia. Vieni a Rimini e ce la scoliamo insieme, io porto i bicchieri, tu porti te stesso. Quando passi?'},
  {id:'G3',who:'G',giver:'g',phone:1,noRimini:1,t:'In nome del black metal',req:['G2'],pay:9000,
   intro:'In nome del black metal: procurati una tanica di benzina al distributore e dai fuoco alla chiesa su in Città. Poi scappa. Face painting facoltativo. Appena hai finito il lavoro vieni da me: ti offro volentieri un sushi.',
-  steps:[{goto:'fuel',getfuel:1,txt:'Riempi una tanica al distributore'},{goto:'chiesa',foot:1,burn:1,heat:3,txt:'Dai fuoco alla chiesa in Città (a piedi)'},{lose:1,txt:'Semina la Gendarmeria'}],
+  steps:[{goto:'fuel',getfuel:1,txt:'Riempi una tanica al distributore'},{goto:'chiesa',foot:1,burn:1,heat:3,txt:'Dai fuoco alla chiesa in Città (a piedi)'},{lose:1,txt:'Semina la Gendarmeria (o vai allo S&S più vicino)'}],
   outro:'Ce l\'hai fatta, ma che fatica. In Norvegia è più facile: le chiese sono di legno, qui sono tutte di pietra. Mannaggia ai Romani.'}];
  MS.find(m=>m.id==='F1').intro='La mala vuole tutti e tre: me, Mike e Luke. Mike è già sull\'ambulanza qui all\'Ospedale: sali, poi carica me al Comando e Luke alla sua officina di Falciano, poi portaci fuori verso Rimini: G ci aspetta al bordo della mappa. Nuova vita e piadina!';
  MS.find(m=>m.id==='F1').req=MS.filter(m=>m.id!=='F1').map(m=>m.id);
@@ -756,7 +756,7 @@ const RIMINI=['Ciao. Ma quando passi a Rimini a trovarmi?','Ehi. Sono a Rimini, 
 function gCall(){const ask=RIMINI[Math.random()*RIMINI.length|0];const def=MS.find(m=>m.giver==='g'&&!st.done[m.id]&&m.req.every(r=>st.done[r]));
  if(def){def.introNow=def.noRimini?def.intro:ask+' Intanto però mi serve un favore. '+def.intro;startMission(def)}else phone('G',ask);save()}
 function target(){const m=st.m;if(!m){const a=givers();if(!a.length)return null;const o=pp();a.sort((p,q)=>hyp(ctrT(...p.gpos)[0]-o.x,ctrT(...p.gpos)[1]-o.y)-hyp(ctrT(...q.gpos)[0]-o.x,ctrT(...q.gpos)[1]-o.y));return ctrT(...a[0].gpos)}
- const s=m.def.steps[m.i];if(s.collect){if(!m.items||!m.items.length)return null;const o=pp();let b=null,bd=1e9;for(const it of m.items){const [x,y]=ctrT(...it),d=hyp(x-o.x,y-o.y);if(d<bd){bd=d;b=[x,y]}}return b}if(s.meetG&&m.vip)return [m.vip.x,m.vip.y];if(s.grab)return m.car?[m.car.x,m.car.y]:null;if(s.destroy!=null){const o=m.structs[s.destroy];return [o.x,o.y]}if(s.boss)return m.boss?[m.boss.x,m.boss.y]:null;if(s.detonate||s.lose)return null;if(s.spray){const o=pp();let b=null,bd=1e9;for(const g of SPRAY){const [x,y]=ctrT(g.x,g.y),d=hyp(x-o.x,y-o.y);if(d<bd){bd=d;b=[x,y]}}return b}if(s.pick)return m.vip?[m.vip.x,m.vip.y]:null;return ctrT(...(s.at?L[s.at]:L[s.goto]))}
+ const s=m.def.steps[m.i];if(s.collect){if(!m.items||!m.items.length)return null;const o=pp();let b=null,bd=1e9;for(const it of m.items){const [x,y]=ctrT(...it),d=hyp(x-o.x,y-o.y);if(d<bd){bd=d;b=[x,y]}}return b}if(s.meetG&&m.vip)return [m.vip.x,m.vip.y];if(s.grab)return m.car?[m.car.x,m.car.y]:null;if(s.destroy!=null){const o=m.structs[s.destroy];return [o.x,o.y]}if(s.boss)return m.boss?[m.boss.x,m.boss.y]:null;if(s.detonate)return null;if(s.spray||s.lose){const o=pp();let b=null,bd=1e9;for(const g of SPRAY){const [x,y]=ctrT(g.x,g.y),d=hyp(x-o.x,y-o.y);if(d<bd){bd=d;b=[x,y]}}return b}if(s.pick)return m.vip?[m.vip.x,m.vip.y]:null;return ctrT(...(s.at?L[s.at]:L[s.goto]))}
 
 /* ================= POPOLAZIONE ================= */
 function visR(){return hyp(cv.width,cv.height)/(2*cam.z*TS)+3}
