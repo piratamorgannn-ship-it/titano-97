@@ -11,6 +11,7 @@ Scrive in data/:
 """
 import sys, os, json, gzip, math, re, hashlib
 import numpy as np
+from scipy import ndimage as ndi
 from PIL import Image, ImageDraw
 import osmium
 
@@ -291,14 +292,48 @@ def main(src, out):
             order.append((2, Q, 3, pts, name))
         elif hw in ROAD_W:
             order.append((3 + ROAD_W[hw], R, ROAD_W[hw], pts, name))
+    # strade disegnate ad alta risoluzione (3x) e poi ridotte: bordi dritti, niente buchi
+    RS = 3
+    masks = {}
+    for v in (P, DIRT, Q, R):
+        masks[v] = Image.new("L", (W * RS, H * RS), 0)
+    mdraw = {v: ImageDraw.Draw(m) for v, m in masks.items()}
     for pr, v, w, pts, name in sorted(order, key=lambda o: o[0]):
-        line(rd, pts, v, w)
+        sp = [(x * RS, y * RS) for x, y in pts]
+        ww = max(1, int(round(w * RS)))
+        mdraw[v].line(sp, fill=255, width=ww, joint="curve")
+        r = ww / 2
+        for x, y in (sp[0], sp[-1]):
+            mdraw[v].ellipse([x - r, y - r, x + r, y + r], fill=255)
         if v in (R, Q, DIRT) and name:
             line(sd, pts, street_id(name), w)
-    for k, pts in h.lines:
-        if k == "rail":
-            pass
     t = np.array(rimg)
+    for v in (P, DIRT, Q, R):
+        cov = (np.array(masks[v]) > 0).reshape(H, RS, W, RS).sum(axis=(1, 3))
+        thr = 1 if v == P else 4
+        sel = cov >= thr
+        if v == R:
+            # chiusura morfologica: unisce i pezzi spezzati e toglie i dentini
+            sel = ndi.binary_closing(sel, structure=np.ones((3, 3)), iterations=1, border_value=0)
+            # buchi piccoli (spiazzi erbosi chiusi dalla strada) diventano strada, edifici esclusi
+            lab, n = ndi.label(~sel)
+            if n:
+                sizes = ndi.sum(np.ones_like(lab), lab, index=np.arange(1, n + 1))
+                small = np.zeros(n + 1, bool)
+                small[1:] = sizes <= 30
+                edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
+                small[edge] = False
+                hasb = np.zeros(n + 1, bool)
+                hasb[np.unique(lab[(t == B) | (t == WATER)])] = True
+                fill = small & ~hasb
+                fill[0] = False
+                sel |= fill[lab]
+        t[sel] = v
+    # le vie con nome seguono la strada allargata
+    s_full = np.array(simg)
+    grow = ndi.grey_dilation(s_full, size=(3, 3))
+    s_fix = np.where((s_full == 0) & np.isin(t, [R, Q, DIRT]), grow, s_full)
+    simg = Image.fromarray(s_fix.astype(np.int32))
     s = np.array(simg).astype(np.uint16)
     hh[(t != B) & (t != WALL)] = 0
 

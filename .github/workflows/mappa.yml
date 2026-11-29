@@ -26,7 +26,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Librerie
-        run: pip install osmium numpy pillow
+        run: pip install osmium numpy pillow scipy
       - name: Scarica OpenStreetMap
         run: python tools/download.py data_raw/sm.osm
       - name: Costruisci le tessere
