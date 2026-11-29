@@ -121,9 +121,9 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <div id="introP" class="panel ip" hidden>
   <h3>LA STORIA</h3>
   <div class="story">In Abruzzo il lavoro è saltato, e la convivenza con la morosa pure. Torni a San Marino col pullman, senza un soldo in tasca, e scendi al Ponte di Confine di Dogana, sotto la scritta "Benvenuti nell'antica terra della libertà".<br><br>Al telefono risponde solo <b>Simon</b>: amico di sempre, sbirro, e non proprio onesto. Presto ritroverai anche il <b>Dottor Mike</b>, sempre di turno all'Ospedale di Stato, e <b>Luke</b>, ingegnere meccanico di Falciano. E poi c'è <b>G</b>, l'amico d'infanzia, che da Rimini continua a chiederti quando passi a trovarlo.</div>
-  <div class="row"><button class="big" id="play" disabled>CARICO LA MAPPA…</button><button class="big alt" id="tutB">TUTORIAL</button><button class="big alt" id="finB" disabled style="font-size:15px">FINALE (DEBUG)</button></div>
+  <div class="row"><button class="big" id="play" disabled>CARICO LA MAPPA…</button><button class="big alt" id="tutB">TUTORIAL</button></div>
   <div id="load">Scarico lo stradario di San Marino…</div>
-  <p class="fine">Versione 84 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+  <p class="fine">Versione 85 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
  </div>
 </div>
 <div class="ov" id="tut"><div class="panel tutp">
@@ -175,7 +175,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <h2>FINE</h2><p class="cr-txt">...o forse no. Il Titano è tuo.</p>
 </div><button class="big" id="credX">CONTINUA A GIOCARE</button></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v84</span></h3><ol id="mlist"></ol>
+ <h3>PAUSA <span style="color:#7fd0ff">· v85</span></h3>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
@@ -455,7 +455,6 @@ const AVA={SIMON:'simon.png','DOTTOR MIKE':'mike.png',LUKE:'luke.png',G:'g.png'}
 function phShow(who,txt){const av=AVA[who];$('pav').classList.toggle('on',!!av);hud.phone.querySelector('.scr').classList.toggle('av',!!av);if(av)$('pav').src=av;$('phint').textContent='tocca per chiudere'+(phQ.length?' (+'+phQ.length+')':'')+(matchMedia('(pointer:fine)').matches?' · Invio':'');hud.pwho.textContent=who;hud.ptxt.textContent=txt;hud.phone.classList.add('on');const sc=hud.phone.querySelector('.scr');sc.scrollTop=0;if(sc.scrollHeight>sc.clientHeight+4)$('phint').textContent='scorri per leggere tutto · '+$('phint').textContent;if(who==='G')ringG();else sfx('ring')}
 function phone(who,txt){if(hud.phone.classList.contains('on')){if(hud.ptxt.textContent!==txt){phQ.push([who,txt]);$('phint').textContent='tocca per chiudere (+'+phQ.length+')'}return}phShow(who,txt)}
 function showCredits(){st.credPend=0;paused=true;const r=$('credRoll');r.style.animation='none';void r.offsetWidth;r.style.animation='';$('cred').classList.add('on')}
-function debugFinale(){const F=MS.find(m=>m.id==='F1');for(const r of F.req)st.done[r]=1;if(st.m)endMission();if(player.car){player.car.mode='park';player.car=null}startMission(F);const m=st.m,[gi,gj]=L.gEdge;let best=null,bd=1e9;for(let j=Math.max(1,gj-60);j<Math.min(H-1,gj+60);j++)for(let i=Math.max(1,gi-60);i<Math.min(W-1,gi+60);i++){const k=j*W+i;if(tt[k]!==R||!zl[k])continue;const d=Math.abs(Math.hypot(i-gi,j-gj)-28);if(d<bd){bd=d;best=[i,j]}}const [x,y]=ctrT(...(best||[gi-20,gj+20])),c=m.car;c.x=x;c.y=y;c.a=Math.atan2((gj-best[1]),(gi-best[0]));c.vx=c.vy=0;c.mode='player';player.car=c;player.x=cam.x=x;player.y=cam.y=y;m.i=F.steps.length-1;m.pass='Mike, Simon, Luke';m.pcar=c;m.alarmT=0;st.wanted=5;m.minW=4;stepStart();phQ.length=0;hud.phone.classList.remove('on');setTimeout(()=>{phQ.length=0;hud.phone.classList.remove('on')},400);big('FINALE (DEBUG)','Tutti a bordo: corri da G!',2.6)}
 function showEpilogue(){paused=true;hud.phone.classList.remove('on');phQ.length=0;const e=$('epi');e.classList.add('on');void e.offsetWidth;requestAnimationFrame(()=>e.classList.add('fade'));sfx('chime')}
 function finishFinale(){const p=ctrT(...(L.start||L.dogF));if(player.car){player.car.mode='park';player.car=null}player.x=cam.x=p[0];player.y=cam.y=p[1];player.hp=100;st.wanted=0;for(const c of cars)if(c.mode==='police'||c.mode==='gang')aiReset(c);peds=peds.filter(q=>!q.cop);st.finale=0;save(true)}
 let phY=null;hud.phone.addEventListener('pointerdown',e=>{e.stopPropagation();phY=[e.clientX,e.clientY]});hud.phone.addEventListener('pointerup',e=>{e.stopPropagation();if(!phY||hyp(e.clientX-phY[0],e.clientY-phY[1])>8){phY=null;return}phY=null;hud.phone.classList.remove('on');if(phQ.length){const [w,t]=phQ.shift();setTimeout(()=>phShow(w,t),250)}});
@@ -1100,18 +1099,13 @@ function mapTap(x,y){if(!MV.travel)return;let best=null,bd=26;for(const sm of SM
  if(!best)return;const here=nearStop();if(best===here){hint('Sei già qui');return}travelTo(best)}
 $('bMap').addEventListener('click',toggleMap);
 $('mzIn').addEventListener('click',()=>mapZoom(1.5));$('mzOut').addEventListener('click',()=>mapZoom(1/1.5));$('mzMe').addEventListener('click',()=>{mapCenter();drawMap()});$('mzX').addEventListener('click',closeMap);
-function toggleMenu(){if(!running)return;const mn=$('menu');if(mn.classList.toggle('on')){paused=true;const av=avail();
-  $('mlist').innerHTML=MS.map(ms=>`<li class="${st.done[ms.id]?'done':av.includes(ms)?'cur':'lock'}">${GV[ms.giver].n.replace('Dottor ','')}: ${ms.t} — $${ms.pay.toLocaleString('it-IT')} <button class="sb play" data-id="${ms.id}">GIOCA</button></li>`).join('')}else paused=$('mapov').classList.contains('on')}
+function toggleMenu(){if(!running)return;const mn=$('menu');if(mn.classList.toggle('on'))paused=true;
+  else paused=$('mapov').classList.contains('on')}
 $('bMenu').addEventListener('click',toggleMenu);
 {const cr=$('cred'),fast=v=>{for(const a of $('credRoll').getAnimations())a.playbackRate=v?5:1};cr.addEventListener('pointerdown',e=>{if(e.target.id!=='credX')fast(1)});for(const ev of['pointerup','pointercancel','pointerleave'])cr.addEventListener(ev,()=>fast(0))}
 $('credX').addEventListener('click',()=>{$('cred').classList.remove('on');if(st.finale)finishFinale();paused=false});
 $('epiX').addEventListener('click',()=>{$('epi').classList.remove('on','fade');showCredits()});
 $('shopX').addEventListener('click',closeShop);$('shopL').addEventListener('click',e=>{const b=e.target.closest('button[data-ty]');if(b)buy(b.dataset.ty)});
-$('mlist').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;const def=MS.find(m=>m.id===b.dataset.id);if(!def)return;
- toggleMenu();if(st.m)failM('',true);st.wanted=0;st.over=null;player.hp=100;
- if(!player.car){const o=pp();let spot=null;for(let r=0;r<8&&!spot;r++)for(let k=0;k<12&&!spot;k++){const a=k/12*6.283,x=o.x+Math.cos(a)*(10+r*8),y=o.y+Math.sin(a)*(10+r*8);const c=mkCar('oddi',x,y,a,'player');if(!hitC(c,x,y))spot=c}
-  if(spot){cars.push(spot);player.car=spot}}
- startMission(def)});
 $('bSave').addEventListener('click',()=>{if(!running||st.over)return;if(st.wanted>0){big('NON ORA','Con la polizia alle calcagna non si salva',2);return}const ok=save(true);big(ok?'PARTITA SALVATA':'SALVATAGGIO FALLITO',ok?(st.m?'La missione in corso ripartirà da capo':'Riprendi da qui quando vuoi'):'Il browser non permette di salvare',2);sfx('chime')});$('mRes').addEventListener('click',toggleMenu);
 $('mAud').addEventListener('click',()=>{muted=!muted;$('mAud').textContent='AUDIO: '+(muted?'NO':'SÌ')});
 $('mNew').addEventListener('click',()=>{st.money=0;st.done={};st.won=false;st.wanted=0;if(st.m)failM('',true);try{localStorage.removeItem('titano97b')}catch(e){}saved=null;save();spawnStart();toggleMenu();intro()});
@@ -1126,10 +1120,9 @@ async function boot(){const lb=$('load');try{
   [tt,hh,sl,zl]=await Promise.all(['t','h','s','z'].map(n=>gunzip('data/'+n+'.bin.gz')));sl=new Uint16Array(sl.buffer,sl.byteOffset,sl.byteLength/2);
   try{const raw=await gunzip('data/roads.json.gz');loadGraph(JSON.parse(new TextDecoder().decode(raw)))}catch(e){console.warn('niente grafo stradale',e)}
   locate();buildMissions();load();spawnStart();
-  lb.textContent=`${meta.streets.length-1} vie, ${meta.zones.length} castelli. Pronto.`;$('play').disabled=false;$('finB').disabled=false;$('play').textContent='GIOCA'}
+  lb.textContent=`${meta.streets.length-1} vie, ${meta.zones.length} castelli. Pronto.`;$('play').disabled=false;$('play').textContent='GIOCA'}
  catch(e){console.error(e);lb.textContent='Lo stradario non è ancora pronto (la GitHub Action lo sta costruendo). Riprova tra qualche minuto.'}}
 $('splash').addEventListener('click',()=>{$('splash').hidden=true;$('introP').hidden=false});
-$('finB').addEventListener('click',()=>{try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}$('title').classList.remove('on');running=true;populate();debugFinale()});
 $('tutB').addEventListener('click',()=>$('tut').classList.add('on'));$('tutX').addEventListener('click',()=>$('tut').classList.remove('on'));
 $('play').addEventListener('click',()=>{try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}$('title').classList.remove('on');running=true;populate();
  if(!Object.keys(st.done).length&&!player.car&&hyp(player.x-ctrT(...(L.start||L.dogF))[0],player.y-ctrT(...(L.start||L.dogF))[1])<50)intro();else phone('SIMON','Bentornato sul Titano, fratm\'.',4)});
