@@ -64,7 +64,15 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 #title:not(.on){display:none}#title.on{display:flex}#title{background:#000!important;padding:0}#title::before{display:none!important}
 [hidden]{display:none!important}#splash{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;background:#000}#splash img{max-width:100%;max-height:calc(100% - 50px);object-fit:contain;image-rendering:auto}#splash .tap{font:12px "Press Start 2P",monospace;color:#ffd21f;margin-top:12px;animation:blink 1s steps(1) infinite;text-shadow:2px 2px 0 #000}@keyframes blink{50%{opacity:0}}
 #introP{position:relative;margin:auto;z-index:2;max-height:94vh;overflow:auto}.ip .story{font-size:20px;line-height:1.1;color:#e8ecef;margin:0 0 16px;background:none;border:0;padding:0;max-width:none;text-align:left}.ip .story b{color:var(--yl);font-weight:400}.ip .row{gap:12px}.big.alt{background:#5eb6e4}#introP #load{color:#cfe6f5}#introP .fine{color:#9fb0ba}
-.tutp h4{margin:14px 0 6px;font:10px "Press Start 2P",monospace;color:#7fd0ff}.tutp ul{margin:0;padding-left:18px;font-size:19px;line-height:1.1;color:#e8ecef}.tutp li{margin-bottom:5px}.tutp b{color:var(--yl);font-weight:400}.tutp{max-height:90vh;overflow-y:auto;touch-action:pan-y}#tut{z-index:6}#title{background:#120d0a url(cover.jpg) center/cover;color:var(--ink);overflow:auto}#title::before{content:'';position:fixed;inset:0;background:rgba(10,7,5,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}#title .tt{position:relative}.cover{display:block;width:100%;max-width:520px;margin:0 auto;border:3px solid #000;box-shadow:0 0 0 2px #ffd21f,0 10px 30px rgba(0,0,0,.6)}
+.tutp h4{margin:14px 0 6px;font:10px "Press Start 2P",monospace;color:#7fd0ff}.tutp ul{margin:0;padding-left:18px;font-size:19px;line-height:1.1;color:#e8ecef}.tutp li{margin-bottom:5px}.tutp b{color:var(--yl);font-weight:400}.tutp{max-height:90vh;overflow-y:auto;touch-action:pan-y}#tut{z-index:6}
+.tutc ul{break-inside:auto}.tutc h4{break-after:avoid}.tutc li{break-inside:avoid}
+@media (orientation:landscape) and (max-height:600px){
+ #splash .tap{margin-top:6px;font-size:10px}#splash img{max-height:calc(100% - 34px)}
+ #title #introP{width:min(940px,96vw);max-height:94vh;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:22px;align-items:start}
+ #introP h3{grid-column:1/3}#introP .story{grid-column:1;grid-row:2/5;margin:0;font-size:18px}
+ #introP .row{grid-column:2;grid-row:2;flex-direction:column;align-items:stretch}#introP .row .big{width:100%}
+ #introP #load{grid-column:2;grid-row:3;margin-top:8px}#introP .fine{grid-column:2;grid-row:4;margin-top:8px}
+ #tut .tutp{width:min(980px,96vw)}.tutc{column-count:2;column-gap:26px}.tutp ul{font-size:17px}}#title{background:#120d0a url(cover.jpg) center/cover;color:var(--ink);overflow:auto}#title::before{content:'';position:fixed;inset:0;background:rgba(10,7,5,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}#title .tt{position:relative}.cover{display:block;width:100%;max-width:520px;margin:0 auto;border:3px solid #000;box-shadow:0 0 0 2px #ffd21f,0 10px 30px rgba(0,0,0,.6)}
 .tt{width:min(560px,100%);text-align:center;margin:auto;padding:10px 0 20px}
 .tt svg{width:100%;height:auto;display:block}
 .tt h1{margin:-4px 0 0;font:clamp(30px,10vw,54px)/1.05 "Press Start 2P",monospace;color:#fff;text-shadow:4px 4px 0 var(--ink)}
@@ -106,11 +114,12 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <div class="story">In Abruzzo il lavoro è saltato, e la convivenza con la morosa pure. Torni a San Marino col pullman, senza un soldo in tasca, e scendi al Ponte di Confine di Dogana, sotto la scritta "Benvenuti nell'antica terra della libertà".<br><br>Al telefono risponde solo <b>Simon</b>: amico di sempre, sbirro, e non proprio onesto. Presto ritroverai anche il <b>Dottor Mike</b>, sempre di turno all'Ospedale di Stato, e <b>Luke</b>, ingegnere meccanico di Falciano. E poi c'è <b>G</b>, l'amico d'infanzia, che da Rimini continua a chiederti quando passi a trovarlo.</div>
   <div class="row"><button class="big" id="play" disabled>CARICO LA MAPPA…</button><button class="big alt" id="tutB">TUTORIAL</button></div>
   <div id="load">Scarico lo stradario di San Marino…</div>
-  <p class="fine">Versione 51 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+  <p class="fine">Versione 52 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
  </div>
 </div>
 <div class="ov" id="tut"><div class="panel tutp">
  <h3>TUTORIAL</h3>
+ <div class="tutc">
  <h4>Comandi</h4>
  <ul><li><b>Joystick</b> (metà sinistra dello schermo): cammini o guidi nella direzione che indichi. Indietro per fare retromarcia.</li>
  <li><b>AUTO</b>: sali o scendi. Se c'è qualcuno al volante lo fai scendere tu. A piedi serve anche per mangiare, comprare auto e prendere lo Smuvi.</li>
@@ -135,10 +144,11 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <h4>Mappa e salvataggi</h4>
  <ul><li><b>MAPPA</b>: zoom con due dita o con + e −, trascina per spostarti, DOVE SONO per tornare su di te.</li>
  <li><b>SALVA</b>: salva soldi, missioni, posizione e auto. Non funziona con la polizia alle calcagna; una missione in corso ripartirà da capo.</li></ul>
+ </div>
  <div class="row"><button class="sb" id="tutX">CHIUDI</button></div>
 </div></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v51</span></h3><ol id="mlist"></ol>
+ <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v52</span></h3><ol id="mlist"></ol>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
