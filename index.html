@@ -32,8 +32,10 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 #obj b{color:var(--yl);font-weight:400}
 #phone{margin-top:10px;display:none;pointer-events:auto;background:#2b2f33;border-radius:14px 14px 10px 10px;padding:8px 9px 10px;border:2px solid #000;box-shadow:0 4px 0 #000;max-width:340px}
 #phone.on{display:block}
+@media (orientation:landscape){#tl{width:min(56vw,540px)}#phone{max-width:520px}#phone .scr{max-height:52vh}}
 #phone .scr{background:var(--lcd);color:var(--lcdk);border-radius:4px;padding:6px 8px;font-size:17px;max-height:42vh;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;line-height:1.02;box-shadow:inset 0 0 0 2px #7d9a44}
-#pav{display:none;float:left;width:54px;height:54px;margin:0 8px 4px 0;border:2px solid var(--lcdk);image-rendering:pixelated}#pav.on{display:block}
+#pav{display:none;width:56px;height:56px;border:2px solid var(--lcdk);image-rendering:pixelated;align-self:start}#pav.on{display:block}
+#phone .scr.av{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:9px}#phone .scr.av #pav{grid-row:1/3}#phone .scr.av .who,#phone .scr.av #ptxt{grid-column:2}
 #phone .who{font:9px "Press Start 2P",monospace;display:flex;justify-content:space-between;margin-bottom:6px}
 #phone .hint{font-size:15px;color:#aab;margin-top:5px;text-align:right}
 #place{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 156px);text-align:center;opacity:0;transition:opacity .5s}
@@ -108,10 +110,10 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <li>Tastiera: frecce o WASD, E auto, Spazio freno, Q sirena, M mappa</li>
   <li>Per installarlo: menu del browser, "Aggiungi a schermata Home"</li>
  </ul>
- <p class="fine">Versione 47 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+ <p class="fine">Versione 48 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
 </div></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v47</span></h3><ol id="mlist"></ol>
+ <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v48</span></h3><ol id="mlist"></ol>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
@@ -369,7 +371,7 @@ function loops(){if(!AC)return;const o=pp();const on=!muted&&running&&!paused&&(
 const hud={money:$('money'),stars:$('stars'),sp:[...$('stars').children],hpb:$('hpb'),hpl:$('hpl'),obj:$('obj'),phone:$('phone'),pwho:$('pwho'),ptxt:$('ptxt'),big:$('big'),place:$('place'),radio:$('radio'),clock:$('clock')};
 const phQ=[];
 const AVA={SIMON:'simon.png','DOTTOR MIKE':'mike.png',LUKE:'luke.png',G:'g.png'};
-function phShow(who,txt){const av=AVA[who];$('pav').classList.toggle('on',!!av);if(av)$('pav').src=av;$('phint').textContent='tocca per chiudere'+(phQ.length?' (+'+phQ.length+')':'')+(matchMedia('(pointer:fine)').matches?' · Invio':'');hud.pwho.textContent=who;hud.ptxt.textContent=txt;hud.phone.classList.add('on');const sc=hud.phone.querySelector('.scr');sc.scrollTop=0;if(sc.scrollHeight>sc.clientHeight+4)$('phint').textContent='scorri per leggere tutto · '+$('phint').textContent;if(who==='G')ringG();else sfx('ring')}
+function phShow(who,txt){const av=AVA[who];$('pav').classList.toggle('on',!!av);hud.phone.querySelector('.scr').classList.toggle('av',!!av);if(av)$('pav').src=av;$('phint').textContent='tocca per chiudere'+(phQ.length?' (+'+phQ.length+')':'')+(matchMedia('(pointer:fine)').matches?' · Invio':'');hud.pwho.textContent=who;hud.ptxt.textContent=txt;hud.phone.classList.add('on');const sc=hud.phone.querySelector('.scr');sc.scrollTop=0;if(sc.scrollHeight>sc.clientHeight+4)$('phint').textContent='scorri per leggere tutto · '+$('phint').textContent;if(who==='G')ringG();else sfx('ring')}
 function phone(who,txt){if(hud.phone.classList.contains('on')){if(hud.ptxt.textContent!==txt){phQ.push([who,txt]);$('phint').textContent='tocca per chiudere (+'+phQ.length+')'}return}phShow(who,txt)}
 let phY=null;hud.phone.addEventListener('pointerdown',e=>{e.stopPropagation();phY=[e.clientX,e.clientY]});hud.phone.addEventListener('pointerup',e=>{e.stopPropagation();if(!phY||hyp(e.clientX-phY[0],e.clientY-phY[1])>8){phY=null;return}phY=null;hud.phone.classList.remove('on');if(phQ.length){const [w,t]=phQ.shift();setTimeout(()=>phShow(w,t),250)}});
 function big(t,s,d=3){hud.big.querySelector('h2').textContent=t;hud.big.querySelector('p').textContent=s;hud.big.classList.add('on');st.bigT=d}
@@ -672,7 +674,7 @@ const avail=()=>MS.filter(m=>!m.phone&&!st.done[m.id]&&m.req.every(r=>st.done[r]
 st.gcool={};
 const givers=()=>avail().filter(m=>!(st.gcool[m.giver]>0));
 function startMission(def){st.m={def,i:0,t:def.time||0,car:null,pcar:null,pass:null,hostiles:[],structs:[]};
- if(def.structs)for(const [kd,at,nm] of def.structs){const sp=snap(L[at],(v,i,j)=>v===S&&(tl(i+1,j)===R||tl(i-1,j)===R||tl(i,j+1)===R||tl(i,j-1)===R),25);const o=mkStruct(kd,sp,nm);structs.push(o);st.m.structs.push(o)}phone(def.who,def.introNow||def.intro);def.introNow=null;
+ if(def.structs)for(const [kd,at,nm] of def.structs){const sp=snap(L[at],(v,i,j)=>v===S&&(tl(i+1,j)===R||tl(i-1,j)===R||tl(i,j+1)===R||tl(i,j-1)===R),25);const o=mkStruct(kd,sp,nm);structs.push(o);st.m.structs.push(o)}phone(def.who,def.introNow||(def.who==='G'?RIMINI[Math.random()*RIMINI.length|0]+' Intanto però mi serve un favore. '+def.intro:def.intro));def.introNow=null;
  if(def.spawn){const at=L[def.spawn.at];const sp=snap(at,v=>v===R||v===PARK||v===S,30);const [x,y]=ctrT(...sp);const c=mkCar(def.spawn.type,x,y,0,'park',def.spawn.col);
   for(let k=0;k<8&&hitC(c,c.x,c.y);k++)c.a+=PI/4;c.target=true;if(def.spawn.hp)c.hp=c.mh=def.spawn.hp;cars.push(c);st.m.car=c}
  stepStart()}
@@ -717,7 +719,7 @@ function updMission(dt){const o=pp(),m=st.m;
   m.i++;if(m.i>=m.def.steps.length)passM();else{sfx('chime');stepStart()}}}
 const RIMINI=['Ciao. Ma quando passi a Rimini a trovarmi?','Ehi. Sono a Rimini, il mare è lì, la piadina pure. Tu quando vieni?','Pronto? Ti sto aspettando a Rimini da settimane. Il divano è pronto.','Ciao. Rimini, lungomare, birra. Quando? Dimmi un giorno.','Oh. Senti, ma tu a Rimini ci passi o no? Sono quindici minuti di macchina.','Ciao. Ho comprato un disco nuovo, si ascolta solo dal vivo, cioè a casa mia, a Rimini. Quando passi?'];
 function gCall(){const ask=RIMINI[Math.random()*RIMINI.length|0];const def=MS.find(m=>m.giver==='g'&&!st.done[m.id]&&m.req.every(r=>st.done[r]));
- if(def){def.introNow=ask+' Comunque, prima di tutto, una cosa da fare. '+def.intro;startMission(def)}else phone('G',ask);save()}
+ if(def){def.introNow=ask+' Intanto però mi serve un favore. '+def.intro;startMission(def)}else phone('G',ask);save()}
 function target(){const m=st.m;if(!m){const a=givers();if(!a.length)return null;const o=pp();a.sort((p,q)=>hyp(ctrT(...p.gpos)[0]-o.x,ctrT(...p.gpos)[1]-o.y)-hyp(ctrT(...q.gpos)[0]-o.x,ctrT(...q.gpos)[1]-o.y));return ctrT(...a[0].gpos)}
  const s=m.def.steps[m.i];if(s.collect){if(!m.items||!m.items.length)return null;const o=pp();let b=null,bd=1e9;for(const it of m.items){const [x,y]=ctrT(...it),d=hyp(x-o.x,y-o.y);if(d<bd){bd=d;b=[x,y]}}return b}if(s.meetG&&m.vip)return [m.vip.x,m.vip.y];if(s.grab)return m.car?[m.car.x,m.car.y]:null;if(s.destroy!=null){const o=m.structs[s.destroy];return [o.x,o.y]}if(s.boss)return m.boss?[m.boss.x,m.boss.y]:null;if(s.detonate||s.lose)return null;if(s.spray){const o=pp();let b=null,bd=1e9;for(const g of SPRAY){const [x,y]=ctrT(g.x,g.y),d=hyp(x-o.x,y-o.y);if(d<bd){bd=d;b=[x,y]}}return b}if(s.pick)return m.vip?[m.vip.x,m.vip.y]:null;return ctrT(...(s.at?L[s.at]:L[s.goto]))}
 
