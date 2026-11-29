@@ -566,7 +566,7 @@ function respawn(){const k=st.over.kind,pos=k==='dead'?ctrT(...(L.respawn||L.hos
  for(const c of cars)if(c.mode==='police'||c.mode==='gang')aiReset(c);peds=peds.filter(p=>!p.cop);shells=[];bullets=[];st.over=null;st.bust=0;save()}
 
 /* ================= MISSIONI ================= */
-const CHAR={Jessica:{col:'#ff5fa2',hair:'#d9a441'},Debora:{col:'#8e44ad',hair:'#2a1a10'},Samantha:{col:'#1abc9c',hair:'#7a3b1a'},Simon:{col:'#1f3f7a',hair:'#111'},Mike:{col:'#f4f4f4',hair:'#5a3a1a'},Primario:{col:'#7f8c8d',hair:'#bbb'}};
+const CHAR={Jessica:{col:'#ff5fa2',hair:'#d9a441'},Debora:{col:'#8e44ad',hair:'#2a1a10'},Samantha:{col:'#1abc9c',hair:'#7a3b1a'},Simon:{col:'#1f3f7a',hair:'#111'},Mike:{col:'#f4f4f4',hair:'#5a3a1a'},Luke:{col:'#b04fd8',hair:'#2a1a10',leg:'#2b3a55'},Primario:{col:'#7f8c8d',hair:'#bbb'}};
 let MS=[];
 function buildMissions(){const S_='SIMON',M_='DOTTOR MIKE';
  MS=[
@@ -621,8 +621,8 @@ function buildMissions(){const S_='SIMON',M_='DOTTOR MIKE';
  {id:'F1',who:S_,giver:'hospF',t:'Fuga dal Titano',req:['S4','M4'],pay:25000,
   intro:'La mala vuole tutti e tre. Prendi l\'ambulanza, carica Mike qui e me al Comando, e portaci al confine di Dogana. Poi Rimini, piadina e nuova vita!',
   spawn:{type:'amb',at:'hosp'},
-  steps:[{grab:true,heat:3,txt:'Ruba l\'ambulanza dell\'Ospedale'},{pick:'Mike',at:'hosp',tgt:true,txt:'Carica il Dottor Mike'},{goto:'cmd',tgt:true,txt:'Passa a prendere Simon al Comando'},{goto:'gEdge',tgt:true,hostile:4,meetG:1,noItaly:1,txt:'Raggiungi G al bordo della mappa, verso Rimini'}],
-  outro:'Ce l\'avete fatta! G vi aspettava al confine con due birre in mano. Finalmente passi a Rimini a trovarlo. Il Titano però resta tuo: torna quando vuoi.'},
+  steps:[{grab:true,heat:3,txt:'Ruba l\'ambulanza dell\'Ospedale'},{pick:'Mike',at:'hosp',tgt:true,txt:'Carica il Dottor Mike'},{pick:'Simon',at:'cmd',tgt:true,txt:'Carica Simon al Comando'},{pick:'Luke',at:'luke',tgt:true,txt:'Carica Luke alla sua officina di Falciano'},{goto:'gEdge',tgt:true,hostile:4,meetG:1,noItaly:1,txt:'Raggiungi G al bordo della mappa, verso Rimini'}],
+  outro:'Ce l\'avete fatta tutti e quattro! G vi aspettava al confine con quattro birre in mano. Finalmente passi a Rimini a trovarlo. Il Titano però resta tuo: torna quando vuoi.'},
  {id:'G1',who:'G',giver:'g',phone:1,t:'Caccole di troll',req:[],pay:3000,time:200,
   intro:'Senti, mi servono 5 caccole di troll. Non chiedere. Me ne hanno parlato: sono sparse per le strade di Chiesanuova. Raccoglile tutte.',
   steps:[{collect:5,at:'chie',txt:'Raccogli le 5 caccole di troll a Chiesanuova'}],
@@ -635,7 +635,7 @@ function buildMissions(){const S_='SIMON',M_='DOTTOR MIKE';
   intro:'In nome del black metal: procurati una tanica di benzina al distributore e dai fuoco alla chiesa su in Città. Poi scappa. Corpse paint facoltativo.',
   steps:[{goto:'fuel',getfuel:1,txt:'Riempi una tanica al distributore'},{goto:'chiesa',foot:1,burn:1,heat:3,txt:'Dai fuoco alla chiesa in Città (a piedi)'},{lose:1,txt:'Semina la Gendarmeria'}],
   outro:'Ce l\'hai fatta, ma che fatica. In Norvegia è più facile: le chiese sono di legno, qui sono tutte di pietra. Mannaggia ai Romani.'}];
- MS.find(m=>m.id==='F1').intro='La mala vuole tutti e tre. Prendi l\'ambulanza, carica Mike qui e me al Comando, e portaci fuori, verso Rimini: G ci aspetta al bordo della mappa. Nuova vita e piadina!';
+ MS.find(m=>m.id==='F1').intro='La mala vuole tutti e tre: me, Mike e Luke. Prendi l\'ambulanza, carica Mike qui all\'Ospedale, me al Comando e Luke alla sua officina di Falciano, poi portaci fuori verso Rimini: G ci aspetta al bordo della mappa. Nuova vita e piadina!';
  MS.find(m=>m.id==='F1').req=MS.filter(m=>m.id!=='F1').map(m=>m.id);
  const G2={simon:L.simon,hospF:L.hospF,luke:L.luke};for(const m of MS)m.gpos=G2[m.giver]}
 const GV={simon:{n:'Simon',l:'S',c:'#2a5cff'},hospF:{n:'Dottor Mike',l:'M',c:'#2ecc71'},luke:{n:'Luke',l:'L',c:'#b04fd8'},g:{n:'G',l:'G',c:'#6b7b4f'}};
@@ -672,7 +672,7 @@ function updMission(dt){const o=pp(),m=st.m;
  else if(s.boss){if(m.boss&&m.boss.dead){ok=true;crime(3,true)}else if(m.boss&&!peds.includes(m.boss))peds.push(m.boss)}
  else if(s.collect){for(let k=m.items.length-1;k>=0;k--){const [x,y]=ctrT(...m.items[k]);if(hyp(o.x-x,o.y-y)<TS*1.3){m.items.splice(k,1);m.got++;sfx('chime');popup(x,y-14,'Caccola di troll '+m.got+'/'+s.collect,'#7fd67f')}}if(!m.items.length)ok=true}
  else if(s.detonate){const bc=m.bomb;if(player.car===bc)hint('Scendi dall\'auto!');else{const d=hyp(player.x-bc.x,player.y-bc.y);if(d>7*TS){m.det=1;explode(bc);for(const o of structs)if(!o.dead&&hyp(o.x-bc.x,o.y-bc.y)<90)breakStruct(o);ok=true}else hint('Allontanati! Ancora '+Math.ceil((7*TS-d)/TS*12)+' metri')}}
- else if(s.pick){const [x,y]=[m.vip.x,m.vip.y];if(hyp(o.x-x,o.y-y)<TS*2.2){if(!player.car)hint('Ti serve un\'auto');else if(s.tgt&&player.car!==m.car)hint('Serve il veicolo della missione');else if(spd>30)hint('Fermati per far salire '+s.pick);else{ok=true;m.pass=s.pick;m.pcar=player.car;const i=peds.indexOf(m.vip);if(i>=0)peds.splice(i,1);m.vip=null;sfx('door');popup(o.x,o.y-18,s.pick+' sale a bordo','#ffd21f')}}}
+ else if(s.pick){const [x,y]=[m.vip.x,m.vip.y];if(hyp(o.x-x,o.y-y)<TS*2.2){if(!player.car)hint('Ti serve un\'auto');else if(s.tgt&&player.car!==m.car)hint('Serve il veicolo della missione');else if(spd>30)hint('Fermati per far salire '+s.pick);else{ok=true;m.pass=m.pass&&m.pcar===player.car?m.pass+', '+s.pick:s.pick;m.pcar=player.car;const i=peds.indexOf(m.vip);if(i>=0)peds.splice(i,1);m.vip=null;sfx('door');popup(o.x,o.y-18,s.pick+' sale a bordo','#ffd21f')}}}
  else{const [x,y]=ctrT(...(s.at?L[s.at]:L[s.goto]));if(hyp(o.x-x,o.y-y)<TS*2){
    if(s.foot&&player.car)hint('Scendi dall\'auto');else if(s.car&&!player.car)hint('Ti serve un\'auto');else if(s.tgt&&player.car!==m.car)hint('Serve il veicolo della missione');
    else if(s.bomb&&player.car!==m.bomb)hint('Serve l\'autobomba di Luke');else if(s.bomb&&spd>20)hint('Fermati sotto la gru');
