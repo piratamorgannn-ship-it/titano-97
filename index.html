@@ -387,7 +387,7 @@ function explode(c){c.mode='wreck';c.hp=0;c.spd=0;sfx('boom');decals.push({x:c.x
  else if(!player.car&&hyp(player.x-c.x,player.y-c.y)<46){player.hp-=45;player.down=1.2}
  if(st.m&&st.m.bomb===c&&!st.m.det){failM('L\'autobomba è esplosa troppo presto');return}
  if(st.m&&(st.m.car===c||st.m.pcar===c))failM(st.m.pcar===c?'Il passeggero non ce l\'ha fatta':'Il veicolo è saltato in aria')}
-function knock(p,dx,dy,car,kill){if(p.down>0||p.vip||p.dead)return;if(p.boss&&car)kill=true;const d=hyp(dx,dy)||1;p.down=3+Math.random()*2;if(kill){p.dead=1;p.down=1e9;p.job=0;decals.push({x:p.x+dx/d*8,y:p.y+dy/d*8,r:6+Math.random()*3,blood:1});if(decals.length>80)decals.shift()}p.vx=dx/d*120;p.vy=dy/d*120;sfx('hit');popup(p.x,p.y-10,['Ahia!','Ehi!','Mamma mia!','Ma sei scemo?!','Uffa!'][Math.floor(Math.random()*5)]);if(car&&car===player.car)crime(1,!!p.cop)}
+function knock(p,dx,dy,car,kill){if(p.down>0||p.vip||p.dead)return;if(p.boss){if(!car||car!==player.car)return;kill=true}const d=hyp(dx,dy)||1;p.down=3+Math.random()*2;if(kill){p.dead=1;p.down=1e9;p.job=0;decals.push({x:p.x+dx/d*8,y:p.y+dy/d*8,r:6+Math.random()*3,blood:1});if(decals.length>80)decals.shift()}p.vx=dx/d*120;p.vy=dy/d*120;sfx('hit');popup(p.x,p.y-10,['Ahia!','Ehi!','Mamma mia!','Ma sei scemo?!','Uffa!'][Math.floor(Math.random()*5)]);if(car&&car===player.car)crime(1,!!p.cop)}
 function drive(c,th,stv,hb,dt){const t=CT[c.type];c.brake=0;
  if(th>0)c.spd+=t.acc*th*dt*(c.spd<0?2.2:1);else if(th<0){c.spd+=t.acc*th*dt*(c.spd>0?2:.7);if(c.spd>5)c.brake=1}else c.spd*=1-1.1*dt;
  const mx=t.max*(c.hp<30?.7:1)*SLOW[tAt(c.x,c.y)];
@@ -672,6 +672,7 @@ function updMission(dt){const o=pp(),m=st.m;
  if(m.def.time){m.t-=dt;if(m.t<=0)return failM('Tempo scaduto')}
  const s=m.def.steps[m.i];let ok=false;const spd=player.car?Math.abs(player.car.spd):0;
  if(s.grab)ok=player.car===m.car;
+ else if(s.lose)ok=st.wanted===0;
  else if(s.destroy!=null)ok=!!m.structs[s.destroy].dead;
  else if(s.boss){if(m.boss&&m.boss.dead){ok=true;crime(3,true)}else if(m.boss&&!peds.includes(m.boss))peds.push(m.boss)}
  else if(s.collect){for(let k=m.items.length-1;k>=0;k--){const [x,y]=ctrT(...m.items[k]);if(hyp(o.x-x,o.y-y)<TS*1.3){m.items.splice(k,1);m.got++;sfx('chime');popup(x,y-14,'Caccola di troll '+m.got+'/'+s.collect,'#7fd67f')}}if(!m.items.length)ok=true}
@@ -692,7 +693,7 @@ const RIMINI=['Ciao. Ma quando passi a Rimini a trovarmi?','Ehi. Sono a Rimini, 
 function gCall(){const ask=RIMINI[Math.random()*RIMINI.length|0];const def=MS.find(m=>m.giver==='g'&&!st.done[m.id]&&m.req.every(r=>st.done[r]));
  if(def){def.introNow=ask+' Comunque, prima di tutto, una cosa da fare. '+def.intro;startMission(def)}else phone('G',ask);save()}
 function target(){const m=st.m;if(!m){const a=givers();if(!a.length)return null;const o=pp();a.sort((p,q)=>hyp(ctrT(...p.gpos)[0]-o.x,ctrT(...p.gpos)[1]-o.y)-hyp(ctrT(...q.gpos)[0]-o.x,ctrT(...q.gpos)[1]-o.y));return ctrT(...a[0].gpos)}
- const s=m.def.steps[m.i];if(s.collect){if(!m.items||!m.items.length)return null;const o=pp();let b=null,bd=1e9;for(const it of m.items){const [x,y]=ctrT(...it),d=hyp(x-o.x,y-o.y);if(d<bd){bd=d;b=[x,y]}}return b}if(s.meetG&&m.vip)return [m.vip.x,m.vip.y];if(s.grab)return m.car?[m.car.x,m.car.y]:null;if(s.destroy!=null){const o=m.structs[s.destroy];return [o.x,o.y]}if(s.boss)return m.boss?[m.boss.x,m.boss.y]:null;if(s.detonate)return null;if(s.pick)return m.vip?[m.vip.x,m.vip.y]:null;return ctrT(...(s.at?L[s.at]:L[s.goto]))}
+ const s=m.def.steps[m.i];if(s.collect){if(!m.items||!m.items.length)return null;const o=pp();let b=null,bd=1e9;for(const it of m.items){const [x,y]=ctrT(...it),d=hyp(x-o.x,y-o.y);if(d<bd){bd=d;b=[x,y]}}return b}if(s.meetG&&m.vip)return [m.vip.x,m.vip.y];if(s.grab)return m.car?[m.car.x,m.car.y]:null;if(s.destroy!=null){const o=m.structs[s.destroy];return [o.x,o.y]}if(s.boss)return m.boss?[m.boss.x,m.boss.y]:null;if(s.detonate||s.lose)return null;if(s.pick)return m.vip?[m.vip.x,m.vip.y]:null;return ctrT(...(s.at?L[s.at]:L[s.goto]))}
 
 /* ================= POPOLAZIONE ================= */
 function visR(){return hyp(cv.width,cv.height)/(2*cam.z*TS)+3}
