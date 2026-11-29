@@ -121,7 +121,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <div class="story">In Abruzzo il lavoro è saltato, e la convivenza con la morosa pure. Torni a San Marino col pullman, senza un soldo in tasca, e scendi al Ponte di Confine di Dogana, sotto la scritta "Benvenuti nell'antica terra della libertà".<br><br>Al telefono risponde solo <b>Simon</b>: amico di sempre, sbirro, e non proprio onesto. Presto ritroverai anche il <b>Dottor Mike</b>, sempre di turno all'Ospedale di Stato, e <b>Luke</b>, ingegnere meccanico di Falciano. E poi c'è <b>G</b>, l'amico d'infanzia, che da Rimini continua a chiederti quando passi a trovarlo.</div>
   <div class="row"><button class="big" id="play" disabled>CARICO LA MAPPA…</button><button class="big alt" id="tutB">TUTORIAL</button></div>
   <div id="load">Scarico lo stradario di San Marino…</div>
-  <p class="fine">Versione 67 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+  <p class="fine">Versione 68 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
  </div>
 </div>
 <div class="ov" id="tut"><div class="panel tutp">
@@ -161,13 +161,13 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <div class="cr l"><img src="luke.png" alt=""><div><b>LUKE</b><span>ingegnere meccanico<br>di Falciano</span></div></div>
  <div class="cr r"><img src="g.png" alt=""><div><b>G</b><span>l'amico d'infanzia<br>che aspettava a Rimini</span></div></div>
  <p class="cr-txt">con<br>Jessica · Debora · Samantha<br>il Primario squattrinato · il Capo di Luke<br>la Gendarmeria al completo</p>
- <p class="cr-txt">Musica in auto<br>"8-bit Blockhead" · shakycompositions721</p>
+ <p class="cr-txt">Musica<br>"8-bit Blockhead" · shakycompositions721</p>
  <p class="cr-txt">Mappa di San Marino<br>© OpenStreetMap contributors</p>
  <p class="cr-txt">Gioco di fantasia:<br>personaggi e fatti inventati</p>
  <h2>FINE</h2><p class="cr-txt">...o forse no. Il Titano è tuo.</p>
 </div><button class="big" id="credX">CONTINUA A GIOCARE</button></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v67</span></h3><ol id="mlist"></ol>
+ <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v68</span></h3><ol id="mlist"></ol>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
@@ -417,11 +417,12 @@ function ringG(){if(!AC||muted)return;const N={E6:1318.5,D6:1174.7,C6:1046.5,B5:
 function sfx(k){if(k==='crash')noise(.22,.25);else if(k==='boom'){noise(.9,.5);tone(70,.7,'sawtooth',.12,-40)}else if(k==='hit')tone(320,.12,'square',.05,-220);
  else if(k==='ring'){for(let i=0;i<4;i++)setTimeout(()=>tone(1320,.08,'square',.035),i*110)}else if(k==='chime'){tone(660,.12,'square',.05);setTimeout(()=>tone(990,.18,'square',.05),120)}
  else if(k==='door')tone(140,.08,'square',.06,-60);else if(k==='fail')tone(300,.5,'sawtooth',.06,-200);else if(k==='skid')noise(.12,.05);else if(k==='shot'){noise(.07,.18);tone(900,.05,'square',.03,-600)}}
-let musBuf=null,musLoading=false,musSrc=null,musGain=null,musOff=0,musT0=0;
-function musicTick(){if(!AC)return;const want=!muted&&running&&!paused&&!st.over&&!!player.car&&!$('cred').classList.contains('on');
- if(want&&!musBuf&&!musLoading){musLoading=true;fetch('music/blockhead.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(buf=>{musBuf=buf}).catch(()=>{})}
- if(want&&musBuf&&!musSrc){musGain=AC.createGain();musGain.gain.value=.32;musSrc=AC.createBufferSource();musSrc.buffer=musBuf;musSrc.loop=true;musSrc.connect(musGain).connect(AC.destination);musSrc.start(0,musOff%musBuf.duration);musT0=AC.currentTime-musOff}
- else if(!want&&musSrc){musOff=(AC.currentTime-musT0)%musBuf.duration;try{musSrc.stop()}catch(e){}musSrc=null}}
+const MUS={car:{url:'music/blockhead.mp3',vol:.32},foot:{url:'music/blockhead-strada.mp3',vol:.26}};for(const k in MUS)Object.assign(MUS[k],{buf:null,loading:false,src:null,off:0,t0:0});
+function musicTick(){if(!AC)return;const base=!muted&&running&&!paused&&!st.over&&!$('cred').classList.contains('on');const cur=base?(player.car?'car':'foot'):null;
+ for(const k in MUS){const M=MUS[k],want=k===cur;
+  if(want&&!M.buf&&!M.loading){M.loading=true;fetch(M.url).then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(buf=>{M.buf=buf}).catch(()=>{})}
+  if(want&&M.buf&&!M.src){const g=AC.createGain();g.gain.value=M.vol;M.src=AC.createBufferSource();M.src.buffer=M.buf;M.src.loop=true;M.src.connect(g).connect(AC.destination);M.src.start(0,M.off%M.buf.duration);M.t0=AC.currentTime-M.off}
+  else if(!want&&M.src){M.off=(AC.currentTime-M.t0)%M.buf.duration;try{M.src.stop()}catch(e){}M.src=null}}}
 let ambS=null;function ambSiren(){const o=pp();const on=AC&&!muted&&running&&!paused&&((player.car&&player.car.type==='amb'&&st.sir)||cars.some(c=>c.mode==='amb'&&hyp(c.x-o.x,c.y-o.y)<12*TS));
  if(on){if(!ambS){const os=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();os.type='square';f.type='lowpass';f.frequency.value=1800;g.gain.value=.022;os.connect(f).connect(g).connect(AC.destination);os.start();ambS={o:os}}ambS.o.frequency.setValueAtTime((time/.62|0)%2?392:660,AC.currentTime)}else if(ambS){ambS.o.stop();ambS=null}}
 function loops(){if(!AC)return;musicTick();ambSiren();const o=pp();const on=!muted&&running&&!paused&&(cars.some(c=>c.mode==='police'&&hyp(c.x-o.x,c.y-o.y)<16*TS));
