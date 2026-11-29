@@ -142,6 +142,8 @@ def kind(t):
         return "aerialway"
     if t.get("public_transport") == "station" or t.get("highway") == "bus_stop":
         return "bus"
+    if t.get("shop") in ("car", "motorcycle", "car_repair") and t.get("shop") != "car_repair":
+        return "dealer"
     if t.get("shop") in ("supermarket", "mall", "department_store"):
         return "shop"
     if t.get("office") == "government" or t.get("government"):

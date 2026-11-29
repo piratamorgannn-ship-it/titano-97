@@ -30,7 +30,8 @@ QUERY = f"""
   node[leisure];
   node[highway=bus_stop];
   node[public_transport];
-  node[shop~"supermarket|mall"];
+  node[shop~"supermarket|mall|car|motorcycle"];
+  way[shop~"car|motorcycle"];
   rel[type=multipolygon];
   rel[boundary=administrative][admin_level~"^(2|8)$"]["name"~"San Marino|Borgo Maggiore|Serravalle|Domagnano|Faetano|Fiorentino|Montegiardino|Chiesanuova|Acquaviva"];
 );
