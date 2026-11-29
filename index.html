@@ -61,7 +61,10 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 @media (hover:hover) and (pointer:fine){#pad{display:none}}
 .ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,14,18,.88);z-index:5;padding:16px}
 .ov.on{display:flex}
-#title:not(.on){display:none}#title.on{display:flex}#title{background:#120d0a url(cover.jpg) center/cover;color:var(--ink);overflow:auto}#title::before{content:'';position:fixed;inset:0;background:rgba(10,7,5,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}#title .tt{position:relative}.cover{display:block;width:100%;max-width:520px;margin:0 auto;border:3px solid #000;box-shadow:0 0 0 2px #ffd21f,0 10px 30px rgba(0,0,0,.6)}
+#title:not(.on){display:none}#title.on{display:flex}#title{background:#000!important;padding:0}#title::before{display:none!important}
+[hidden]{display:none!important}#splash{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;background:#000}#splash img{max-width:100%;max-height:calc(100% - 50px);object-fit:contain;image-rendering:auto}#splash .tap{font:12px "Press Start 2P",monospace;color:#ffd21f;margin-top:12px;animation:blink 1s steps(1) infinite;text-shadow:2px 2px 0 #000}@keyframes blink{50%{opacity:0}}
+#introP{position:relative;margin:auto;z-index:2;max-height:94vh;overflow:auto}.ip .story{font-size:20px;line-height:1.1;color:#e8ecef;margin:0 0 16px;background:none;border:0;padding:0;max-width:none;text-align:left}.ip .story b{color:var(--yl);font-weight:400}.ip .row{gap:12px}.big.alt{background:#5eb6e4}#introP #load{color:#cfe6f5}#introP .fine{color:#9fb0ba}
+.tutp h4{margin:14px 0 6px;font:10px "Press Start 2P",monospace;color:#7fd0ff}.tutp ul{margin:0;padding-left:18px;font-size:19px;line-height:1.1;color:#e8ecef}.tutp li{margin-bottom:5px}.tutp b{color:var(--yl);font-weight:400}.tutp{max-height:90vh;overflow-y:auto;touch-action:pan-y}#tut{z-index:6}#title{background:#120d0a url(cover.jpg) center/cover;color:var(--ink);overflow:auto}#title::before{content:'';position:fixed;inset:0;background:rgba(10,7,5,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}#title .tt{position:relative}.cover{display:block;width:100%;max-width:520px;margin:0 auto;border:3px solid #000;box-shadow:0 0 0 2px #ffd21f,0 10px 30px rgba(0,0,0,.6)}
 .tt{width:min(560px,100%);text-align:center;margin:auto;padding:10px 0 20px}
 .tt svg{width:100%;height:auto;display:block}
 .tt h1{margin:-4px 0 0;font:clamp(30px,10vw,54px)/1.05 "Press Start 2P",monospace;color:#fff;text-shadow:4px 4px 0 var(--ink)}
@@ -96,24 +99,46 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 <div id="lz"></div><div id="joy"><div id="knob"></div></div>
 <div id="pad"><button class="rb" id="bSir">SIRENA</button><button class="rb" id="bHb">FRENO</button><button class="rb" id="bCar">AUTO</button></div>
 
-<div class="ov on" id="title"><div class="tt">
- <img class="cover" src="cover.jpg" alt="Copertina di Titano">
- <div class="story">In Abruzzo il lavoro è saltato, la convivenza con la morosa pure. Torni a San Marino col pullman, senza un soldo in tasca. Al telefono risponde solo Simon: amico di sempre, sbirro, e non proprio onesto.</div>
- <button class="big" id="play" disabled>CARICO LA MAPPA…</button>
- <div id="load">Scarico lo stradario di San Marino…</div>
- <ul class="help">
-  <li>Joystick a sinistra: cammini o guidi nella direzione che indichi</li>
-  <li>AUTO: sali o scendi. Se c'è qualcuno al volante, lo fai scendere tu</li>
-  <li>FRENO: freno a mano, per le curve strette e le sgommate</li>
-  <li>Le icone S (Simon), M (Dottor Mike) e L (Luke) sulla mappa sono le missioni</li>
-  <li>In ambulanza: SIRENA (tasto Q) e le auto si spostano. La Gendarmeria no</li>
-  <li>Tastiera: frecce o WASD, E auto, Spazio freno, Q sirena, M mappa</li>
-  <li>Per installarlo: menu del browser, "Aggiungi a schermata Home"</li>
- </ul>
- <p class="fine">Versione 48 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+<div class="ov on" id="title">
+ <div id="splash"><img src="cover.jpg" alt="Titano '99, copertina Polystation"><div class="tap">TOCCA PER INIZIARE</div></div>
+ <div id="introP" class="panel ip" hidden>
+  <h3>LA STORIA</h3>
+  <div class="story">In Abruzzo il lavoro è saltato, e la convivenza con la morosa pure. Torni a San Marino col pullman, senza un soldo in tasca, e scendi al Ponte di Confine di Dogana, sotto la scritta "Benvenuti nell'antica terra della libertà".<br><br>Al telefono risponde solo <b>Simon</b>: amico di sempre, sbirro, e non proprio onesto. Presto ritroverai anche il <b>Dottor Mike</b>, sempre di turno all'Ospedale di Stato, e <b>Luke</b>, ingegnere meccanico di Falciano. E poi c'è <b>G</b>, l'amico d'infanzia, che da Rimini continua a chiederti quando passi a trovarlo.</div>
+  <div class="row"><button class="big" id="play" disabled>CARICO LA MAPPA…</button><button class="big alt" id="tutB">TUTORIAL</button></div>
+  <div id="load">Scarico lo stradario di San Marino…</div>
+  <p class="fine">Versione 49 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+ </div>
+</div>
+<div class="ov" id="tut"><div class="panel tutp">
+ <h3>TUTORIAL</h3>
+ <h4>Comandi</h4>
+ <ul><li><b>Joystick</b> (metà sinistra dello schermo): cammini o guidi nella direzione che indichi. Indietro per fare retromarcia.</li>
+ <li><b>AUTO</b>: sali o scendi. Se c'è qualcuno al volante lo fai scendere tu. A piedi serve anche per mangiare, comprare auto e prendere lo Smuvi.</li>
+ <li><b>FRENO</b>: freno a mano in auto. A piedi... rutti e scoregge.</li>
+ <li>Da tastiera: frecce o WASD, E per l'auto, Spazio per il freno, M per la mappa, Invio per chiudere i messaggi.</li></ul>
+ <h4>Missioni</h4>
+ <ul><li>Le icone sulla strada e sulla mappa sono i tuoi amici: <b>S</b> Simon, <b>M</b> Dottor Mike, <b>L</b> Luke. Passaci sopra per avere la missione.</li>
+ <li>All'inizio c'è solo Simon; dopo la sua prima missione arrivano Mike e Luke. <b>G</b> ti telefona da Rimini ogni 2 o 3 missioni.</li>
+ <li>La freccia gialla indica sempre il prossimo obiettivo. I messaggi al cellulare si chiudono toccandoli.</li>
+ <li>Nel MENU trovi l'elenco delle missioni e puoi giocarne una qualsiasi con GIOCA.</li></ul>
+ <h4>Polizia e stelle</h4>
+ <ul><li>Rubare, investire o speronare davanti a un agente ti fa salire di stelle. Allontanati e le perdi una alla volta.</li>
+ <li>★ agenti a piedi · ★★ volanti · ★★★ sparano · ★★★★ SWAT · ★★★★★ Esercito.</li>
+ <li>Se resti fermo vicino alla polizia vieni arrestato: multa di $500 e riparti dal Comando.</li>
+ <li>Fuori da San Marino hai 5 secondi per tornare, poi ti prendono i Carabinieri.</li></ul>
+ <h4>Luoghi</h4>
+ <ul><li><b>Ospedale di Stato</b>: se muori ricompari lì, con un conto da $300. Le ambulanze rianimano chi investi.</li>
+ <li><b>Ristori</b> (cartello rosso con forchetta e coltello): ci arrivi a piedi e premi AUTO per mangiare. Vita piena per $10.</li>
+ <li><b>Concessionari</b> (insegna blu, € sulla mappa): compri auto e moto rosso fiammante, più resistenti del 25%.</li>
+ <li><b>Smuvi</b> (pensiline arancioni, B sulla mappa): a piedi premi AUTO, scegli una pensilina sulla mappa e ci arrivi subito per $2.</li>
+ <li><b>Schizza&amp;Scappa</b> (tetto rosa e giallo, S&amp;S sulla mappa): ci entri in auto anche a tutta velocità, in 2 secondi cambi colore e perdi tutte le stelle.</li></ul>
+ <h4>Mappa e salvataggi</h4>
+ <ul><li><b>MAPPA</b>: zoom con due dita o con + e −, trascina per spostarti, DOVE SONO per tornare su di te.</li>
+ <li><b>SALVA</b>: salva soldi, missioni, posizione e auto. Non funziona con la polizia alle calcagna; una missione in corso ripartirà da capo.</li></ul>
+ <div class="row"><button class="sb" id="tutX">CHIUDI</button></div>
 </div></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v48</span></h3><ol id="mlist"></ol>
+ <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v49</span></h3><ol id="mlist"></ol>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
@@ -1037,6 +1062,8 @@ async function boot(){const lb=$('load');try{
   locate();buildMissions();load();spawnStart();
   lb.textContent=`${meta.streets.length-1} vie, ${meta.zones.length} castelli. Pronto.`;$('play').disabled=false;$('play').textContent='GIOCA'}
  catch(e){console.error(e);lb.textContent='Lo stradario non è ancora pronto (la GitHub Action lo sta costruendo). Riprova tra qualche minuto.'}}
+$('splash').addEventListener('click',()=>{$('splash').hidden=true;$('introP').hidden=false});
+$('tutB').addEventListener('click',()=>$('tut').classList.add('on'));$('tutX').addEventListener('click',()=>$('tut').classList.remove('on'));
 $('play').addEventListener('click',()=>{try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}$('title').classList.remove('on');running=true;populate();
  if(!Object.keys(st.done).length&&!player.car&&hyp(player.x-ctrT(...(L.start||L.dogF))[0],player.y-ctrT(...(L.start||L.dogF))[1])<50)intro();else phone('SIMON','Bentornato sul Titano, fratm\'.',4)});
 if(location.search.includes('debug'))window.T97={st,player,get L(){return L},get cars(){return cars},get MS(){return MS},startMission,cam,tAt,mkCar,get structs(){return structs},get peds(){return peds},get SMUVI(){return SMUVI},get RISTORI(){return RISTORI},get dealers(){return DEALERS},get spray(){return SPRAY},openMap,travelTo};
