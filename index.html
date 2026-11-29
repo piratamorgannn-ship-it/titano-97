@@ -65,6 +65,13 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 [hidden]{display:none!important}#splash{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;background:#000}#splash img{max-width:100%;max-height:calc(100% - 50px);object-fit:contain;image-rendering:auto}#splash .tap{font:12px "Press Start 2P",monospace;color:#ffd21f;margin-top:12px;animation:blink 1s steps(1) infinite;text-shadow:2px 2px 0 #000}@keyframes blink{50%{opacity:0}}
 #introP{position:relative;margin:auto;z-index:2;max-height:94vh;overflow:auto}.ip .story{font-size:20px;line-height:1.1;color:#e8ecef;margin:0 0 16px;background:none;border:0;padding:0;max-width:none;text-align:left}.ip .story b{color:var(--yl);font-weight:400}.ip .row{gap:12px}.big.alt{background:#5eb6e4}#introP #load{color:#cfe6f5}#introP .fine{color:#9fb0ba}
 .tutp h4{margin:14px 0 6px;font:10px "Press Start 2P",monospace;color:#7fd0ff}.tutp ul{margin:0;padding-left:18px;font-size:19px;line-height:1.1;color:#e8ecef}.tutp li{margin-bottom:5px}.tutp b{color:var(--yl);font-weight:400}.tutp{max-height:90vh;overflow-y:auto;touch-action:pan-y}#tut{z-index:6}
+#cred{background:#000;z-index:7;overflow:hidden;align-items:flex-start}#credRoll{width:min(560px,92vw);margin:0 auto;text-align:center;padding-top:100vh;animation:roll 46s linear forwards}
+@keyframes roll{to{transform:translateY(calc(-100% + 30vh))}}
+#credRoll h1{font:clamp(28px,9vw,48px) "Press Start 2P",monospace;color:#fff;text-shadow:4px 4px 0 #e0201b;margin:0}#credRoll h1 span{color:var(--yl)}
+.cr-sub{font-size:20px;color:#9fb0ba;margin:10px 0 60px}.cr{display:flex;align-items:center;gap:18px;margin:0 0 70px;text-align:left}.cr.r{flex-direction:row-reverse;text-align:right}
+.cr img{flex:none;width:min(150px,36vw);height:auto;border:3px solid var(--yl);image-rendering:pixelated;box-shadow:6px 6px 0 #222}.cr b{display:block;font:14px "Press Start 2P",monospace;color:var(--yl);margin-bottom:8px}.cr span{font-size:21px;line-height:1.05;color:#e8ecef}
+.cr-txt{font-size:22px;line-height:1.2;color:#cfe6f5;margin:0 0 60px}#credRoll h2{font:26px "Press Start 2P",monospace;color:#e0201b;margin:40px 0 16px}
+#credX{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px)}
 .tutc ul{break-inside:auto}.tutc h4{break-after:avoid}.tutc li{break-inside:avoid}
 @media (orientation:landscape) and (max-height:600px){
  #splash .tap{margin-top:6px;font-size:10px}#splash img{max-height:calc(100% - 34px)}
@@ -114,7 +121,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <div class="story">In Abruzzo il lavoro è saltato, e la convivenza con la morosa pure. Torni a San Marino col pullman, senza un soldo in tasca, e scendi al Ponte di Confine di Dogana, sotto la scritta "Benvenuti nell'antica terra della libertà".<br><br>Al telefono risponde solo <b>Simon</b>: amico di sempre, sbirro, e non proprio onesto. Presto ritroverai anche il <b>Dottor Mike</b>, sempre di turno all'Ospedale di Stato, e <b>Luke</b>, ingegnere meccanico di Falciano. E poi c'è <b>G</b>, l'amico d'infanzia, che da Rimini continua a chiederti quando passi a trovarlo.</div>
   <div class="row"><button class="big" id="play" disabled>CARICO LA MAPPA…</button><button class="big alt" id="tutB">TUTORIAL</button></div>
   <div id="load">Scarico lo stradario di San Marino…</div>
-  <p class="fine">Versione 65 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+  <p class="fine">Versione 66 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
  </div>
 </div>
 <div class="ov" id="tut"><div class="panel tutp">
@@ -147,8 +154,19 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  </div>
  <div class="row"><button class="sb" id="tutX">CHIUDI</button></div>
 </div></div>
+<div class="ov" id="cred"><div id="credRoll">
+ <h1>TITANO<span>'99</span></h1><p class="cr-sub">Un gioco DMG · diomerdagames · per Polystation</p>
+ <div class="cr l"><img src="simon.png" alt=""><div><b>SIMON</b><span>lo sbirro, amico di sempre<br>e fidanzato di troppe</span></div></div>
+ <div class="cr r"><img src="mike.png" alt=""><div><b>DOTTOR MIKE</b><span>medico dell'Ospedale di Stato,<br>sempre di turno</span></div></div>
+ <div class="cr l"><img src="luke.png" alt=""><div><b>LUKE</b><span>ingegnere meccanico<br>di Falciano</span></div></div>
+ <div class="cr r"><img src="g.png" alt=""><div><b>G</b><span>l'amico d'infanzia<br>che aspettava a Rimini</span></div></div>
+ <p class="cr-txt">con<br>Jessica · Debora · Samantha<br>il Primario squattrinato · il Capo di Luke<br>la Gendarmeria al completo</p>
+ <p class="cr-txt">Mappa di San Marino<br>© OpenStreetMap contributors</p>
+ <p class="cr-txt">Gioco di fantasia:<br>personaggi e fatti inventati</p>
+ <h2>FINE</h2><p class="cr-txt">...o forse no. Il Titano è tuo.</p>
+</div><button class="big" id="credX">CONTINUA A GIOCARE</button></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v65</span></h3><ol id="mlist"></ol>
+ <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v66</span></h3><ol id="mlist"></ol>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
@@ -398,9 +416,9 @@ function ringG(){if(!AC||muted)return;const N={E6:1318.5,D6:1174.7,C6:1046.5,B5:
 function sfx(k){if(k==='crash')noise(.22,.25);else if(k==='boom'){noise(.9,.5);tone(70,.7,'sawtooth',.12,-40)}else if(k==='hit')tone(320,.12,'square',.05,-220);
  else if(k==='ring'){for(let i=0;i<4;i++)setTimeout(()=>tone(1320,.08,'square',.035),i*110)}else if(k==='chime'){tone(660,.12,'square',.05);setTimeout(()=>tone(990,.18,'square',.05),120)}
  else if(k==='door')tone(140,.08,'square',.06,-60);else if(k==='fail')tone(300,.5,'sawtooth',.06,-200);else if(k==='skid')noise(.12,.05);else if(k==='shot'){noise(.07,.18);tone(900,.05,'square',.03,-600)}}
-let ambS=null;function ambSiren(){const o=pp();const on=AC&&!muted&&running&&!paused&&((player.car&&player.car.type==='amb')||cars.some(c=>c.mode==='amb'&&hyp(c.x-o.x,c.y-o.y)<12*TS));
+let ambS=null;function ambSiren(){const o=pp();const on=AC&&!muted&&running&&!paused&&((player.car&&player.car.type==='amb'&&st.sir)||cars.some(c=>c.mode==='amb'&&hyp(c.x-o.x,c.y-o.y)<12*TS));
  if(on){if(!ambS){const os=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();os.type='square';f.type='lowpass';f.frequency.value=1800;g.gain.value=.022;os.connect(f).connect(g).connect(AC.destination);os.start();ambS={o:os}}ambS.o.frequency.setValueAtTime((time/.62|0)%2?392:660,AC.currentTime)}else if(ambS){ambS.o.stop();ambS=null}}
-function loops(){if(!AC)return;ambSiren();const o=pp();const on=!muted&&running&&!paused&&(st.sir||cars.some(c=>c.mode==='police'&&hyp(c.x-o.x,c.y-o.y)<16*TS));
+function loops(){if(!AC)return;ambSiren();const o=pp();const on=!muted&&running&&!paused&&(cars.some(c=>c.mode==='police'&&hyp(c.x-o.x,c.y-o.y)<16*TS));
  if(on){if(!sir){const os=AC.createOscillator(),g=AC.createGain();os.type='sawtooth';g.gain.value=.016;os.connect(g).connect(AC.destination);os.start();sir={o:os,g}}sir.o.frequency.setValueAtTime(720+220*Math.sin(time*7),AC.currentTime)}else if(sir){sir.o.stop();sir=null}
  const ec=player.car&&!muted&&running&&!paused;if(ec){if(!eng){const os=AC.createOscillator(),g=AC.createGain();os.type='sawtooth';g.gain.value=.012;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=400;os.connect(f).connect(g).connect(AC.destination);os.start();eng={o:os,g}}eng.o.frequency.setValueAtTime(42+Math.abs(player.car.spd)*.35,AC.currentTime)}else if(eng){eng.o.stop();eng=null}}
 
@@ -410,6 +428,7 @@ const phQ=[];
 const AVA={SIMON:'simon.png','DOTTOR MIKE':'mike.png',LUKE:'luke.png',G:'g.png'};
 function phShow(who,txt){const av=AVA[who];$('pav').classList.toggle('on',!!av);hud.phone.querySelector('.scr').classList.toggle('av',!!av);if(av)$('pav').src=av;$('phint').textContent='tocca per chiudere'+(phQ.length?' (+'+phQ.length+')':'')+(matchMedia('(pointer:fine)').matches?' · Invio':'');hud.pwho.textContent=who;hud.ptxt.textContent=txt;hud.phone.classList.add('on');const sc=hud.phone.querySelector('.scr');sc.scrollTop=0;if(sc.scrollHeight>sc.clientHeight+4)$('phint').textContent='scorri per leggere tutto · '+$('phint').textContent;if(who==='G')ringG();else sfx('ring')}
 function phone(who,txt){if(hud.phone.classList.contains('on')){if(hud.ptxt.textContent!==txt){phQ.push([who,txt]);$('phint').textContent='tocca per chiudere (+'+phQ.length+')'}return}phShow(who,txt)}
+function showCredits(){st.credPend=0;paused=true;const r=$('credRoll');r.style.animation='none';void r.offsetWidth;r.style.animation='';$('cred').classList.add('on')}
 let phY=null;hud.phone.addEventListener('pointerdown',e=>{e.stopPropagation();phY=[e.clientX,e.clientY]});hud.phone.addEventListener('pointerup',e=>{e.stopPropagation();if(!phY||hyp(e.clientX-phY[0],e.clientY-phY[1])>8){phY=null;return}phY=null;hud.phone.classList.remove('on');if(phQ.length){const [w,t]=phQ.shift();setTimeout(()=>phShow(w,t),250)}});
 function big(t,s,d=3){hud.big.querySelector('h2').textContent=t;hud.big.querySelector('p').textContent=s;hud.big.classList.add('on');st.bigT=d}
 function hint(s){st.hint=s;st.hintT=1.6}
@@ -724,12 +743,13 @@ function stepStart(){const m=st.m,s=m.def.steps[m.i];if(!s)return;
  if(s.hostile){m.hostPend=s.hostile;m.hostT=m.i===0?10:4}}
 function spawnHostiles(n){const m=st.m;for(let k=0;k<n;k++){const sp=ringTile(10,18,v=>v===R);if(!sp)continue;const [x,y]=ctrT(...sp);const c=mkCar(['oddi','merce','rum'][k%3],x,y,0,'gang',['#141416','#5a2430','#1b1b1e'][k%3]);c.hp=c.mh=80;cars.push(c);m.hostiles.push(c)}popup(pp().x,pp().y-24,'ARRIVA LA MALA!','#ff5a5a');sfx('fail')}
 function endMission(){const m=st.m;if(!m)return;structs=structs.filter(o=>!m.structs.includes(o)||o.dead);if(m.bomb){m.bomb.bomb=0;m.bomb.target=false}if(m.boss&&!m.boss.dead){const i=peds.indexOf(m.boss);if(i>=0)peds.splice(i,1)}if(m.car)m.car.target=false;for(const c of m.hostiles)if(c.mode==='gang')aiReset(c);if(m.vip){const i=peds.indexOf(m.vip);if(i>=0)peds.splice(i,1)}st.m=null}
-function passM(){const m=st.m;st.gcool[m.def.giver]=13;if(m.def.giver!=='g'){st.gCnt=(st.gCnt||0)+1;if(!st.gNeed)st.gNeed=2+(Math.random()<.5?1:0);const restG=MS.some(q=>q.giver==='g'&&!st.done[q.id]),restO=MS.some(q=>!q.phone&&q.id!=='F1'&&!st.done[q.id]&&q.id!==m.def.id);if(restG&&!restO)st.gCnt=st.gNeed;if(st.gCnt>=st.gNeed){st.gPend=1;st.gCnt=0;st.gNeed=2+(Math.random()<.5?1:0);st.gWait=16}}st.money+=m.def.pay;st.done[m.def.id]=1;{const rg=MS.some(q=>q.giver==='g'&&!st.done[q.id]),ro=MS.some(q=>!q.phone&&q.id!=='F1'&&!st.done[q.id]);if(rg&&!ro){st.gPend=1;st.gWait=16}}endMission();sfx('chime');big('MISSIONE COMPIUTA','+$'+m.def.pay.toLocaleString('it-IT'),3);
+function passM(){const m=st.m;if(m.def.id==='F1')st.credPend=1;st.gcool[m.def.giver]=13;if(m.def.giver!=='g'){st.gCnt=(st.gCnt||0)+1;if(!st.gNeed)st.gNeed=2+(Math.random()<.5?1:0);const restG=MS.some(q=>q.giver==='g'&&!st.done[q.id]),restO=MS.some(q=>!q.phone&&q.id!=='F1'&&!st.done[q.id]&&q.id!==m.def.id);if(restG&&!restO)st.gCnt=st.gNeed;if(st.gCnt>=st.gNeed){st.gPend=1;st.gCnt=0;st.gNeed=2+(Math.random()<.5?1:0);st.gWait=16}}st.money+=m.def.pay;st.done[m.def.id]=1;{const rg=MS.some(q=>q.giver==='g'&&!st.done[q.id]),ro=MS.some(q=>!q.phone&&q.id!=='F1'&&!st.done[q.id]);if(rg&&!ro){st.gPend=1;st.gWait=16}}endMission();sfx('chime');big('MISSIONE COMPIUTA','+$'+m.def.pay.toLocaleString('it-IT'),3);
  setTimeout(()=>phone(m.def.who,m.def.outro,9),3200);
  if(!avail().length&&!st.won){st.won=true;setTimeout(()=>big('IL TITANO È TUO','Storia completata. Gira libero per San Marino.',6),12500)}save()}
 function failM(why,silent){if(!st.m)return;endMission();if(!silent){big('MISSIONE FALLITA',why,3);sfx('fail')}}
 function updMission(dt){const o=pp(),m=st.m;
  for(const k in st.gcool)if(st.gcool[k]>0)st.gcool[k]-=dt;
+ if(st.credPend&&!m&&!hud.phone.classList.contains('on')&&!phQ.length){st.credT=(st.credT||0)+dt;if(st.credT>4.5){st.credT=0;showCredits()}}
  if(m&&m.alarmT>0){m.alarmT-=dt;if(m.alarmT<=0){m.alarmT=0;st.wanted=5;st.cool=0;m.minW=4;big('MASSIMA ALLERTA','Gendarmeria, SWAT ed Esercito vi danno la caccia!',3);sfx('fail')}}
  if(m&&m.minW&&st.wanted<m.minW)st.wanted=m.minW;
  if(m&&m.hostPend&&!hud.phone.classList.contains('on')){m.hostT-=dt;if(m.hostT<=0){spawnHostiles(m.hostPend);m.hostPend=0}}
@@ -876,7 +896,7 @@ function updPed(p,dt){if(p.medic)return medicTick(p,dt);if(p.down>0){if(!p.dead)
  if(!solidF(nx,ny)&&(p.boss?carOK(tAt(nx,ny)):(p.panic>0||PEDW[tAt(nx,ny)]))){p.x=nx;p.y=ny;p.a=Math.atan2(dy,dx);p.walk+=dt*sp*.35}else{p.tx=p.x;p.ty=p.y}
  if(p.panic<=0)for(const c of cars)if(Math.abs(c.spd)>110&&Math.abs(c.x-p.x)<60&&hyp(c.x-p.x,c.y-p.y)<60){p.panic=2;p.fx=c.x;p.fy=c.y;break}}
 let lastH='',lastClock='';
-function hudTick(dt){{const pc=player.car,sb=$('bSir');if(sb)sb.classList.toggle('on',!!(pc&&pc.type==='amb'&&!st.over))}const mny='$'+String(st.money).padStart(8,'0');if(hud.money.textContent!==mny)hud.money.textContent=mny;
+function hudTick(dt){{const inA=!!(player.car&&player.car.type==='amb');$('bSir').classList.toggle('on',inA);if(!inA&&st.sir){st.sir=false;$('bSir').classList.remove('dn')}}{const pc=player.car,sb=$('bSir');if(sb)sb.classList.toggle('on',!!(pc&&pc.type==='amb'&&!st.over))}const mny='$'+String(st.money).padStart(8,'0');if(hud.money.textContent!==mny)hud.money.textContent=mny;
  hud.sp.forEach((s,i)=>s.classList.toggle('on',i<st.wanted));hud.stars.classList.toggle('blink',(time*4|0)%2===0);
  const hp=player.car?player.car.hp/(player.car.mh||100)*100:player.hp;hud.hpb.style.width=clamp(hp,0,100)+'%';hud.hpb.style.background=hp<30?'#e0201b':hp<60?'#ffd21f':'#4bd34b';hud.hpl.textContent=player.car?'AUTO':'VITA';
  const ck=String(Math.floor(st.clock)).padStart(2,'0')+':'+String(Math.floor(st.clock%1*60/10)*10).padStart(2,'0');if(ck!==lastClock){hud.clock.textContent=ck;lastClock=ck}
@@ -1054,6 +1074,7 @@ $('mzIn').addEventListener('click',()=>mapZoom(1.5));$('mzOut').addEventListener
 function toggleMenu(){if(!running)return;const mn=$('menu');if(mn.classList.toggle('on')){paused=true;const av=avail();
   $('mlist').innerHTML=MS.map(ms=>`<li class="${st.done[ms.id]?'done':av.includes(ms)?'cur':'lock'}">${GV[ms.giver].n.replace('Dottor ','')}: ${ms.t} — $${ms.pay.toLocaleString('it-IT')} <button class="sb play" data-id="${ms.id}">GIOCA</button></li>`).join('')}else paused=$('mapov').classList.contains('on')}
 $('bMenu').addEventListener('click',toggleMenu);
+$('credX').addEventListener('click',()=>{$('cred').classList.remove('on');paused=false});
 $('shopX').addEventListener('click',closeShop);$('shopL').addEventListener('click',e=>{const b=e.target.closest('button[data-ty]');if(b)buy(b.dataset.ty)});
 $('mlist').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;const def=MS.find(m=>m.id===b.dataset.id);if(!def)return;
  toggleMenu();if(st.m)failM('',true);st.wanted=0;st.over=null;player.hp=100;
@@ -1080,7 +1101,7 @@ $('splash').addEventListener('click',()=>{$('splash').hidden=true;$('introP').hi
 $('tutB').addEventListener('click',()=>$('tut').classList.add('on'));$('tutX').addEventListener('click',()=>$('tut').classList.remove('on'));
 $('play').addEventListener('click',()=>{try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}$('title').classList.remove('on');running=true;populate();
  if(!Object.keys(st.done).length&&!player.car&&hyp(player.x-ctrT(...(L.start||L.dogF))[0],player.y-ctrT(...(L.start||L.dogF))[1])<50)intro();else phone('SIMON','Bentornato sul Titano, fratm\'.',4)});
-if(location.search.includes('debug'))window.T97={st,player,get L(){return L},get cars(){return cars},get MS(){return MS},startMission,cam,tAt,mkCar,get structs(){return structs},get peds(){return peds},get SMUVI(){return SMUVI},get RISTORI(){return RISTORI},get dealers(){return DEALERS},get spray(){return SPRAY},openMap,travelTo};
+if(location.search.includes('debug'))window.T97={st,player,get L(){return L},get cars(){return cars},get MS(){return MS},startMission,cam,tAt,showCredits,mkCar,get structs(){return structs},get peds(){return peds},get SMUVI(){return SMUVI},get RISTORI(){return RISTORI},get dealers(){return DEALERS},get spray(){return SPRAY},openMap,travelTo};
 boot();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl&&!running){rl=true;location.reload()}})}
 let last=performance.now();
