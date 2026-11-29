@@ -123,7 +123,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <div class="story">In Abruzzo il lavoro è saltato, e la convivenza con la morosa pure. Torni a San Marino col pullman, senza un soldo in tasca, e scendi al Ponte di Confine di Dogana, sotto la scritta "Benvenuti nell'antica terra della libertà".<br><br>Al telefono risponde solo <b>Simon</b>: amico di sempre, sbirro, e non proprio onesto. Presto ritroverai anche il <b>Dottor Mike</b>, sempre di turno all'Ospedale di Stato, e <b>Luke</b>, ingegnere meccanico di Falciano. E poi c'è <b>G</b>, l'amico d'infanzia, che da Rimini non vede l'ora che passi a trovarlo.</div>
   <div class="row"><button class="big" id="play" disabled>CARICO LA MAPPA…</button><button class="big alt" id="tutB">TUTORIAL</button></div>
   <div id="load">Scarico lo stradario di San Marino…</div>
-  <p class="fine">Versione 97 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+  <p class="fine">Versione 98 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
  </div>
 </div>
 <div class="ov" id="tut"><div class="panel tutp">
@@ -143,7 +143,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <ul><li>Rubare, investire o speronare davanti a un agente ti fa salire di stelle. Allontanati e le perdi una alla volta.</li>
  <li>★ agenti a piedi · ★★ volanti · ★★★ sparano · ★★★★ SWAT · ★★★★★ Esercito.</li>
  <li>Se resti fermo vicino alla polizia vieni arrestato: multa di $500 e riparti dal Comando.</li>
- <li>Con le stelle, la freccia ti indica anche lo Schizza&amp;Scappa più vicino.</li>
+ <li>Da 3 stelle in su compare una freccia rosa "S&amp;S" che ti indica lo Schizza&amp;Scappa più vicino.</li>
  <li>Fuori da San Marino hai 5 secondi per tornare, poi ti prendono i Carabinieri.</li></ul>
  <h4>Luoghi</h4>
  <ul><li><b>Ospedale di Stato</b>: se muori ricompari lì, con un conto da $300. Le ambulanze rianimano chi investi.</li>
@@ -179,7 +179,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <h2>FINE</h2><p class="cr-txt">...o forse no. Il Titano è tuo.</p>
 </div><button class="big" id="credX">CONTINUA A GIOCARE</button></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA <span style="color:#7fd0ff">· v97</span></h3>
+ <h3>PAUSA <span style="color:#7fd0ff">· v98</span></h3>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><p id="mDiag" style="font-size:11px;color:#8aa;margin:8px 0 0;word-break:break-all"></p><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
@@ -448,7 +448,7 @@ function musEl(M){if(M.el)return M.el;const a=new Audio();a.src=M.url;a.loop=tru
  a.volume=M.gain?1:M.vol;a.addEventListener('error',()=>{M.err=(a.error&&a.error.code)||1});return a}
 function musUnlock(){for(const k in MUS){const M=MUS[k];if(M.ctx&&M.ctx!==AC){M.el=null}const a=musEl(M);if(a.paused&&!M.on){const p=a.play();if(p&&p.then)p.then(()=>{if(!M.on)a.pause()}).catch(()=>{})}}}
 function musDiag(){const f=M=>{const a=M.el;if(!a)return'-';return`${a.paused?'pausa':'suona'} t${a.currentTime.toFixed(0)} rs${a.readyState} ns${a.networkState}${a.error?' ERR'+a.error.code:''}${M.gain?' g':''}${M.perr?' '+M.perr:''}`};
- return `v97 · audio ${AC?AC.state:'nessuno'} · auto: ${f(MUS.car)} · piedi: ${f(MUS.foot)}`}
+ return `v98 · audio ${AC?AC.state:'nessuno'} · auto: ${f(MUS.car)} · piedi: ${f(MUS.foot)}`}
 function musicTick(){const base=!muted&&running&&!paused&&!st.over&&!$('cred').classList.contains('on')&&!document.hidden;const cur=base?(player.car?'car':'foot'):null;
  for(const k in MUS){const M=MUS[k],want=k===cur;if(!M.el&&!want)continue;const a=musEl(M);
   if(want&&!M.on){M.on=true;const p=a.play();if(p&&p.catch)p.catch(e=>{M.on=false;M.perr=(e&&e.name)||'err'})}
@@ -1024,6 +1024,8 @@ function render(){frame++;const cw=cv.width,ch=cv.height,z=cam.z;ctx.setTransfor
  // freccia e scritte
  ctx.setTransform(z,0,0,z,ox,oy);
  const o=pp();if(tg){const d=hyp(tg[0]-o.x,tg[1]-o.y);if(d>TS*3){const a=Math.atan2(tg[1]-o.y,tg[0]-o.x),r=34;ctx.save();ctx.translate(o.x+Math.cos(a)*r,o.y+Math.sin(a)*r);ctx.rotate(a);ctx.fillStyle=st.m?'#ffd21f':'#7fd0ff';ctx.strokeStyle='#000';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-5,-8);ctx.lineTo(-2,0);ctx.lineTo(-5,8);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}}
+ {const sp=st.m&&st.m.def.steps[st.m.i];if(st.wanted>=3&&!(st.m&&st.m.def.id==='F1')&&!(sp&&(sp.spray||sp.lose))&&SPRAY.length){let b=null,bd=1e9;for(const g of SPRAY){const [x,y]=ctrT(g.x,g.y),d=hyp(x-o.x,y-o.y);if(d<bd){bd=d;b=[x,y]}}
+  if(bd>TS*3){const a=Math.atan2(b[1]-o.y,b[0]-o.x),r=50;ctx.save();ctx.translate(o.x+Math.cos(a)*r,o.y+Math.sin(a)*r);ctx.rotate(a);ctx.fillStyle='#ff6fb5';ctx.strokeStyle='#000';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-5,-8);ctx.lineTo(-2,0);ctx.lineTo(-5,8);ctx.closePath();ctx.fill();ctx.stroke();ctx.rotate(-a);ctx.font='6px "Press Start 2P",monospace';ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText('S&S',1,-11);ctx.fillStyle='#ffd21f';ctx.fillText('S&S',0,-12);ctx.restore()}}}
  ctx.textAlign='center';ctx.font='7px "Press Start 2P",monospace';for(const q of pops){ctx.globalAlpha=clamp(q.l*2,0,1);ctx.fillStyle='#000';ctx.fillText(q.t,q.x+1,q.y+1);ctx.fillStyle=q.c;ctx.fillText(q.t,q.x,q.y)}ctx.globalAlpha=1}
 function proj(wx,wy,hz){const k=CAMH/(CAMH-hz),z=cam.z;return [cv.width/2+(wx-cam.x)*z*k,cv.height/2+(wy-cam.y)*z*k]}
 const SIDEF=[.68,.6,1,.9];// destra, sotto, sinistra, sopra
