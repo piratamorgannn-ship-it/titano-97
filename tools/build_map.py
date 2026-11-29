@@ -17,12 +17,12 @@ import osmium
 # Tipi di tessera (devono combaciare con index.html)
 G, R, S, B, T, K, P, WT, Q, F, FARM, WATER, PARK, WOOD, WALL, DIRT, URB, GARD, CEM = range(19)
 
-MPT = 6.0  # metri per tessera
+MPT = 12.0  # metri per tessera (mappa compatta: distanze dimezzate)
 LON0, LON1, LAT0, LAT1 = 12.395, 12.525, 43.888, 43.996
 COSL = math.cos(math.radians((LAT0 + LAT1) / 2))
 W = int((LON1 - LON0) * COSL * 111320 / MPT)
 H = int((LAT1 - LAT0) * 110540 / MPT)
-SS = 2  # sovracampionamento per i poligoni
+SS = 3  # sovracampionamento per i poligoni
 
 
 def proj(lon, lat):
@@ -37,9 +37,9 @@ CASTELLI = ["Città di San Marino", "Borgo Maggiore", "Serravalle", "Domagnano",
             "Fiorentino", "Montegiardino", "Chiesanuova", "Acquaviva"]
 
 # larghezze in tessere (6 m l'una): più larghe del vero per rendere le strade guidabili
-ROAD_W = {"motorway": 7, "trunk": 7, "primary": 6, "secondary": 6, "tertiary": 5,
-          "motorway_link": 4, "trunk_link": 4, "primary_link": 4, "secondary_link": 4, "tertiary_link": 4,
-          "unclassified": 4, "residential": 4, "living_street": 4, "road": 4, "service": 3, "busway": 4}
+ROAD_W = {"motorway": 6, "trunk": 6, "primary": 5, "secondary": 5, "tertiary": 4,
+          "motorway_link": 3, "trunk_link": 3, "primary_link": 3, "secondary_link": 3, "tertiary_link": 3,
+          "unclassified": 3, "residential": 3, "living_street": 3, "road": 3, "service": 2, "busway": 3}
 PATHS = {"footway", "path", "steps", "cycleway", "bridleway", "corridor"}
 
 
@@ -248,8 +248,13 @@ def main(src, out):
             d.line(sp, fill=WALL, width=SS)
             hd.line(sp, fill=2 | (6 << 4), width=SS)
     # riduco a risoluzione di gioco (moda dei campioni ~ prendo il centro)
-    t = np.array(img)[SS // 2::SS, SS // 2::SS][:H, :W].copy()
-    hh = np.array(himg)[SS // 2::SS, SS // 2::SS][:H, :W].copy()
+    full = np.array(img)[:H * SS, :W * SS]
+    t = full[SS // 2::SS, SS // 2::SS][:H, :W].copy()
+    # gli edifici piccoli non devono sparire: basta che coprano 2 campioni su 9
+    blk = (full == B).reshape(H, SS, W, SS).sum(axis=(1, 3))
+    t[(blk >= 2) & (t != WATER)] = B
+    hfull = np.array(himg)[:H * SS, :W * SS].reshape(H, SS, W, SS)
+    hh = hfull.max(axis=(1, 3)).copy()
 
     # strade a risoluzione piena
     rimg = Image.fromarray(t)
@@ -281,9 +286,9 @@ def main(src, out):
         if hw in PATHS:
             order.append((0, P, 1, pts, name))
         elif hw == "track":
-            order.append((1, DIRT, 3, pts, name))
+            order.append((1, DIRT, 2, pts, name))
         elif hw == "pedestrian":
-            order.append((2, Q, 4, pts, name))
+            order.append((2, Q, 3, pts, name))
         elif hw in ROAD_W:
             order.append((3 + ROAD_W[hw], R, ROAD_W[hw], pts, name))
     for pr, v, w, pts, name in sorted(order, key=lambda o: o[0]):
@@ -331,6 +336,48 @@ def main(src, out):
         poly(zd, rings, len(znames), scale=1, hole=0)
     z = np.array(zimg)
 
+    # pensiline Smuvi: 3 per castello, ben distanziate, sul marciapiede accanto alla strada
+    smuvi = []
+    roadn = np.zeros_like(t, dtype=bool)
+    rr_ = (t == R)
+    roadn[1:, :] |= rr_[:-1, :]; roadn[:-1, :] |= rr_[1:, :]; roadn[:, 1:] |= rr_[:, :-1]; roadn[:, :-1] |= rr_[:, 1:]
+    curb = ((t == S) | (t == Q) | (t == URB) | (t == G)) & roadn
+    busp = [(p["x"], p["y"]) for p in h.pois if p["k"] == "bus"]
+    for zi, zname in enumerate(znames, start=1):
+        ys, xs = np.nonzero(curb & (z == zi))
+        if len(xs) == 0:
+            continue
+        pts = np.stack([xs, ys], 1).astype(float)
+        cand = [(x, y) for x, y in busp if 0 <= int(y) < H and 0 <= int(x) < W and z[int(y), int(x)] == zi]
+        cy, cx = ys.mean(), xs.mean()
+        chosen = []
+        start = min(cand, key=lambda q: (q[0] - cx) ** 2 + (q[1] - cy) ** 2) if cand else (cx, cy)
+        target = [start]
+        for k in range(3):
+            if k == 0:
+                d = ((pts[:, 0] - target[0][0]) ** 2 + (pts[:, 1] - target[0][1]) ** 2)
+                i = int(d.argmin())
+            else:
+                d = np.min([((pts[:, 0] - c[0]) ** 2 + (pts[:, 1] - c[1]) ** 2) for c in chosen], axis=0)
+                # tra i punti lontani preferisco quelli vicini a una fermata vera
+                i = int(d.argmax())
+                far = d > d[i] * 0.55
+                if cand and far.any():
+                    idx = np.nonzero(far)[0]
+                    best = min(idx, key=lambda j: min((pts[j, 0] - q[0]) ** 2 + (pts[j, 1] - q[1]) ** 2 for q in cand))
+                    i = int(best)
+            x, y = int(pts[i, 0]), int(pts[i, 1])
+            chosen.append((x, y))
+            nm = ""
+            for r in range(1, 6):
+                win = s[max(0, y - r):y + r + 1, max(0, x - r):x + r + 1]
+                nz = win[win > 0]
+                if nz.size:
+                    nm = streets[int(np.bincount(nz).argmax())]
+                    break
+            smuvi.append([x, y, nm, zname])
+    print("Pensiline Smuvi:", len(smuvi), flush=True)
+
     def save(arr, fn):
         with gzip.open(os.path.join(out, fn), "wb", compresslevel=9) as f:
             f.write(np.ascontiguousarray(arr).tobytes())
@@ -372,7 +419,7 @@ def main(src, out):
 
     meta = {"W": W, "H": H, "mpt": MPT, "lon0": LON0, "lat1": LAT1, "cosl": COSL,
             "streets": streets, "zones": znames, "places": h.places, "pois": pois,
-            "funivia": h.funivia, "border": border,
+            "funivia": h.funivia, "border": border, "smuvi": smuvi,
             "fonte": "© OpenStreetMap contributors, ODbL"}
     with open(os.path.join(out, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, separators=(",", ":"))
