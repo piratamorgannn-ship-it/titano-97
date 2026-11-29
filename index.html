@@ -123,7 +123,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <div class="story">In Abruzzo il lavoro è saltato, e la convivenza con la morosa pure. Torni a San Marino col pullman, senza un soldo in tasca, e scendi al Ponte di Confine di Dogana, sotto la scritta "Benvenuti nell'antica terra della libertà".<br><br>Al telefono risponde solo <b>Simon</b>: amico di sempre, sbirro, e non proprio onesto. Presto ritroverai anche il <b>Dottor Mike</b>, sempre di turno all'Ospedale di Stato, e <b>Luke</b>, ingegnere meccanico di Falciano. E poi c'è <b>G</b>, l'amico d'infanzia, che da Rimini continua a chiederti quando passi a trovarlo.</div>
   <div class="row"><button class="big" id="play" disabled>CARICO LA MAPPA…</button><button class="big alt" id="tutB">TUTORIAL</button><button class="big alt" id="finB" disabled style="font-size:15px">FINALE (DEBUG)</button></div>
   <div id="load">Scarico lo stradario di San Marino…</div>
-  <p class="fine">Versione 77 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+  <p class="fine">Versione 78 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
  </div>
 </div>
 <div class="ov" id="tut"><div class="panel tutp">
@@ -175,7 +175,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <h2>FINE</h2><p class="cr-txt">...o forse no. Il Titano è tuo.</p>
 </div><button class="big" id="credX">CONTINUA A GIOCARE</button></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v77</span></h3><ol id="mlist"></ol>
+ <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v78</span></h3><ol id="mlist"></ol>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
@@ -204,7 +204,7 @@ function mk(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=
 let rs=7;const rr=()=>(rs=rs*16807%2147483647)/2147483647;
 function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;if(f<1){r*=f;g*=f;b*=f}else{r+=(255-r)*(f-1);g+=(255-g)*(f-1);b+=(255-b)*(f-1)}return `rgb(${r|0},${g|0},${b|0})`}
 function noiseTex(base,cols,n,s=2){return g=>{g.fillStyle=base;g.fillRect(0,0,TS,TS);for(let k=0;k<n;k++){g.fillStyle=cols[k%cols.length];g.fillRect(rr()*TS|0,rr()*TS|0,s,s)}}}
-const TEX=[];
+const TEX=[];function coppi(base){return g=>{g.fillStyle=base;g.fillRect(0,0,TS,TS);for(let y=0;y<TS;y+=4){g.fillStyle='rgba(0,0,0,.22)';g.fillRect(0,y+3,TS,1);for(let x=(y/4%2)*3;x<TS;x+=6){g.fillStyle='rgba(255,255,255,.12)';g.fillRect(x,y,3,2)}}}}
 function addTex(type,fns){TEX[type]=fns.map(f=>mk(TS,TS,f))}
 function vars(fn){return [0,1,2,3].map(v=>g=>fn(g,v))}
 addTex(G,vars(noiseTex('#4f8a34',['#5a983d','#45792d','#64a346','#52903a'],38)));
@@ -221,12 +221,11 @@ addTex(Q,vars((g,v)=>{g.fillStyle='#d6cab0';g.fillRect(0,0,TS,TS);g.fillStyle='#
 addTex(F,vars((g,v)=>{g.fillStyle=v%2?'#4c9a38':'#58a843';g.fillRect(0,0,TS,TS);noiseTex('rgba(0,0,0,0)',['rgba(255,255,255,.06)'],10)(g)}));
 addTex(WATER,vars((g,v)=>{g.fillStyle='#2c6b98';g.fillRect(0,0,TS,TS);g.fillStyle='rgba(160,210,240,.35)';for(let k=0;k<3;k++)g.fillRect(rr()*16|0,rr()*22|0,7,1)}));
 addTex(K,vars((g)=>{noiseTex('#867b6a',['#958a78','#71675a','#a49a88','#5f574b'],50,2)(g);g.strokeStyle='rgba(40,34,28,.45)';g.beginPath();g.moveTo(rr()*TS,0);g.lineTo(rr()*TS,TS*rr());g.lineTo(rr()*TS,TS);g.stroke()}));
-addTex(P,vars(noiseTex('#c2a674',['#cbb183','#b0935f','#d6c095'],40)));
+addTex(P,[0,1,2,3].map(v=>g=>{coppi(['#b8593c','#c0623f','#ad5136','#bd5e3c'][v])(g);if(v===3){g.fillStyle='rgba(60,25,15,.35)';g.fillRect(8,8,6,6);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(8,8,6,1.5)}}));
 TEX[T]=TEX[WOOD];TEX[B]=TEX[WT]=TEX[WALL]=vars(g=>{g.fillStyle='#4a443d';g.fillRect(0,0,TS,TS)}).map(f=>mk(TS,TS,f));
 for(let i=0;i<32;i++)if(!TEX[i])TEX[i]=TEX[G];
 // tetti
 const ROOF=[],WALLC=[];
-function coppi(base){return g=>{g.fillStyle=base;g.fillRect(0,0,TS,TS);for(let y=0;y<TS;y+=4){g.fillStyle='rgba(0,0,0,.22)';g.fillRect(0,y+3,TS,1);for(let x=(y/4%2)*3;x<TS;x+=6){g.fillStyle='rgba(255,255,255,.12)';g.fillRect(x,y,3,2)}}}}
 ROOF[0]=mk(TS,TS,coppi('#b5543a'));ROOF[1]=mk(TS,TS,coppi('#c66a42'));ROOF[2]=mk(TS,TS,coppi('#9c4630'));
 ROOF[3]=mk(TS,TS,g=>{noiseTex('#8c8a85',['#96948e','#7f7d78','#a3a19b'],60,2)(g);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,0,TS,1);g.fillRect(0,0,1,TS)});
 ROOF[4]=mk(TS,TS,g=>{noiseTex('#d6d2c8',['#e0dcd2','#c9c5bb'],40,2)(g)});
@@ -253,6 +252,8 @@ function buildChunk(ci,cj){const c=document.createElement('canvas');c.width=c.he
    g.fillStyle='#e2bf2e';
    if(!RG&&lf===R&&rt===R){let a=0,b=0;while(a<5&&tl(I,J-a-1)===R)a++;while(b<5&&tl(I,J+b+1)===R)b++;const w=a+b+1;if(w>=2&&w<=5&&(I&1)){if(w%2===0&&a===w/2-1)g.fillRect(x+3,y+TS-1,TS-6,2);else if(w%2===1&&w>1&&a===(w-1)/2)g.fillRect(x+3,y+TS/2-1,TS-6,2)}}
    if(!RG&&up===R&&dn===R){let a=0,b=0;while(a<5&&tl(I-a-1,J)===R)a++;while(b<5&&tl(I+b+1,J)===R)b++;const w=a+b+1;if(w>=2&&w<=5&&(J&1)){if(w%2===0&&a===w/2-1)g.fillRect(x+TS-1,y+3,2,TS-6);else if(w%2===1&&w>1&&a===(w-1)/2)g.fillRect(x+TS/2-1,y+3,2,TS-6)}}}
+  if(v===P){const o=n=>n!==P&&!TALL[n];const par=(fx,fy,fw,fh,hx,hy,hw,hh2)=>{g.fillStyle='#5e2a1c';g.fillRect(fx,fy,fw,fh);g.fillStyle='#d98a62';g.fillRect(hx,hy,hw,hh2)};
+   if(o(tl(I,J-1)))par(x,y,TS,4,x,y,TS,1.5);if(o(tl(I,J+1)))par(x,y+TS-4,TS,4,x,y+TS-4,TS,1.5);if(o(tl(I-1,J)))par(x,y,4,TS,x,y,1.5,TS);if(o(tl(I+1,J)))par(x+TS-4,y,4,TS,x+TS-4,y,1.5,TS)}
   if(v===S){g.fillStyle='#dcd5c4';const c2=(n)=>n===R||n===PARK;if(c2(tl(I,J-1)))g.fillRect(x,y,TS,2.5);if(c2(tl(I,J+1)))g.fillRect(x,y+TS-2.5,TS,2.5);if(c2(tl(I-1,J)))g.fillRect(x,y,2.5,TS);if(c2(tl(I+1,J)))g.fillRect(x+TS-2.5,y,2.5,TS);
    if(hsh(I,J,5)%19===0&&(tl(I+1,J)===R||tl(I-1,J)===R||tl(I,J+1)===R||tl(I,J-1)===R)){lamps.push([(I+.5)*TS,(J+.5)*TS]);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x+13,y+13,4,4);g.fillStyle='#2b2b2b';g.fillRect(x+10,y+10,4,4)}}
   if(v===WATER&&tl(I,J-1)!==WATER){g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x,y,TS,4)}
