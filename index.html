@@ -289,6 +289,12 @@ function locate(){
  L.simon=snap([hosp0[0]-28,hosp0[1]+22],(v,i,j)=>v===R&&(TALL[tl(i+1,j)]||TALL[tl(i-1,j)]||TALL[tl(i,j+1)]||TALL[tl(i,j-1)]||tl(i,j+1)===S||tl(i,j-1)===S));
  L.borgo=snap(place('Borgo Maggiore',43.9418,12.4485),onRoad);L.dogana=snap(place('Dogana',43.9810,12.4890),onRoad);
  L.dogF=snap(place('Dogana',43.9810,12.4890),onCurb);
+ {let ap=[641.8,121.6];const bc=(meta.pois||[]).filter(p=>/dogana confine/i.test(p.n));if(bc.length)ap=[bc.reduce((a,p)=>a+p.x,0)/bc.length,bc.reduce((a,p)=>a+p.y,0)/bc.length];
+  let ne=null;if(RG){let bs=1e9;const ci=Math.floor(ap[0]/CK),cj=Math.floor(ap[1]/CK);for(let dj=-1;dj<2;dj++)for(let di=-1;di<2;di++){const l=RG.bk.get((ci+di)*4096+cj+dj);if(!l)continue;for(const i of l){const e=RG.E[i];for(let q=0;q<e.m;q++){const d=hyp(e.p[q*2]-ap[0],e.p[q*2+1]-ap[1]);if(d>6)continue;const sc=d-e.w*1.5;if(sc<bs){bs=sc;ne=[i,q]}}}}}
+  if(ne){const e=RG.E[ne[0]],q0=Math.max(0,ne[1]-1),q1=Math.min(e.m-1,ne[1]+1),dx=e.p[q1*2]-e.p[q0*2],dy=e.p[q1*2+1]-e.p[q0*2+1];L.arch={x:e.p[ne[1]*2]*TS,y:e.p[ne[1]*2+1]*TS,a:Math.atan2(dy,dx),w:e.w}}
+  else{const t=snap(ap,onRoad,10);L.arch={x:(t[0]+.5)*TS,y:(t[1]+.5)*TS,a:0,w:4}}
+  const ai=L.arch.x/TS,aj=L.arch.y/TS;let best=null,bd=1e9;for(let j=Math.floor(aj)-8;j<=aj+8;j++)for(let i=Math.floor(ai)-8;i<=ai+8;i++){const v=tl(i,j);if((v===S||v===Q||v===URB||v===G)&&zl[j*W+i]){const d=(i+.5-ai)**2+(j+.5-aj)**2;if(d>2.5&&d<bd){bd=d;best=[i,j]}}}
+  L.start=best||L.dogF}
  L.serra=snap(place('Serravalle',43.9690,12.4800),onRoad);L.faet=snap(place('Faetano',43.9284,12.4979),onRoad);
  L.doma=snap(place('Domagnano',43.9490,12.4680),onRoad);L.fior=snap(place('Fiorentino',43.9095,12.4569),onRoad);
  L.monte=snap(place('Montegiardino',43.9083,12.4840),onRoad);L.chie=snap(place('Chiesanuova',43.9192,12.4200),onRoad);
@@ -793,7 +799,17 @@ function draw3D(night){const z=cam.z,vw=cv.width/z,vh=cv.height/z,i0=Math.floor(
   if(sty===15){const m=(r1[0]-r0[0])/5;ctx.fillStyle='#a3967a';for(let q=0;q<5;q+=2){if(hAt(i,j-1)!==hz)ctx.fillRect(r0[0]+q*m,r0[1]-m*.6,m,m*.6);if(hAt(i-1,j)!==hz)ctx.fillRect(r0[0]-m*.6,r0[1]+q*m,m*.6,m)}
    if(hsh(i,j,9)%7===0){const p=proj(x0+TS/2,y0+TS/2,hz+26);const b0=proj(x0+TS/2,y0+TS/2,hz);ctx.strokeStyle='#2b2620';ctx.lineWidth=1.5*z;ctx.beginPath();ctx.moveTo(b0[0],b0[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();ctx.fillStyle='#f4f1e8';ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0]+9*z,p[1]+3*z);ctx.lineTo(p[0],p[1]+6*z);ctx.fill()}}
   else if(sty===3&&hsh(i,j,4)%5===0){ctx.fillStyle='#b8bcc0';const m=(r1[0]-r0[0]);ctx.fillRect(r0[0]+m*.3,r0[1]+m*.3,m*.35,m*.28);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(r0[0]+m*.3,r0[1]+m*.58,m*.35,m*.06)}}
- return lit}
+ drawArch();return lit}
+function drawArch(){const A=L.arch;if(!A||!vis(A.x,A.y,260))return;const nx=-Math.sin(A.a),ny=Math.cos(A.a),ux=Math.cos(A.a),uy=Math.sin(A.a),half=(A.w/2+.9)*TS,H1=50,H0=38,bw=8,pw=5;
+ const box=(cx,cy,hx,hy,lx,ly,z0,z1,col)=>{const c4=[[cx-hx-lx,cy-hy-ly],[cx+hx-lx,cy+hy-ly],[cx+hx+lx,cy+hy+ly],[cx-hx+lx,cy-hy+ly]];
+  for(let k=0;k<4;k++){const a=c4[k],b=c4[(k+1)%4],A0=proj(a[0],a[1],z0),B0=proj(b[0],b[1],z0),B1=proj(b[0],b[1],z1),A1=proj(a[0],a[1],z1);ctx.fillStyle=shade(col,k%2?.72:.86);ctx.beginPath();ctx.moveTo(...A0);ctx.lineTo(...B0);ctx.lineTo(...B1);ctx.lineTo(...A1);ctx.fill()}
+  const T4=c4.map(([x,y])=>proj(x,y,z1));ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(...T4[0]);for(let k=1;k<4;k++)ctx.lineTo(...T4[k]);ctx.fill();return T4};
+ for(const sg of [-1,1])box(A.x+nx*half*sg,A.y+ny*half*sg,ux*pw,uy*pw,nx*pw,ny*pw,0,H1,'#e9e4d8');
+ const T4=box(A.x,A.y,nx*(half+pw+2),ny*(half+pw+2),ux*bw,uy*bw,H0,H1+4,'#f3efe6');
+ const m1=[(T4[0][0]+T4[3][0])/2,(T4[0][1]+T4[3][1])/2],m2=[(T4[1][0]+T4[2][0])/2,(T4[1][1]+T4[2][1])/2],len=hyp(m2[0]-m1[0],m2[1]-m1[1]),thick=hyp(T4[3][0]-T4[0][0],T4[3][1]-T4[0][1]);
+ let ang=Math.atan2(m2[1]-m1[1],m2[0]-m1[0]);if(Math.abs(ang)>PI/2)ang+=PI;
+ ctx.save();ctx.translate((m1[0]+m2[0])/2,(m1[1]+m2[1])/2);ctx.rotate(ang);ctx.fillStyle='#1f4f8a';ctx.fillRect(-len*.47,-thick*.36,len*.94,thick*.72);
+ ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`${Math.max(5,thick*.3)}px "Press Start 2P",monospace`;ctx.fillText("BENVENUTI NELL'ANTICA TERRA DELLA LIBERTÀ",0,1,len*.88);ctx.restore()}
 
 /* ================= MAPPA, MENU ================= */
 let mapImg=null;
@@ -851,7 +867,7 @@ $('mlist').addEventListener('click',e=>{const b=e.target.closest('button[data-id
 $('bSave').addEventListener('click',()=>{if(!running||st.over)return;if(st.wanted>0){big('NON ORA','Con la polizia alle calcagna non si salva',2);return}const ok=save(true);big(ok?'PARTITA SALVATA':'SALVATAGGIO FALLITO',ok?(st.m?'La missione in corso ripartirà da capo':'Riprendi da qui quando vuoi'):'Il browser non permette di salvare',2);sfx('chime')});$('mRes').addEventListener('click',toggleMenu);
 $('mAud').addEventListener('click',()=>{muted=!muted;$('mAud').textContent='AUDIO: '+(muted?'NO':'SÌ')});
 $('mNew').addEventListener('click',()=>{st.money=0;st.done={};st.won=false;st.wanted=0;if(st.m)failM('',true);try{localStorage.removeItem('titano97b')}catch(e){}saved=null;save();spawnStart();toggleMenu();intro()});
-function spawnStart(){if(saved&&saved.pos){const sv=saved;saved=null;player.car=null;player.x=cam.x=sv.pos[0];player.y=cam.y=sv.pos[1];player.hp=100;if(sv.car&&CT[sv.car.type]){const c=mkCar(sv.car.type,sv.pos[0],sv.pos[1],sv.car.a,'player',sv.car.col);c.hp=Math.max(40,sv.car.hp||100);cars.push(c);player.car=c}else if(solidF(player.x,player.y)){const t=snap([player.x/TS,player.y/TS],onCurb,30);[player.x,player.y]=ctrT(...t);cam.x=player.x;cam.y=player.y}return}const p=ctrT(...L.dogF);if(player.car){player.car.mode='park';player.car=null}player.x=cam.x=p[0];player.y=cam.y=p[1];player.hp=100}
+function spawnStart(){if(!saved||!saved.pos){const p=ctrT(...(L.start||L.dogF));if(player.car){player.car.mode='park';player.car=null}player.x=cam.x=p[0];player.y=cam.y=p[1];player.hp=100;if(L.arch)player.a=Math.atan2(L.arch.y-p[1],L.arch.x-p[0]);return}if(saved&&saved.pos){const sv=saved;saved=null;player.car=null;player.x=cam.x=sv.pos[0];player.y=cam.y=sv.pos[1];player.hp=100;if(sv.car&&CT[sv.car.type]){const c=mkCar(sv.car.type,sv.pos[0],sv.pos[1],sv.car.a,'player',sv.car.col);c.hp=Math.max(40,sv.car.hp||100);cars.push(c);player.car=c}else if(solidF(player.x,player.y)){const t=snap([player.x/TS,player.y/TS],onCurb,30);[player.x,player.y]=ctrT(...t);cam.x=player.x;cam.y=player.y}return}const p=ctrT(...L.dogF);if(player.car){player.car.mode='park';player.car=null}player.x=cam.x=p[0];player.y=cam.y=p[1];player.hp=100}
 function intro(){phone('SIMON','Pronto? Fratè, sei tu?! Sei tornato dall\'Abruzzo? Senza lavoro e senza morosa... dai, che ti sistemo io. Prendi una macchina, una qualsiasi, e vieni da me: abito vicino all\'Ospedale di Stato.',12)}
 
 /* ================= AVVIO ================= */
@@ -865,7 +881,7 @@ async function boot(){const lb=$('load');try{
   lb.textContent=`${meta.streets.length-1} vie, ${meta.zones.length} castelli. Pronto.`;$('play').disabled=false;$('play').textContent='GIOCA'}
  catch(e){console.error(e);lb.textContent='Lo stradario non è ancora pronto (la GitHub Action lo sta costruendo). Riprova tra qualche minuto.'}}
 $('play').addEventListener('click',()=>{try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}$('title').classList.remove('on');running=true;populate();
- if(!Object.keys(st.done).length&&!player.car&&hyp(player.x-ctrT(...L.dogF)[0],player.y-ctrT(...L.dogF)[1])<50)intro();else phone('SIMON','Bentornato sul Titano, fratè.',4)});
+ if(!Object.keys(st.done).length&&!player.car&&hyp(player.x-ctrT(...(L.start||L.dogF))[0],player.y-ctrT(...(L.start||L.dogF))[1])<50)intro();else phone('SIMON','Bentornato sul Titano, fratè.',4)});
 if(location.search.includes('debug'))window.T97={st,player,get L(){return L},get cars(){return cars},get MS(){return MS},startMission,cam,tAt,get peds(){return peds},get SMUVI(){return SMUVI},get RISTORI(){return RISTORI},openMap,travelTo};
 boot();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
