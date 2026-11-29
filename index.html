@@ -108,10 +108,10 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <li>Tastiera: frecce o WASD, E auto, Spazio freno, Q sirena, M mappa</li>
   <li>Per installarlo: menu del browser, "Aggiungi a schermata Home"</li>
  </ul>
- <p class="fine">Versione 41 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+ <p class="fine">Versione 42 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
 </div></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v41</span></h3><ol id="mlist"></ol>
+ <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v42</span></h3><ol id="mlist"></ol>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
@@ -324,6 +324,7 @@ function locate(){
  L.chiesa=snap(poi(['place_of_worship'],/basilica|pieve|san marino/i,43.9375,12.4474,700),(v)=>v===S||v===Q||v===P||v===URB);
  L.fuel=snap(poi(['fuel'],null,43.9420,12.4520,4000),onRoad);
  {let bi=null,bs=-1e9;for(let j=2;j<H-2;j++)for(let i=2;i<W-2;i++){if(i>12&&j>12&&i<W-12&&j<H-12)continue;if(tt[j*W+i]!==R)continue;const sc=i-j;if(sc>bs){bs=sc;bi=[i,j]}}L.gEdge=bi||[W-6,6]}
+ SPRAY=[];for(const [nm,lat,lon] of [['Dogana',43.9810,12.4890],['Serravalle',43.9690,12.4800],['Borgo Maggiore',43.9418,12.4485],['Domagnano',43.9490,12.4680],['Faetano',43.9284,12.4979],['Fiorentino',43.9095,12.4569],['Chiesanuova',43.9192,12.4200],['Acquaviva',43.9455,12.4180]]){const c0=place(nm,lat,lon);const t=snap([c0[0]-7,c0[1]+5],(v,i,j)=>(v===S||v===PARK||v===URB||v===G)&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>tl(i+a,j+b)===R)&&!TALL[tl(i+1,j)]&&!TALL[tl(i-1,j)],25);SPRAY.push({x:t[0],y:t[1],zone:nm,cd:0})}
  DEALERS=[];for(const [nm,lat,lon,lab] of [['Borgo Maggiore',43.9418,12.4485,'Borgo'],['Dogana',43.9810,12.4890,'Dogana']]){const c0=place(nm,lat,lon);let best=null,bd=170;for(const q of meta.pois||[])if(q.k==='dealer'){const d=hyp(q.x-c0[0],q.y-c0[1]);if(d<bd){bd=d;best=q}}
   const at=best?[best.x,best.y]:[c0[0]+6,c0[1]+4];const t=snap(at,(v,i,j)=>(v===S||v===PARK||v===URB)&&(tl(i+1,j)===R||tl(i-1,j)===R||tl(i,j+1)===R||tl(i,j-1)===R),20);DEALERS.push({x:t[0],y:t[1],name:best&&best.n?best.n:'Concessionario '+lab})}L.bombT=snap([L.borgo[0]+9,L.borgo[1]+5],onCurb);
  SMUVI=(meta.smuvi||[]).map(([x,y,st2,zn])=>({x,y,name:(st2?st2:'Fermata')+' — '+zn,zone:zn}));
@@ -332,7 +333,7 @@ function locate(){
  if(!RISTORI.some(r=>/matt?[ae]rello/i.test(r.name))){const sid=meta.streets.indexOf('Via Consiglio dei Sessanta');if(sid>0){const [dx,dy]=place('Dogana',43.9810,12.4890);let best=null,bd=1e9;for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(sl[j*W+i]===sid){const d=(i-dx)**2+(j-dy)**2;if(d<bd){bd=d;best=[i,j]}}
    if(best){const t=snap(best,onCurb,8);RISTORI.push({x:t[0],y:t[1],name:'Il Matterello',k:'fast_food'})}}}
  for(const r of RISTORI)r.star=/guaita|matt?[ae]rello|angela|millenn|pizzeria\s*(0|o)2\b/i.test(r.name)}
-let SMUVI=[],RISTORI=[],DEALERS=[];
+let SMUVI=[],RISTORI=[],DEALERS=[],SPRAY=[];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function nearStop(){if(player.car)return null;let b=null,bd=TS*1.6;for(const sm of SMUVI){const d=hyp((sm.x+.5)*TS-player.x,(sm.y+.5)*TS-player.y);if(d<bd){bd=d;b=sm}}return b}
 function nearDealer(){if(player.car)return null;for(const d of DEALERS)if(hyp((d.x+.5)*TS-player.x,(d.y+.5)*TS-player.y)<TS*2)return d;return null}
@@ -405,6 +406,15 @@ function spark(x,y){for(let i=0;i<6;i++){const a=Math.random()*6.3;parts.push({x
 const FW=144,flow=new Int16Array(FW*FW),qd=new Int32Array(FW*FW);let fo=[0,0];
 /* ---- strutture distruggibili (missioni di Luke) ---- */
 let structs=[],fires=[];
+function sprayTick(dt){for(const g of SPRAY)if(g.cd>0)g.cd-=dt;const c=player.car;
+ if(st.spray){st.spray.t-=dt;if(c){c.spd=0}st.bust=0;if(st.spray.t<=0){const sp=st.spray;st.spray=null;if(c&&c.mode!=='wreck'){const cols=['#2a7a3a','#1f4fb0','#e9b62e','#e8e4d6','#8e44ad','#1b1b1e','#d8662a','#5eb6e4','#c8302a','#7f8c8d'].filter(x=>x!==c.col);c.col=cols[Math.random()*cols.length|0]}
+   st.wanted=0;st.cool=0;for(const q of cars)if(q.mode==='police')aiReset(q);peds=peds.filter(p=>!p.cop||vis(p.x,p.y,10));for(const p of peds)if(p.cop)p.cop=0;sp.g.cd=20;sfx('chime');big('SCHIZZA&SCAPPA','Nuovo colore: la Gendarmeria non ti riconosce più',2.6)}return}
+ if(!c||st.over)return;for(const g of SPRAY){const [x,y]=ctrT(g.x,g.y);if(hyp(c.x-x,c.y-y)<TS*1.4){if(g.cd>0)continue;if(st.wanted===0){if(!g.msg||time-g.msg>4){g.msg=time;hint('Schizza&Scappa: torna quando sei ricercato')}continue}if(Math.abs(c.spd)>90){hint('Rallenta per entrare nel garage');continue}
+   st.spray={t:2,g};c.x=x;c.y=y;c.spd=0;popup(x,y-22,'SPRUZZ...','#ff4fa3');sfx('skid');return}}}
+function drawSpray(){for(const g of SPRAY){const x=(g.x+.5)*TS,y=(g.y+.5)*TS;if(!vis(x,y,120))continue;const T=box3d(x,y,15,0,0,15,0,30,'#b9bcc0');
+ ctx.fillStyle='#ff4fa3';ctx.beginPath();ctx.moveTo(...T[0]);for(let k=1;k<4;k++)ctx.lineTo(...T[k]);ctx.closePath();ctx.globalAlpha=.25;ctx.fill();ctx.globalAlpha=1;
+ const pc=[(T[0][0]+T[2][0])/2,(T[0][1]+T[2][1])/2],w=Math.abs(T[1][0]-T[0][0]);ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=Math.max(5,w/9)+'px "Press Start 2P",monospace';ctx.lineWidth=3;ctx.strokeStyle='#0d1418';ctx.strokeText('SCHIZZA',pc[0],pc[1]-w*.12);ctx.strokeText('&SCAPPA',pc[0],pc[1]+w*.12);ctx.fillStyle='#ff4fa3';ctx.fillText('SCHIZZA',pc[0],pc[1]-w*.12);ctx.fillStyle='#ffd21f';ctx.fillText('&SCAPPA',pc[0],pc[1]+w*.12);ctx.restore()
+ if(st.spray&&st.spray.g===g){ctx.fillStyle='rgba(255,79,163,.25)';ctx.beginPath();ctx.moveTo(...T[0]);for(let k=1;k<4;k++)ctx.lineTo(...T[k]);ctx.fill()}}}
 function fireTick(dt){for(const f of fires){f.t-=dt;for(let k=0;k<3;k++)if(Math.random()<.9)parts.push({x:f.x+(Math.random()-.5)*60,y:f.y+(Math.random()-.5)*40,vx:(Math.random()-.5)*8,vy:-20-Math.random()*25,l:.8+Math.random()*.6,c:['#ff7a1a','#ffd21f','#e0201b','#555'][Math.random()*4|0],s:4+Math.random()*4,smoke:1})}fires=fires.filter(f=>f.t>0)}
 const SK={cabina:{w:24,h:15,z:24,col:'#e0b030',hp:110},cartellone:{w:34,h:7,z:42,col:'#eeeeee',hp:130},gru:{w:22,h:22,z:80,col:'#f2c40c',hp:1e9}};
 function mkStruct(kind,tile,name){const [x,y]=ctrT(...tile),k=SK[kind];return {kind,x,y,w:k.w,h:k.h,z:k.z,col:k.col,hp:k.hp,max:k.hp,name,dead:0}}
@@ -726,7 +736,7 @@ function wantedTick(dt){const o=pp(),w=st.wanted;
  if(st.over)return;let near=0;
  for(const p of peds)if(p.cop&&p.down<=0){const d=hyp(p.x-o.x,p.y-o.y);if(!player.car&&d<14)near=.7;if(player.car&&d<20&&Math.abs(player.car.spd)<15)near=Math.max(near,1.2)}
  if(w>=2)for(const c of cars)if(c.mode==='police'&&!(c.recoil>0)){const d=hyp(c.x-o.x,c.y-o.y);if(!player.car&&d<36&&Math.abs(c.spd)<60)near=near||.9;if(player.car&&d<42&&Math.abs(player.car.spd)<10)near=near||3.5}
- if(near){st.bust+=dt;if(st.bust>near)over('busted')}else st.bust=Math.max(0,st.bust-dt)}
+ if(st.spray)near=0;if(near){st.bust+=dt;if(st.bust>near)over('busted')}else st.bust=Math.max(0,st.bust-dt)}
 let shells=[],bullets=[];
 function los(x0,y0,x1,y1){const n=Math.ceil(hyp(x1-x0,y1-y0)/10);for(let k=1;k<n;k++){const x=x0+(x1-x0)*k/n,y=y0+(y1-y0)*k/n;if(SOLIDF[tAt(x,y)]&&tAt(x,y)!==WATER)return false}return true}
 function shootFrom(e,rate,dmg,dt){e.gun=(e.gun||Math.random()*rate)-dt;if(e.gun>0||st.over)return;e.gun=rate*(.7+Math.random()*.6);const o=pp();if(!los(e.x,e.y,o.x,o.y))return;
@@ -765,7 +775,7 @@ function playerDrive(c,I,dt){let th=0,sv=0;if(I.tank){th=I.th;sv=I.stv}
 
 /* ================= UPDATE ================= */
 function update(dt){time+=dt;st.clock=(st.clock+dt/20)%24;const I=st.over?{jx:0,jy:0,tank:true,th:0,stv:0,hb:true}:inp();
- if(player.car)playerDrive(player.car,I,dt);
+ if(player.car&&!st.spray)playerDrive(player.car,I,dt);
  else if(!st.over){if(player.down>0){player.down-=dt;mvFoot(player.vx*dt,player.vy*dt);player.vx*=.9;player.vy*=.9}
   else{const mg=hyp(I.jx,I.jy);if(mg>.15){const s=84*Math.min(1,mg);mvFoot(I.jx/Math.max(mg,1)*s*dt,I.jy/Math.max(mg,1)*s*dt);player.a=Math.atan2(I.jy,I.jx);player.walk+=dt*12}}}
  for(const c of cars){if(c.mode==='ai')aiCtl(c,dt);else if(c.mode==='police')chaseCtl(c,dt,false);else if(c.mode==='gang')chaseCtl(c,dt,true);else if(c.mode==='amb')ambCtl(c,dt);else if(c.mode==='park'||c.mode==='wreck'){if(Math.abs(c.spd)>1)drive(c,0,0,true,dt)}
@@ -781,7 +791,7 @@ function update(dt){time+=dt;st.clock=(st.clock+dt/20)%24;const I=st.over?{jx:0,
  for(const q of pops){q.y-=18*dt;q.l-=dt}pops=pops.filter(q=>q.l>0);for(const s of skids)s.l-=dt;if(skids.length&&skids[0].l<=0)skids=skids.filter(s=>s.l>0);
  popT-=dt;if(popT<=0){popT=.5;populate()}
  if(cars.some(c=>c.mode==='police'||c.mode==='gang')){flowT-=dt;if(flowT<=0){flowT=.4;const o=pp();bfs(Math.floor(o.x/TS),Math.floor(o.y/TS))}}
- sirTick();structTick();fireTick(dt);wantedTick(dt);updMission(dt);ambDispatch(dt);
+ sirTick();structTick();fireTick(dt);sprayTick(dt);wantedTick(dt);updMission(dt);ambDispatch(dt);
  if(st.over){st.over.t-=dt;if(st.over.t<=0)respawn()}
  const o=pp(),pc=player.car,la=pc?.45:0;cam.x+=(o.x+(pc?Math.cos(pc.a)*pc.spd*la:0)-cam.x)*Math.min(1,dt*5);cam.y+=(o.y+(pc?Math.sin(pc.a)*pc.spd*la:0)-cam.y)*Math.min(1,dt*5);
  const base=clamp(Math.min(cv.width,cv.height)/400,.85,2.2),zt=base*(pc?1.35-Math.min(.55,Math.abs(pc.spd)/300*.55):1.75);cam.z+=(zt-cam.z)*Math.min(1,dt*1.6);
@@ -922,7 +932,7 @@ function draw3D(night){const z=cam.z,vw=cv.width/z,vh=cv.height/z,i0=Math.floor(
   if(sty===15){const m=(r1[0]-r0[0])/5;ctx.fillStyle='#a3967a';for(let q=0;q<5;q+=2){if(hAt(i,j-1)!==hz)ctx.fillRect(r0[0]+q*m,r0[1]-m*.6,m,m*.6);if(hAt(i-1,j)!==hz)ctx.fillRect(r0[0]-m*.6,r0[1]+q*m,m*.6,m)}
    if(hsh(i,j,9)%7===0){const p=proj(x0+TS/2,y0+TS/2,hz+26);const b0=proj(x0+TS/2,y0+TS/2,hz);ctx.strokeStyle='#2b2620';ctx.lineWidth=1.5*z;ctx.beginPath();ctx.moveTo(b0[0],b0[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();ctx.fillStyle='#f4f1e8';ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0]+9*z,p[1]+3*z);ctx.lineTo(p[0],p[1]+6*z);ctx.fill()}}
   else if(sty===3&&hsh(i,j,4)%5===0){ctx.fillStyle='#b8bcc0';const m=(r1[0]-r0[0]);ctx.fillRect(r0[0]+m*.3,r0[1]+m*.3,m*.35,m*.28);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(r0[0]+m*.3,r0[1]+m*.58,m*.35,m*.06)}}
- drawStructs();drawArch();drawHospLabel();return lit}
+ drawStructs();drawSpray();drawArch();drawHospLabel();return lit}
 function drawHospLabel(){const b=L.hospB;if(!b||b.n<4)return;const cx=(b.x0+b.x1)/2*TS,cy=(b.y0+b.y1)/2*TS;if(!vis(cx,cy,200))return;const p0=proj(b.x0*TS,cy,b.z),p1=proj(b.x1*TS,cy,b.z),pc=proj(cx,cy,b.z),wpx=p1[0]-p0[0];
  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';const fs=Math.max(5,Math.min(9*cam.z,wpx/11));ctx.font=fs+'px "Press Start 2P",monospace';ctx.lineWidth=Math.max(2,fs/4);ctx.strokeStyle='#0d1418';ctx.strokeText('OSPEDALE DI STATO',pc[0],pc[1],wpx*.9);ctx.fillStyle='#7fd0ff';ctx.fillText('OSPEDALE DI STATO',pc[0],pc[1],wpx*.9);ctx.restore()}
 function drawArch(){const A=L.arch;if(!A||!vis(A.x,A.y,260))return;const nx=-Math.sin(A.a),ny=Math.cos(A.a),ux=Math.cos(A.a),uy=Math.sin(A.a),half=(A.w/2+.9)*TS,H1=50,H0=38,bw=8,pw=5;
@@ -957,7 +967,8 @@ function drawMap(){const c=$('mapc'),g=c.getContext('2d');if(!mapImg)buildMapImg
  // pensiline Smuvi
  for(const sm of SMUVI){const [x,y]=m2s(sm.x,sm.y),r=MV.travel?9:6;g.fillStyle='#0d1418';g.fillRect(x-r-1,y-r-1,r*2+2,r*2+2);g.fillStyle=sm===nearStop()?'#ffd21f':'#ff8a1f';g.fillRect(x-r,y-r,r*2,r*2);g.fillStyle='#0d1418';g.font=(MV.travel?9:7)+'px "Press Start 2P",monospace';g.textAlign='center';g.fillText('B',x+.5,y+(MV.travel?4:3));
   if(MV.travel&&MV.s>2.2)lbl(sm.name,x,y-r-5,6,'#ffd21f')}
- if(!MV.travel){for(const d of DEALERS){const [x,y]=m2s(d.x,d.y);g.fillStyle='#000';g.fillRect(x-7,y-7,14,14);g.fillStyle='#1f4f8a';g.fillRect(x-6,y-6,12,12);g.fillStyle='#fff';g.font='8px "Press Start 2P",monospace';g.textAlign='center';g.fillText('€',x,y+4);if(MV.s>1.6)lbl(d.name,x,y-10,6,'#7fd0ff')}
+ if(!MV.travel){for(const g2 of SPRAY){const [x,y]=m2s(g2.x,g2.y);g.fillStyle='#000';g.fillRect(x-7,y-7,14,14);g.fillStyle='#ff4fa3';g.fillRect(x-6,y-6,12,12);g.fillStyle='#fff';g.font='5px "Press Start 2P",monospace';g.textAlign='center';g.fillText('S&S',x,y+2);if(MV.s>1.6)lbl('Schizza&Scappa',x,y-10,6,'#ff8ac4')}
+ for(const d of DEALERS){const [x,y]=m2s(d.x,d.y);g.fillStyle='#000';g.fillRect(x-7,y-7,14,14);g.fillStyle='#1f4f8a';g.fillRect(x-6,y-6,12,12);g.fillStyle='#fff';g.font='8px "Press Start 2P",monospace';g.textAlign='center';g.fillText('€',x,y+4);if(MV.s>1.6)lbl(d.name,x,y-10,6,'#7fd0ff')}
   if(st.m&&st.m.items)for(const it of st.m.items){const [x,y]=m2s(...it);g.fillStyle='#000';g.beginPath();g.arc(x,y,5,0,7);g.fill();g.fillStyle='#7fd04a';g.beginPath();g.arc(x,y,3.8,0,7);g.fill()}}
  if(!MV.travel)for(const r of RISTORI){if(!r.star&&MV.s<2.5)continue;const [x,y]=m2s(r.x,r.y);g.fillStyle='#000';g.beginPath();g.arc(x,y,5.5,0,7);g.fill();g.fillStyle=r.star?'#ffd21f':'#d23a2a';g.beginPath();g.arc(x,y,4.2,0,7);g.fill();if(MV.s>4||r.star&&MV.s>1.6)lbl(r.name,x,y-8,6,r.star?'#ffd21f':'#ffb0a8')}
  for(const d of givers()){if(st.m)break;const [x,y]=m2s(...d.gpos);g.fillStyle='#000';g.beginPath();g.arc(x,y,10,0,7);g.fill();g.fillStyle=GV[d.giver].c;g.beginPath();g.arc(x,y,8.5,0,7);g.fill();lbl(GV[d.giver].l,x+.5,y+4,8);if(MV.s>2)lbl(GV[d.giver].n,x,y-14,7)}
@@ -1010,7 +1021,7 @@ async function boot(){const lb=$('load');try{
  catch(e){console.error(e);lb.textContent='Lo stradario non è ancora pronto (la GitHub Action lo sta costruendo). Riprova tra qualche minuto.'}}
 $('play').addEventListener('click',()=>{try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}$('title').classList.remove('on');running=true;populate();
  if(!Object.keys(st.done).length&&!player.car&&hyp(player.x-ctrT(...(L.start||L.dogF))[0],player.y-ctrT(...(L.start||L.dogF))[1])<50)intro();else phone('SIMON','Bentornato sul Titano, fratm\'.',4)});
-if(location.search.includes('debug'))window.T97={st,player,get L(){return L},get cars(){return cars},get MS(){return MS},startMission,cam,tAt,mkCar,get structs(){return structs},get peds(){return peds},get SMUVI(){return SMUVI},get RISTORI(){return RISTORI},get dealers(){return DEALERS},openMap,travelTo};
+if(location.search.includes('debug'))window.T97={st,player,get L(){return L},get cars(){return cars},get MS(){return MS},startMission,cam,tAt,mkCar,get structs(){return structs},get peds(){return peds},get SMUVI(){return SMUVI},get RISTORI(){return RISTORI},get dealers(){return DEALERS},get spray(){return SPRAY},openMap,travelTo};
 boot();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 let last=performance.now();
