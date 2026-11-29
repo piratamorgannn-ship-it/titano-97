@@ -114,7 +114,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <div class="story">In Abruzzo il lavoro è saltato, e la convivenza con la morosa pure. Torni a San Marino col pullman, senza un soldo in tasca, e scendi al Ponte di Confine di Dogana, sotto la scritta "Benvenuti nell'antica terra della libertà".<br><br>Al telefono risponde solo <b>Simon</b>: amico di sempre, sbirro, e non proprio onesto. Presto ritroverai anche il <b>Dottor Mike</b>, sempre di turno all'Ospedale di Stato, e <b>Luke</b>, ingegnere meccanico di Falciano. E poi c'è <b>G</b>, l'amico d'infanzia, che da Rimini continua a chiederti quando passi a trovarlo.</div>
   <div class="row"><button class="big" id="play" disabled>CARICO LA MAPPA…</button><button class="big alt" id="tutB">TUTORIAL</button></div>
   <div id="load">Scarico lo stradario di San Marino…</div>
-  <p class="fine">Versione 56 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+  <p class="fine">Versione 57 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
  </div>
 </div>
 <div class="ov" id="tut"><div class="panel tutp">
@@ -148,7 +148,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <div class="row"><button class="sb" id="tutX">CHIUDI</button></div>
 </div></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v56</span></h3><ol id="mlist"></ol>
+ <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v57</span></h3><ol id="mlist"></ol>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
@@ -701,7 +701,7 @@ function buildMissions(){const S_='SIMON',M_='DOTTOR MIKE';
   intro:'In nome del black metal: procurati una tanica di benzina al distributore e dai fuoco alla chiesa su in Città. Poi scappa. Face painting facoltativo. Appena hai finito il lavoro vieni da me: ti offro volentieri un sushi.',
   steps:[{goto:'fuel',getfuel:1,txt:'Riempi una tanica al distributore'},{goto:'chiesa',foot:1,burn:1,heat:3,txt:'Dai fuoco alla chiesa in Città (a piedi)'},{lose:1,txt:'Semina la Gendarmeria (o vai allo S&S più vicino)'}],
   outro:'Ce l\'hai fatta, ma che fatica. In Norvegia è più facile: le chiese sono di legno, qui sono tutte di pietra. Mannaggia ai Romani.'}];
- MS.find(m=>m.id==='F1').intro='La mala vuole tutti e tre: me, Mike e Luke. Mike è già sull\'ambulanza qui all\'Ospedale: sali, poi carica me al Comando e Luke alla sua officina di Falciano, poi portaci fuori verso Rimini: G ci aspetta al bordo della mappa. Nuova vita!';
+ MS.find(m=>m.id==='F1').intro='La mala vuole tutti e tre: me, Mike e Luke. Mike è già sull\'ambulanza qui all\'Ospedale: sali, poi carica me al Comando e Luke alla sua officina di Falciano, poi portaci fuori verso Rimini: G ci aspetta al bordo della mappa. Nuova vita! Se non ci prende la mala... o gli sbirri...';
  MS.find(m=>m.id==='F1').req=MS.filter(m=>m.id!=='F1').map(m=>m.id);
  const G2={simon:L.simon,hospF:L.hospF,luke:L.luke};for(const m of MS)m.gpos=G2[m.giver]}
 const GV={simon:{n:'Simon',l:'S',c:'#2a5cff'},hospF:{n:'Dottor Mike',l:'M',c:'#2ecc71'},luke:{n:'Luke',l:'L',c:'#b04fd8'},g:{n:'G',l:'G',c:'#6b7b4f'}};
