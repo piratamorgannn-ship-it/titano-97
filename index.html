@@ -65,6 +65,8 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 [hidden]{display:none!important}#splash{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;background:#000}#splash img{max-width:100%;max-height:calc(100% - 50px);object-fit:contain;image-rendering:auto}#splash .tap{font:12px "Press Start 2P",monospace;color:#ffd21f;margin-top:12px;animation:blink 1s steps(1) infinite;text-shadow:2px 2px 0 #000}@keyframes blink{50%{opacity:0}}
 #introP{position:relative;margin:auto;z-index:2;max-height:94vh;overflow:auto}.ip .story{font-size:20px;line-height:1.1;color:#e8ecef;margin:0 0 16px;background:none;border:0;padding:0;max-width:none;text-align:left}.ip .story b{color:var(--yl);font-weight:400}.ip .row{gap:12px}.big.alt{background:#5eb6e4}#introP #load{color:#cfe6f5}#introP .fine{color:#9fb0ba}
 .tutp h4{margin:14px 0 6px;font:10px "Press Start 2P",monospace;color:#7fd0ff}.tutp ul{margin:0;padding-left:18px;font-size:19px;line-height:1.1;color:#e8ecef}.tutp li{margin-bottom:5px}.tutp b{color:var(--yl);font-weight:400}.tutp{max-height:90vh;overflow-y:auto;touch-action:pan-y}#tut{z-index:6}
+#epi{z-index:8;background:#000;opacity:0;transition:opacity 1.6s;pointer-events:none}#epi.on{opacity:1;pointer-events:auto}#epi .epiBox{width:min(620px,92vw);max-height:90vh;overflow-y:auto;opacity:0;transition:opacity 1.2s 1.6s}#epi.on .epiBox{opacity:1}
+#epi p{font-size:22px;line-height:1.15;color:#e8ecef;margin:0 0 16px}#epi b{color:var(--yl);font-weight:400}#epi .big{margin-top:8px}
 #cred{background:#000;z-index:7;overflow:hidden;align-items:flex-start}#credRoll{width:min(560px,92vw);margin:0 auto;text-align:center;padding-top:100vh;animation:roll 46s linear forwards}
 @keyframes roll{to{transform:translateY(calc(-100% + 30vh))}}
 #credRoll h1{font:clamp(28px,9vw,48px) "Press Start 2P",monospace;color:#fff;text-shadow:4px 4px 0 #e0201b;margin:0}#credRoll h1 span{color:var(--yl)}
@@ -119,9 +121,9 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <div id="introP" class="panel ip" hidden>
   <h3>LA STORIA</h3>
   <div class="story">In Abruzzo il lavoro è saltato, e la convivenza con la morosa pure. Torni a San Marino col pullman, senza un soldo in tasca, e scendi al Ponte di Confine di Dogana, sotto la scritta "Benvenuti nell'antica terra della libertà".<br><br>Al telefono risponde solo <b>Simon</b>: amico di sempre, sbirro, e non proprio onesto. Presto ritroverai anche il <b>Dottor Mike</b>, sempre di turno all'Ospedale di Stato, e <b>Luke</b>, ingegnere meccanico di Falciano. E poi c'è <b>G</b>, l'amico d'infanzia, che da Rimini continua a chiederti quando passi a trovarlo.</div>
-  <div class="row"><button class="big" id="play" disabled>CARICO LA MAPPA…</button><button class="big alt" id="tutB">TUTORIAL</button></div>
+  <div class="row"><button class="big" id="play" disabled>CARICO LA MAPPA…</button><button class="big alt" id="tutB">TUTORIAL</button><button class="big alt" id="finB" disabled style="font-size:15px">FINALE (DEBUG)</button></div>
   <div id="load">Scarico lo stradario di San Marino…</div>
-  <p class="fine">Versione 72 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+  <p class="fine">Versione 73 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
  </div>
 </div>
 <div class="ov" id="tut"><div class="panel tutp">
@@ -154,6 +156,12 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  </div>
  <div class="row"><button class="sb" id="tutX">CHIUDI</button></div>
 </div></div>
+<div class="ov" id="epi"><div class="epiBox">
+ <p>Ce l'avete fatta. Al bordo della mappa G vi aspettava con quattro birre in mano.</p>
+ <p>Il <b>Dottor Mike</b> oggi è diventato primario, in un ospedale fuori da San Marino: niente più debiti da coprire, e finalmente qualche turno in meno.</p>
+ <p><b>Luke</b> ha aperto la sua officina tutta sua, pagata con i soldi del suo ex Capo. Sull'insegna c'è scritto: "Collaudi garantiti".</p>
+ <p>E <b>G</b>? Ha sbocciato le birre e acceso la Polystation per festeggiare. Stavolta a Rimini ci sei passato davvero.</p>
+ <button class="big" id="epiX">TITOLI DI CODA</button></div></div>
 <div class="ov" id="cred"><div id="credRoll">
  <h1>TITANO<span>'99</span></h1><p class="cr-sub">Un gioco DMG · diomerdagames · per Polystation</p>
  <div class="cr l"><img src="simon.png" alt=""><div><b>SIMON</b><span>lo sbirro, amico di sempre<br>e fidanzato di troppe</span></div></div>
@@ -167,7 +175,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <h2>FINE</h2><p class="cr-txt">...o forse no. Il Titano è tuo.</p>
 </div><button class="big" id="credX">CONTINUA A GIOCARE</button></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v72</span></h3><ol id="mlist"></ol>
+ <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v73</span></h3><ol id="mlist"></ol>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
@@ -439,6 +447,9 @@ const AVA={SIMON:'simon.png','DOTTOR MIKE':'mike.png',LUKE:'luke.png',G:'g.png'}
 function phShow(who,txt){const av=AVA[who];$('pav').classList.toggle('on',!!av);hud.phone.querySelector('.scr').classList.toggle('av',!!av);if(av)$('pav').src=av;$('phint').textContent='tocca per chiudere'+(phQ.length?' (+'+phQ.length+')':'')+(matchMedia('(pointer:fine)').matches?' · Invio':'');hud.pwho.textContent=who;hud.ptxt.textContent=txt;hud.phone.classList.add('on');const sc=hud.phone.querySelector('.scr');sc.scrollTop=0;if(sc.scrollHeight>sc.clientHeight+4)$('phint').textContent='scorri per leggere tutto · '+$('phint').textContent;if(who==='G')ringG();else sfx('ring')}
 function phone(who,txt){if(hud.phone.classList.contains('on')){if(hud.ptxt.textContent!==txt){phQ.push([who,txt]);$('phint').textContent='tocca per chiudere (+'+phQ.length+')'}return}phShow(who,txt)}
 function showCredits(){st.credPend=0;paused=true;const r=$('credRoll');r.style.animation='none';void r.offsetWidth;r.style.animation='';$('cred').classList.add('on')}
+function debugFinale(){const F=MS.find(m=>m.id==='F1');for(const r of F.req)st.done[r]=1;if(st.m)endMission();if(player.car){player.car.mode='park';player.car=null}startMission(F);const m=st.m,[gi,gj]=L.gEdge;let best=null,bd=1e9;for(let j=Math.max(1,gj-60);j<Math.min(H-1,gj+60);j++)for(let i=Math.max(1,gi-60);i<Math.min(W-1,gi+60);i++){const k=j*W+i;if(tt[k]!==R||!zl[k])continue;const d=Math.abs(Math.hypot(i-gi,j-gj)-28);if(d<bd){bd=d;best=[i,j]}}const [x,y]=ctrT(...(best||[gi-20,gj+20])),c=m.car;c.x=x;c.y=y;c.a=Math.atan2((gj-best[1]),(gi-best[0]));c.vx=c.vy=0;c.mode='player';player.car=c;player.x=cam.x=x;player.y=cam.y=y;m.i=F.steps.length-1;m.pass='Mike, Simon, Luke';m.pcar=c;m.alarmT=0;st.wanted=5;m.minW=4;stepStart();phQ.length=0;hud.phone.classList.remove('on');setTimeout(()=>{phQ.length=0;hud.phone.classList.remove('on')},400);big('FINALE (DEBUG)','Tutti a bordo: corri da G!',2.6)}
+function showEpilogue(){paused=true;hud.phone.classList.remove('on');phQ.length=0;$('epi').classList.add('on');sfx('chime')}
+function finishFinale(){const p=ctrT(...(L.start||L.dogF));if(player.car){player.car.mode='park';player.car=null}player.x=cam.x=p[0];player.y=cam.y=p[1];player.hp=100;st.wanted=0;for(const c of cars)if(c.mode==='police'||c.mode==='gang')aiReset(c);peds=peds.filter(q=>!q.cop);st.finale=0;save(true)}
 let phY=null;hud.phone.addEventListener('pointerdown',e=>{e.stopPropagation();phY=[e.clientX,e.clientY]});hud.phone.addEventListener('pointerup',e=>{e.stopPropagation();if(!phY||hyp(e.clientX-phY[0],e.clientY-phY[1])>8){phY=null;return}phY=null;hud.phone.classList.remove('on');if(phQ.length){const [w,t]=phQ.shift();setTimeout(()=>phShow(w,t),250)}});
 function big(t,s,d=3){hud.big.querySelector('h2').textContent=t;hud.big.querySelector('p').textContent=s;hud.big.classList.add('on');st.bigT=d}
 function hint(s){st.hint=s;st.hintT=1.6}
@@ -753,8 +764,8 @@ function stepStart(){const m=st.m,s=m.def.steps[m.i];if(!s)return;
  if(s.hostile){m.hostPend=s.hostile;m.hostT=m.i===0?10:4}}
 function spawnHostiles(n){const m=st.m;for(let k=0;k<n;k++){const sp=ringTile(10,18,v=>v===R);if(!sp)continue;const [x,y]=ctrT(...sp);const c=mkCar(['oddi','merce','rum'][k%3],x,y,0,'gang',['#141416','#5a2430','#1b1b1e'][k%3]);c.hp=c.mh=80;cars.push(c);m.hostiles.push(c)}popup(pp().x,pp().y-24,'ARRIVA LA MALA!','#ff5a5a');sfx('fail')}
 function endMission(){const m=st.m;if(!m)return;structs=structs.filter(o=>!m.structs.includes(o)||o.dead);if(m.bomb){m.bomb.bomb=0;m.bomb.target=false}if(m.boss&&!m.boss.dead){const i=peds.indexOf(m.boss);if(i>=0)peds.splice(i,1)}if(m.car)m.car.target=false;for(const c of m.hostiles)if(c.mode==='gang')aiReset(c);if(m.vip){const i=peds.indexOf(m.vip);if(i>=0)peds.splice(i,1)}st.m=null}
-function passM(){const m=st.m;if(m.def.id==='F1')st.credPend=1;st.gcool[m.def.giver]=13;if(m.def.giver!=='g'){st.gCnt=(st.gCnt||0)+1;if(!st.gNeed)st.gNeed=2+(Math.random()<.5?1:0);const restG=MS.some(q=>q.giver==='g'&&!st.done[q.id]),restO=MS.some(q=>!q.phone&&q.id!=='F1'&&!st.done[q.id]&&q.id!==m.def.id);if(restG&&!restO)st.gCnt=st.gNeed;if(st.gCnt>=st.gNeed){st.gPend=1;st.gCnt=0;st.gNeed=2+(Math.random()<.5?1:0);st.gWait=16}}st.money+=m.def.pay;st.done[m.def.id]=1;{const rg=MS.some(q=>q.giver==='g'&&!st.done[q.id]),ro=MS.some(q=>!q.phone&&q.id!=='F1'&&!st.done[q.id]);if(rg&&!ro){st.gPend=1;st.gWait=16}}endMission();sfx('chime');big('MISSIONE COMPIUTA','+$'+m.def.pay.toLocaleString('it-IT'),3);
- setTimeout(()=>phone(m.def.who,m.def.outro,9),3200);
+function passM(){const m=st.m;st.gcool[m.def.giver]=13;if(m.def.giver!=='g'){st.gCnt=(st.gCnt||0)+1;if(!st.gNeed)st.gNeed=2+(Math.random()<.5?1:0);const restG=MS.some(q=>q.giver==='g'&&!st.done[q.id]),restO=MS.some(q=>!q.phone&&q.id!=='F1'&&!st.done[q.id]&&q.id!==m.def.id);if(restG&&!restO)st.gCnt=st.gNeed;if(st.gCnt>=st.gNeed){st.gPend=1;st.gCnt=0;st.gNeed=2+(Math.random()<.5?1:0);st.gWait=16}}st.money+=m.def.pay;st.done[m.def.id]=1;{const rg=MS.some(q=>q.giver==='g'&&!st.done[q.id]),ro=MS.some(q=>!q.phone&&q.id!=='F1'&&!st.done[q.id]);if(rg&&!ro){st.gPend=1;st.gWait=16}}endMission();sfx('chime');big('MISSIONE COMPIUTA','+$'+m.def.pay.toLocaleString('it-IT'),3);
+ if(m.def.id==='F1'){st.finale=1;setTimeout(showEpilogue,3000)}else setTimeout(()=>phone(m.def.who,m.def.outro,9),3200);
  if(!avail().length&&!st.won){st.won=true;setTimeout(()=>big('IL TITANO È TUO','Storia completata. Gira libero per San Marino.',6),12500)}save()}
 function failM(why,silent){if(!st.m)return;endMission();if(!silent){big('MISSIONE FALLITA',why,3);sfx('fail')}}
 function updMission(dt){const o=pp(),m=st.m;
@@ -884,7 +895,7 @@ function update(dt){time+=dt;st.clock=(st.clock+dt/20)%24;const I=st.over?{jx:0,
  const base=clamp(Math.min(cv.width,cv.height)/400,.85,2.2),zt=base*(pc?1.35-Math.min(.55,Math.abs(pc.spd)/300*.55):1.75);cam.z+=(zt-cam.z)*Math.min(1,dt*1.6);
  italyTick(dt);loops();hudTick(dt)}
 let italyT=0,carSir=null;
-function italyTick(dt){const o=pp(),i=Math.floor(o.x/TS),j=Math.floor(o.y/TS),inIt=!st.over&&!(st.m&&st.m.def.steps[st.m.i]&&st.m.def.steps[st.m.i].noItaly)&&(i<0||j<0||i>=W||j>=H||!zl[j*W+i]);const ov=$('italia');
+function italyTick(dt){const o=pp(),i=Math.floor(o.x/TS),j=Math.floor(o.y/TS),inIt=!st.over&&!st.finale&&!(st.m&&st.m.def.steps[st.m.i]&&st.m.def.steps[st.m.i].noItaly)&&(i<0||j<0||i>=W||j>=H||!zl[j*W+i]);const ov=$('italia');
  if(inIt){italyT+=dt;ov.classList.add('on');$('itT').textContent=Math.max(0,Math.ceil(5-italyT));
   if(AC&&!muted){if(!carSir){const os=AC.createOscillator(),g=AC.createGain();os.type='square';g.gain.value=.03;os.connect(g).connect(AC.destination);os.start();carSir={o:os}}carSir.o.frequency.setValueAtTime((time*1.6|0)%2?660:880,AC.currentTime)}
   if(italyT>5){italyT=0;over('busted','Ti hanno preso i Carabinieri in Italia. Multa: $500')}}
@@ -1084,7 +1095,8 @@ $('mzIn').addEventListener('click',()=>mapZoom(1.5));$('mzOut').addEventListener
 function toggleMenu(){if(!running)return;const mn=$('menu');if(mn.classList.toggle('on')){paused=true;const av=avail();
   $('mlist').innerHTML=MS.map(ms=>`<li class="${st.done[ms.id]?'done':av.includes(ms)?'cur':'lock'}">${GV[ms.giver].n.replace('Dottor ','')}: ${ms.t} — $${ms.pay.toLocaleString('it-IT')} <button class="sb play" data-id="${ms.id}">GIOCA</button></li>`).join('')}else paused=$('mapov').classList.contains('on')}
 $('bMenu').addEventListener('click',toggleMenu);
-$('credX').addEventListener('click',()=>{$('cred').classList.remove('on');paused=false});
+$('credX').addEventListener('click',()=>{$('cred').classList.remove('on');if(st.finale)finishFinale();paused=false});
+$('epiX').addEventListener('click',()=>{$('epi').classList.remove('on');showCredits()});
 $('shopX').addEventListener('click',closeShop);$('shopL').addEventListener('click',e=>{const b=e.target.closest('button[data-ty]');if(b)buy(b.dataset.ty)});
 $('mlist').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;const def=MS.find(m=>m.id===b.dataset.id);if(!def)return;
  toggleMenu();if(st.m)failM('',true);st.wanted=0;st.over=null;player.hp=100;
@@ -1105,13 +1117,14 @@ async function boot(){const lb=$('load');try{
   [tt,hh,sl,zl]=await Promise.all(['t','h','s','z'].map(n=>gunzip('data/'+n+'.bin.gz')));sl=new Uint16Array(sl.buffer,sl.byteOffset,sl.byteLength/2);
   try{const raw=await gunzip('data/roads.json.gz');loadGraph(JSON.parse(new TextDecoder().decode(raw)))}catch(e){console.warn('niente grafo stradale',e)}
   locate();buildMissions();load();spawnStart();
-  lb.textContent=`${meta.streets.length-1} vie, ${meta.zones.length} castelli. Pronto.`;$('play').disabled=false;$('play').textContent='GIOCA'}
+  lb.textContent=`${meta.streets.length-1} vie, ${meta.zones.length} castelli. Pronto.`;$('play').disabled=false;$('finB').disabled=false;$('play').textContent='GIOCA'}
  catch(e){console.error(e);lb.textContent='Lo stradario non è ancora pronto (la GitHub Action lo sta costruendo). Riprova tra qualche minuto.'}}
 $('splash').addEventListener('click',()=>{$('splash').hidden=true;$('introP').hidden=false});
+$('finB').addEventListener('click',()=>{try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}$('title').classList.remove('on');running=true;populate();debugFinale()});
 $('tutB').addEventListener('click',()=>$('tut').classList.add('on'));$('tutX').addEventListener('click',()=>$('tut').classList.remove('on'));
 $('play').addEventListener('click',()=>{try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}$('title').classList.remove('on');running=true;populate();
  if(!Object.keys(st.done).length&&!player.car&&hyp(player.x-ctrT(...(L.start||L.dogF))[0],player.y-ctrT(...(L.start||L.dogF))[1])<50)intro();else phone('SIMON','Bentornato sul Titano, fratm\'.',4)});
-if(location.search.includes('debug'))window.T97={st,player,get L(){return L},get cars(){return cars},get MS(){return MS},startMission,cam,tAt,showCredits,mkCar,get structs(){return structs},get peds(){return peds},get SMUVI(){return SMUVI},get RISTORI(){return RISTORI},get dealers(){return DEALERS},get spray(){return SPRAY},openMap,travelTo};
+if(location.search.includes('debug'))window.T97={st,player,get L(){return L},get cars(){return cars},get MS(){return MS},startMission,cam,tAt,showCredits,showEpilogue,passM,mkCar,get structs(){return structs},get peds(){return peds},get SMUVI(){return SMUVI},get RISTORI(){return RISTORI},get dealers(){return DEALERS},get spray(){return SPRAY},openMap,travelTo};
 boot();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl&&!running){rl=true;location.reload()}})}
 let last=performance.now();
