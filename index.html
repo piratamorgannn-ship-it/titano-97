@@ -114,7 +114,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <div class="story">In Abruzzo il lavoro è saltato, e la convivenza con la morosa pure. Torni a San Marino col pullman, senza un soldo in tasca, e scendi al Ponte di Confine di Dogana, sotto la scritta "Benvenuti nell'antica terra della libertà".<br><br>Al telefono risponde solo <b>Simon</b>: amico di sempre, sbirro, e non proprio onesto. Presto ritroverai anche il <b>Dottor Mike</b>, sempre di turno all'Ospedale di Stato, e <b>Luke</b>, ingegnere meccanico di Falciano. E poi c'è <b>G</b>, l'amico d'infanzia, che da Rimini continua a chiederti quando passi a trovarlo.</div>
   <div class="row"><button class="big" id="play" disabled>CARICO LA MAPPA…</button><button class="big alt" id="tutB">TUTORIAL</button></div>
   <div id="load">Scarico lo stradario di San Marino…</div>
-  <p class="fine">Versione 64 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+  <p class="fine">Versione 65 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
  </div>
 </div>
 <div class="ov" id="tut"><div class="panel tutp">
@@ -148,7 +148,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <div class="row"><button class="sb" id="tutX">CHIUDI</button></div>
 </div></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v64</span></h3><ol id="mlist"></ol>
+ <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v65</span></h3><ol id="mlist"></ol>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
@@ -796,7 +796,7 @@ function wantedTick(dt){const o=pp(),w=st.wanted;
  if(st.spray)near=0;if(near){st.bust+=dt;if(st.bust>near)over('busted')}else st.bust=Math.max(0,st.bust-dt)}
 let shells=[],bullets=[];
 function los(x0,y0,x1,y1){const n=Math.ceil(hyp(x1-x0,y1-y0)/10);for(let k=1;k<n;k++){const x=x0+(x1-x0)*k/n,y=y0+(y1-y0)*k/n;if(SOLIDF[tAt(x,y)]&&tAt(x,y)!==WATER)return false}return true}
-function shootFrom(e,rate,dmg,dt){if(st.m&&st.m.def.id==='F1'){rate*=1.334;dmg*=.6}e.gun=(e.gun||Math.random()*rate)-dt;if(e.gun>0||st.over)return;e.gun=rate*(.7+Math.random()*.6);const o=pp();if(!los(e.x,e.y,o.x,o.y))return;
+function shootFrom(e,rate,dmg,dt){if(st.m&&st.m.def.id==='F1'){rate*=1.334;dmg*=.75}e.gun=(e.gun||Math.random()*rate)-dt;if(e.gun>0||st.over)return;e.gun=rate*(.7+Math.random()*.6);const o=pp();if(!los(e.x,e.y,o.x,o.y))return;
  const a=Math.atan2(o.y-e.y,o.x-e.x)+(Math.random()-.5)*(player.car?.34:.22);bullets.push({x:e.x+Math.cos(a)*8,y:e.y+Math.sin(a)*8,vx:Math.cos(a)*430,vy:Math.sin(a)*430,l:.6,dmg});parts.push({x:e.x+Math.cos(a)*7,y:e.y+Math.sin(a)*7,vx:0,vy:0,l:.07,c:'#fff3a0',s:4});sfx('shot')}
 function blast(x,y,r){sfx('boom');decals.push({x,y,r:r*.6});if(decals.length>60)decals.shift();parts.push({x,y,vx:0,vy:0,l:.5,c:'#fff',s:0,flash:1});
  for(let i=0;i<30;i++){const a=Math.random()*6.3,s=30+Math.random()*130;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.5+Math.random()*.7,c:['#ffd21f','#ff7a1a','#e0201b','#555'][i%4],s:3+Math.random()*4})}
