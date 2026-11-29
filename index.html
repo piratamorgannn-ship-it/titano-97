@@ -123,7 +123,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <div class="story">In Abruzzo il lavoro è saltato, e la convivenza con la morosa pure. Torni a San Marino col pullman, senza un soldo in tasca, e scendi al Ponte di Confine di Dogana, sotto la scritta "Benvenuti nell'antica terra della libertà".<br><br>Al telefono risponde solo <b>Simon</b>: amico di sempre, sbirro, e non proprio onesto. Presto ritroverai anche il <b>Dottor Mike</b>, sempre di turno all'Ospedale di Stato, e <b>Luke</b>, ingegnere meccanico di Falciano. E poi c'è <b>G</b>, l'amico d'infanzia, che da Rimini non vede l'ora che passi a trovarlo.</div>
   <div class="row"><button class="big" id="play" disabled>CARICO LA MAPPA…</button><button class="big alt" id="tutB">TUTORIAL</button></div>
   <div id="load">Scarico lo stradario di San Marino…</div>
-  <p class="fine">Versione 95 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+  <p class="fine">Versione 96 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
  </div>
 </div>
 <div class="ov" id="tut"><div class="panel tutp">
@@ -179,8 +179,8 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <h2>FINE</h2><p class="cr-txt">...o forse no. Il Titano è tuo.</p>
 </div><button class="big" id="credX">CONTINUA A GIOCARE</button></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA <span style="color:#7fd0ff">· v95</span></h3>
- <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><button class="sb" id="mNew">NUOVA PARTITA</button></div>
+ <h3>PAUSA <span style="color:#7fd0ff">· v96</span></h3>
+ <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><p id="mDiag" style="font-size:11px;color:#8aa;margin:8px 0 0;word-break:break-all"></p><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
 <div class="ov" id="mapov"><canvas id="mapc"></canvas><div id="mapHead">MAPPA</div><div id="mapBtns"><button class="sb" id="mzIn">+</button><button class="sb" id="mzOut">−</button><button class="sb" id="mzMe">DOVE SONO</button><button class="sb" id="mzX">CHIUDI</button></div></div>
@@ -447,9 +447,11 @@ function musEl(M){if(M.el)return M.el;const a=new Audio();a.src=M.url;a.loop=tru
  try{if(AC&&AC.createMediaElementSource){const src=AC.createMediaElementSource(a),g=AC.createGain();g.gain.value=M.vol;src.connect(g).connect(AC.destination);M.gain=g;M.ctx=AC}}catch(e){}
  a.volume=M.gain?1:M.vol;a.addEventListener('error',()=>{M.err=(a.error&&a.error.code)||1});return a}
 function musUnlock(){for(const k in MUS){const M=MUS[k];if(M.ctx&&M.ctx!==AC){M.el=null}const a=musEl(M);if(a.paused&&!M.on){const p=a.play();if(p&&p.then)p.then(()=>{if(!M.on)a.pause()}).catch(()=>{})}}}
+function musDiag(){const f=M=>{const a=M.el;if(!a)return'-';return`${a.paused?'pausa':'suona'} t${a.currentTime.toFixed(0)} rs${a.readyState} ns${a.networkState}${a.error?' ERR'+a.error.code:''}${M.gain?' g':''}${M.perr?' '+M.perr:''}`};
+ return `v96 · audio ${AC?AC.state:'nessuno'} · auto: ${f(MUS.car)} · piedi: ${f(MUS.foot)}`}
 function musicTick(){const base=!muted&&running&&!paused&&!st.over&&!$('cred').classList.contains('on')&&!document.hidden;const cur=base?(player.car?'car':'foot'):null;
  for(const k in MUS){const M=MUS[k],want=k===cur;if(!M.el&&!want)continue;const a=musEl(M);
-  if(want&&!M.on){M.on=true;const p=a.play();if(p&&p.catch)p.catch(()=>{M.on=false})}
+  if(want&&!M.on){M.on=true;const p=a.play();if(p&&p.catch)p.catch(e=>{M.on=false;M.perr=(e&&e.name)||'err'})}
   else if(!want&&M.on){M.on=false;a.pause()}
   else if(want&&a.paused&&!M.retry){M.retry=1;setTimeout(()=>{M.retry=0;if(M.on&&a.paused){const p=a.play();if(p&&p.catch)p.catch(()=>{})}},1500)}}}
 let ambS=null;function ambSiren(){const o=pp();const on=AC&&!muted&&running&&!paused&&((player.car&&player.car.type==='amb'&&st.sir)||cars.some(c=>c.mode==='amb'&&hyp(c.x-o.x,c.y-o.y)<12*TS));
@@ -1109,7 +1111,7 @@ function mapTap(x,y){if(!MV.travel)return;let best=null,bd=26;for(const sm of SM
  if(!best)return;const here=nearStop();if(best===here){hint('Sei già qui');return}travelTo(best)}
 $('bMap').addEventListener('click',toggleMap);
 $('mzIn').addEventListener('click',()=>mapZoom(1.5));$('mzOut').addEventListener('click',()=>mapZoom(1/1.5));$('mzMe').addEventListener('click',()=>{mapCenter();drawMap()});$('mzX').addEventListener('click',closeMap);
-function toggleMenu(){if(!running)return;const mn=$('menu');if(mn.classList.toggle('on'))paused=true;
+function toggleMenu(){if(!running)return;const mn=$('menu');if(mn.classList.toggle('on')){paused=true;$('mDiag').textContent=musDiag()}
   else paused=$('mapov').classList.contains('on')}
 $('bMenu').addEventListener('click',toggleMenu);
 {const cr=$('cred'),fast=v=>{for(const a of $('credRoll').getAnimations())a.playbackRate=v?5:1};cr.addEventListener('pointerdown',e=>{if(e.target.id!=='credX')fast(1)});for(const ev of['pointerup','pointercancel','pointerleave'])cr.addEventListener(ev,()=>fast(0))}
@@ -1134,7 +1136,7 @@ async function boot(){const lb=$('load');try{
  catch(e){console.error(e);lb.textContent='Errore nel caricare lo stradario: '+(e&&e.message||e)+'. Chiudi e riapri il gioco.'}}
 $('splash').addEventListener('click',()=>{$('splash').hidden=true;$('introP').hidden=false});
 $('tutB').addEventListener('click',()=>$('tut').classList.add('on'));$('tutX').addEventListener('click',()=>$('tut').classList.remove('on'));
-$('play').addEventListener('click',()=>{try{AC=new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}musUnlock();$('title').classList.remove('on');running=true;populate();
+$('play').addEventListener('click',()=>{try{AC=new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}musUnlock();wakeAudio.u=1;$('title').classList.remove('on');running=true;populate();
  if(!Object.keys(st.done).length&&!player.car&&hyp(player.x-ctrT(...(L.start||L.dogF))[0],player.y-ctrT(...(L.start||L.dogF))[1])<50)intro();else phone('SIMON','Bentornato sul Titano, fratm\'.',4)});
 if(location.search.includes('debug'))window.T97={st,player,get L(){return L},get cars(){return cars},get MS(){return MS},startMission,cam,tAt,showCredits,showEpilogue,passM,mkCar,get structs(){return structs},get peds(){return peds},get SMUVI(){return SMUVI},get RISTORI(){return RISTORI},get dealers(){return DEALERS},get spray(){return SPRAY},openMap,travelTo};
 boot();
