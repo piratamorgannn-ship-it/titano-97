@@ -114,7 +114,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <div class="story">In Abruzzo il lavoro è saltato, e la convivenza con la morosa pure. Torni a San Marino col pullman, senza un soldo in tasca, e scendi al Ponte di Confine di Dogana, sotto la scritta "Benvenuti nell'antica terra della libertà".<br><br>Al telefono risponde solo <b>Simon</b>: amico di sempre, sbirro, e non proprio onesto. Presto ritroverai anche il <b>Dottor Mike</b>, sempre di turno all'Ospedale di Stato, e <b>Luke</b>, ingegnere meccanico di Falciano. E poi c'è <b>G</b>, l'amico d'infanzia, che da Rimini continua a chiederti quando passi a trovarlo.</div>
   <div class="row"><button class="big" id="play" disabled>CARICO LA MAPPA…</button><button class="big alt" id="tutB">TUTORIAL</button></div>
   <div id="load">Scarico lo stradario di San Marino…</div>
-  <p class="fine">Versione 60 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+  <p class="fine">Versione 61 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
  </div>
 </div>
 <div class="ov" id="tut"><div class="panel tutp">
@@ -148,7 +148,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <div class="row"><button class="sb" id="tutX">CHIUDI</button></div>
 </div></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v60</span></h3><ol id="mlist"></ol>
+ <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v61</span></h3><ol id="mlist"></ol>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
@@ -398,7 +398,9 @@ function ringG(){if(!AC||muted)return;const N={E6:1318.5,D6:1174.7,C6:1046.5,B5:
 function sfx(k){if(k==='crash')noise(.22,.25);else if(k==='boom'){noise(.9,.5);tone(70,.7,'sawtooth',.12,-40)}else if(k==='hit')tone(320,.12,'square',.05,-220);
  else if(k==='ring'){for(let i=0;i<4;i++)setTimeout(()=>tone(1320,.08,'square',.035),i*110)}else if(k==='chime'){tone(660,.12,'square',.05);setTimeout(()=>tone(990,.18,'square',.05),120)}
  else if(k==='door')tone(140,.08,'square',.06,-60);else if(k==='fail')tone(300,.5,'sawtooth',.06,-200);else if(k==='skid')noise(.12,.05);else if(k==='shot'){noise(.07,.18);tone(900,.05,'square',.03,-600)}}
-function loops(){if(!AC)return;const o=pp();const on=!muted&&running&&!paused&&(st.sir||cars.some(c=>c.mode==='police'&&hyp(c.x-o.x,c.y-o.y)<16*TS));
+let ambS=null;function ambSiren(){const o=pp();const on=AC&&!muted&&running&&!paused&&((player.car&&player.car.type==='amb')||cars.some(c=>c.mode==='amb'&&hyp(c.x-o.x,c.y-o.y)<12*TS));
+ if(on){if(!ambS){const os=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();os.type='square';f.type='lowpass';f.frequency.value=1800;g.gain.value=.022;os.connect(f).connect(g).connect(AC.destination);os.start();ambS={o:os}}ambS.o.frequency.setValueAtTime((time/.62|0)%2?392:660,AC.currentTime)}else if(ambS){ambS.o.stop();ambS=null}}
+function loops(){if(!AC)return;ambSiren();const o=pp();const on=!muted&&running&&!paused&&(st.sir||cars.some(c=>c.mode==='police'&&hyp(c.x-o.x,c.y-o.y)<16*TS));
  if(on){if(!sir){const os=AC.createOscillator(),g=AC.createGain();os.type='sawtooth';g.gain.value=.016;os.connect(g).connect(AC.destination);os.start();sir={o:os,g}}sir.o.frequency.setValueAtTime(720+220*Math.sin(time*7),AC.currentTime)}else if(sir){sir.o.stop();sir=null}
  const ec=player.car&&!muted&&running&&!paused;if(ec){if(!eng){const os=AC.createOscillator(),g=AC.createGain();os.type='sawtooth';g.gain.value=.012;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=400;os.connect(f).connect(g).connect(AC.destination);os.start();eng={o:os,g}}eng.o.frequency.setValueAtTime(42+Math.abs(player.car.spd)*.35,AC.currentTime)}else if(eng){eng.o.stop();eng=null}}
 
@@ -1082,7 +1084,7 @@ if(location.search.includes('debug'))window.T97={st,player,get L(){return L},get
 boot();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 let last=performance.now();
-function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(running&&!paused&&tt){try{update(dt)}catch(e){console.error(e)}}else if(carSir){carSir.o.stop();carSir=null}try{render()}catch(e){console.error(e)}requestAnimationFrame(loop)}
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(running&&!paused&&tt){try{update(dt)}catch(e){console.error(e)}}else{if(carSir){carSir.o.stop();carSir=null}if(ambS){ambS.o.stop();ambS=null}}try{render()}catch(e){console.error(e)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 }
 </script>
