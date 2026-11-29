@@ -124,7 +124,7 @@ class Raccolta(osmium.SimpleHandler):
 
 def kind(t):
     a = t.get("amenity")
-    if a in ("hospital", "police", "fuel", "townhall", "bus_station", "parking", "pharmacy", "bar", "restaurant", "cafe", "place_of_worship", "fire_station", "bank"):
+    if a in ("hospital", "police", "fuel", "townhall", "bus_station", "parking", "pharmacy", "bar", "restaurant", "cafe", "fast_food", "pub", "ice_cream", "biergarten", "place_of_worship", "fire_station", "bank"):
         return a
     if t.get("healthcare") == "hospital":
         return "hospital"
@@ -388,7 +388,7 @@ def main(src, out):
     save(z.astype(np.uint8), "z.bin.gz")
 
     # luoghi: tengo i più utili
-    pois = [p for p in h.pois if p["k"] not in ("bar", "restaurant", "cafe", "parking", "bus") or p["n"]]
+    pois = [p for p in h.pois if p["k"] not in ("bar", "restaurant", "cafe", "fast_food", "pub", "ice_cream", "biergarten", "parking") or p["n"]]
     border = [[[round(x, 1), round(y, 1)] for x, y in ring[::3]] for ring in h.border] if h.border else []
     # grafo stradale per far seguire le strade alle auto
     use = {}
