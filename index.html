@@ -121,7 +121,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <div class="story">In Abruzzo il lavoro è saltato, e la convivenza con la morosa pure. Torni a San Marino col pullman, senza un soldo in tasca, e scendi al Ponte di Confine di Dogana, sotto la scritta "Benvenuti nell'antica terra della libertà".<br><br>Al telefono risponde solo <b>Simon</b>: amico di sempre, sbirro, e non proprio onesto. Presto ritroverai anche il <b>Dottor Mike</b>, sempre di turno all'Ospedale di Stato, e <b>Luke</b>, ingegnere meccanico di Falciano. E poi c'è <b>G</b>, l'amico d'infanzia, che da Rimini continua a chiederti quando passi a trovarlo.</div>
   <div class="row"><button class="big" id="play" disabled>CARICO LA MAPPA…</button><button class="big alt" id="tutB">TUTORIAL</button></div>
   <div id="load">Scarico lo stradario di San Marino…</div>
-  <p class="fine">Versione 68 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+  <p class="fine">Versione 69 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
  </div>
 </div>
 <div class="ov" id="tut"><div class="panel tutp">
@@ -167,7 +167,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <h2>FINE</h2><p class="cr-txt">...o forse no. Il Titano è tuo.</p>
 </div><button class="big" id="credX">CONTINUA A GIOCARE</button></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v68</span></h3><ol id="mlist"></ol>
+ <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v69</span></h3><ol id="mlist"></ol>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
@@ -417,7 +417,7 @@ function ringG(){if(!AC||muted)return;const N={E6:1318.5,D6:1174.7,C6:1046.5,B5:
 function sfx(k){if(k==='crash')noise(.22,.25);else if(k==='boom'){noise(.9,.5);tone(70,.7,'sawtooth',.12,-40)}else if(k==='hit')tone(320,.12,'square',.05,-220);
  else if(k==='ring'){for(let i=0;i<4;i++)setTimeout(()=>tone(1320,.08,'square',.035),i*110)}else if(k==='chime'){tone(660,.12,'square',.05);setTimeout(()=>tone(990,.18,'square',.05),120)}
  else if(k==='door')tone(140,.08,'square',.06,-60);else if(k==='fail')tone(300,.5,'sawtooth',.06,-200);else if(k==='skid')noise(.12,.05);else if(k==='shot'){noise(.07,.18);tone(900,.05,'square',.03,-600)}}
-const MUS={car:{url:'music/blockhead.mp3',vol:.32},foot:{url:'music/blockhead-strada.mp3',vol:.26}};for(const k in MUS)Object.assign(MUS[k],{buf:null,loading:false,src:null,off:0,t0:0});
+const MUS={car:{url:'music/blockhead.mp3',vol:.075},foot:{url:'music/blockhead-strada.mp3',vol:.06}};for(const k in MUS)Object.assign(MUS[k],{buf:null,loading:false,src:null,off:0,t0:0});
 function musicTick(){if(!AC)return;const base=!muted&&running&&!paused&&!st.over&&!$('cred').classList.contains('on');const cur=base?(player.car?'car':'foot'):null;
  for(const k in MUS){const M=MUS[k],want=k===cur;
   if(want&&!M.buf&&!M.loading){M.loading=true;fetch(M.url).then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(buf=>{M.buf=buf}).catch(()=>{})}
