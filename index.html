@@ -114,7 +114,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <div class="story">In Abruzzo il lavoro è saltato, e la convivenza con la morosa pure. Torni a San Marino col pullman, senza un soldo in tasca, e scendi al Ponte di Confine di Dogana, sotto la scritta "Benvenuti nell'antica terra della libertà".<br><br>Al telefono risponde solo <b>Simon</b>: amico di sempre, sbirro, e non proprio onesto. Presto ritroverai anche il <b>Dottor Mike</b>, sempre di turno all'Ospedale di Stato, e <b>Luke</b>, ingegnere meccanico di Falciano. E poi c'è <b>G</b>, l'amico d'infanzia, che da Rimini continua a chiederti quando passi a trovarlo.</div>
   <div class="row"><button class="big" id="play" disabled>CARICO LA MAPPA…</button><button class="big alt" id="tutB">TUTORIAL</button></div>
   <div id="load">Scarico lo stradario di San Marino…</div>
-  <p class="fine">Versione 54 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+  <p class="fine">Versione 55 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
  </div>
 </div>
 <div class="ov" id="tut"><div class="panel tutp">
@@ -148,7 +148,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <div class="row"><button class="sb" id="tutX">CHIUDI</button></div>
 </div></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v54</span></h3><ol id="mlist"></ol>
+ <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v55</span></h3><ol id="mlist"></ol>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
@@ -687,7 +687,7 @@ function buildMissions(){const S_='SIMON',M_='DOTTOR MIKE';
  {id:'F1',who:S_,giver:'hospF',t:'Fuga dal Titano',req:['S4','M4','L3','G3'],pay:25000,
   intro:'La mala vuole tutti e tre. Prendi l\'ambulanza, carica Mike qui e me al Comando, e portaci al confine di Dogana. Poi Rimini, piadina e nuova vita!',
   spawn:{type:'amb',at:'hosp'},
-  steps:[{grab:true,heat:3,crew:'Mike',txt:'Sali sull\'ambulanza dell\'Ospedale: Mike ti aspetta già dentro'},{pick:'Simon',at:'cmd',tgt:true,txt:'Carica Simon al Comando'},{pick:'Luke',at:'luke',tgt:true,txt:'Carica Luke alla sua officina di Falciano'},{goto:'gEdge',tgt:true,hostile:4,meetG:1,noItaly:1,txt:'Raggiungi G al bordo della mappa, verso Rimini'}],
+  steps:[{grab:true,alarm:10,crew:'Mike',txt:'Sali sull\'ambulanza dell\'Ospedale: Mike ti aspetta già dentro'},{pick:'Simon',at:'cmd',tgt:true,txt:'Carica Simon al Comando'},{pick:'Luke',at:'luke',tgt:true,txt:'Carica Luke alla sua officina di Falciano'},{goto:'gEdge',tgt:true,hostile:4,meetG:1,noItaly:1,txt:'Raggiungi G al bordo della mappa, verso Rimini'}],
   outro:'Ce l\'avete fatta tutti e quattro! G vi aspettava al confine con quattro birre in mano. Finalmente passi a Rimini a trovarlo. Il Titano però resta tuo: torna quando vuoi.'},
  {id:'G1',who:'G',giver:'g',phone:1,t:'Caccole di troll',req:[],pay:3000,time:200,
   intro:'Senti, mi servono 5 caccole di troll. Non chiedere. Me ne hanno parlato: sono sparse per le strade di Chiesanuova. Raccoglile tutte.',
@@ -728,6 +728,8 @@ function passM(){const m=st.m;st.gcool[m.def.giver]=13;if(m.def.giver!=='g'){st.
 function failM(why,silent){if(!st.m)return;endMission();if(!silent){big('MISSIONE FALLITA',why,3);sfx('fail')}}
 function updMission(dt){const o=pp(),m=st.m;
  for(const k in st.gcool)if(st.gcool[k]>0)st.gcool[k]-=dt;
+ if(m&&m.alarmT>0){m.alarmT-=dt;if(m.alarmT<=0){m.alarmT=0;st.wanted=5;st.cool=0;m.minW=4;big('MASSIMA ALLERTA','Gendarmeria, SWAT ed Esercito vi danno la caccia!',3);sfx('fail')}}
+ if(m&&m.minW&&st.wanted<m.minW)st.wanted=m.minW;
  if(m&&m.hostPend&&!hud.phone.classList.contains('on')){m.hostT-=dt;if(m.hostT<=0){spawnHostiles(m.hostPend);m.hostPend=0}}
  if(st.gPend&&!m&&!st.over){st.gWait=(st.gWait||0)-dt;if(st.gWait<=0&&!hud.phone.classList.contains('on')){st.gPend=0;gCall();return}}
  if(!m){if(st.over)return;for(const d of givers()){const [x,y]=ctrT(...d.gpos);if(hyp(o.x-x,o.y-y)<TS*1.6){startMission(d);break}}return}
@@ -747,7 +749,7 @@ function updMission(dt){const o=pp(),m=st.m;
    else if(s.drop&&player.car!==m.pcar)hint('Torna con '+m.pass+' a bordo');else if(s.drop&&spd>30)hint('Fermati per far scendere '+m.pass);
    else ok=true}}
  if(m.car&&m.car.mode==='wreck')return failM('Il veicolo è distrutto');
- if(ok){if(s.crew){m.pass=s.crew;m.pcar=player.car;popup(o.x,o.y-30,s.crew+' è già a bordo','#ffd21f')}if(s.heat){crime(s.heat,true);popup(o.x,o.y-20,'ALLARME!','#ff5a5a')}if(s.drop){popup(o.x,o.y-18,m.pass+' scende','#ffd21f');m.pass=null;m.pcar=null}if(s.getbeer){m.beer=100;popup(o.x,o.y-18,'BIRRA SPECIALE 28° PRESA','#ffd21f')}if(s.getfuel){popup(o.x,o.y-18,'TANICA PIENA','#ffd21f')}
+ if(ok){if(s.crew){m.pass=s.crew;m.pcar=player.car;popup(o.x,o.y-30,s.crew+' è già a bordo','#ffd21f')}if(s.alarm){m.alarmT=s.alarm;big('10 SECONDI DI CALMA','Poi tutta San Marino vi darà la caccia',2.6)}if(s.heat){crime(s.heat,true);popup(o.x,o.y-20,'ALLARME!','#ff5a5a')}if(s.drop){popup(o.x,o.y-18,m.pass+' scende','#ffd21f');m.pass=null;m.pcar=null}if(s.getbeer){m.beer=100;popup(o.x,o.y-18,'BIRRA SPECIALE 28° PRESA','#ffd21f')}if(s.getfuel){popup(o.x,o.y-18,'TANICA PIENA','#ffd21f')}
   if(s.burn){fires.push({x:o.x,y:o.y,t:90});popup(o.x,o.y-20,'FUOCO!','#ff7a1a');sfx('boom')}
   if(s.beer){m.beer=null}
   if(s.rig){m.bomb=player.car;player.car.bomb=1;player.car.target=true;popup(o.x,o.y-18,'AUTOBOMBA PRONTA','#ff5a5a');sfx('door')}
@@ -876,7 +878,7 @@ function hudTick(dt){{const pc=player.car,sb=$('bSir');if(sb)sb.classList.toggle
  hud.sp.forEach((s,i)=>s.classList.toggle('on',i<st.wanted));hud.stars.classList.toggle('blink',(time*4|0)%2===0);
  const hp=player.car?player.car.hp/(player.car.mh||100)*100:player.hp;hud.hpb.style.width=clamp(hp,0,100)+'%';hud.hpb.style.background=hp<30?'#e0201b':hp<60?'#ffd21f':'#4bd34b';hud.hpl.textContent=player.car?'AUTO':'VITA';
  const ck=String(Math.floor(st.clock)).padStart(2,'0')+':'+String(Math.floor(st.clock%1*60/10)*10).padStart(2,'0');if(ck!==lastClock){hud.clock.textContent=ck;lastClock=ck}
- let h;if(st.hintT>0){st.hintT-=dt;h='<b>'+st.hint+'</b>'}else if(st.m){const s=st.m.def.steps[st.m.i];h=(s?s.txt:'')+(st.m.def.time?' <b>'+Math.ceil(st.m.t)+'s</b>':'')+(st.m.pass?'<br>A bordo: <b>'+st.m.pass+'</b>':'')+(st.m.beer!=null?'<br>Birra 28°: <b>'+st.m.beer+'%</b>':'')+(st.m.items?'<br>Caccole: <b>'+st.m.got+'/'+(st.m.got+st.m.items.length)+'</b>':'')}
+ let h;if(st.hintT>0){st.hintT-=dt;h='<b>'+st.hint+'</b>'}else if(st.m){const s=st.m.def.steps[st.m.i];h=(s?s.txt:'')+(st.m.def.time?' <b>'+Math.ceil(st.m.t)+'s</b>':'')+(st.m.pass?'<br>A bordo: <b>'+st.m.pass+'</b>':'')+(st.m.alarmT>0?'<br>Calma ancora: <b>'+Math.ceil(st.m.alarmT)+'s</b>':'')+(st.m.minW?'<br><b>Ricercato al massimo fino alla fine</b>':'')+(st.m.beer!=null?'<br>Birra 28°: <b>'+st.m.beer+'%</b>':'')+(st.m.items?'<br>Caccole: <b>'+st.m.got+'/'+(st.m.got+st.m.items.length)+'</b>':'')}
  else if(avail().length&&!givers().length)h='Missione compiuta. Nuovi incarichi tra poco…';else{const a=givers();const nm=[...new Set(a.map(m=>GV[m.giver].n))];h=nm.length?'Vai da <b>'+nm.join('</b>, <b>').replace(/, <b>([^,]*)$/,' o <b>$1')+'</b>':'Gira libero per il Titano'}
  if(!player.car&&st.hintT<=0){const dl=nearDealer();if(dl)h='<b>'+esc(dl.name)+'</b>: premi AUTO per comprare un\'auto<br>'+h;const rf=dl?null:nearFood(),sm=(rf||dl)?null:nearStop();if(rf)h='<b>'+esc(rf.name)+'</b>: premi AUTO per mangiare<br>'+h;else if(sm)h='<b>Smuvi</b>: premi AUTO per prendere il bus<br>'+h}
  if(h!==lastH){hud.obj.innerHTML=h;lastH=h}
