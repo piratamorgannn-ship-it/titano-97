@@ -612,9 +612,9 @@ function buildMissions(){const S_='SIMON',M_='DOTTOR MIKE';
   steps:[{collect:5,at:'chie',txt:'Raccogli le 5 caccole di troll a Chiesanuova'}],
   outro:'Perfette. Verdi, appiccicose, magiche. Le metto in una teca accanto ai vinili.'},
  {id:'G2',who:'G',giver:'g',phone:1,t:'Birra speciale',req:['G1'],pay:5000,
-  intro:'Ad Acquaviva c\'è una birra speciale, artigianale, introvabile. Prendila e portamela a Dogana, io ti aspetto lì. Intera, mi raccomando: se la rompi non ti parlo più.',
+  intro:'Ad Acquaviva c\'è una birra speciale, artigianale, introvabile, con una gradazione alcolica altissima: 28 gradi, roba da stendere un vichingo. Prendila e portamela a Dogana, io ti aspetto lì. Intera, mi raccomando: se la rompi non ti parlo più.',
   steps:[{goto:'acqua',getbeer:1,txt:'Ritira la birra speciale ad Acquaviva'},{goto:'dogana',beer:1,meetG:1,txt:'Porta la birra a G a Dogana, senza romperla'}],
-  outro:'Fresca e intera. Questa è amicizia vera. Ora però a Rimini quando vieni?'},
+  outro:'Fresca e intera. Questa è amicizia vera. A 28 gradi la bevo col cucchiaino, un sorso a settimana. Ora però a Rimini quando vieni?'},
  {id:'G3',who:'G',giver:'g',phone:1,t:'In nome del black metal',req:['G2'],pay:9000,
   intro:'In nome del black metal: procurati una tanica di benzina al distributore e dai fuoco alla chiesa su in Città. Poi scappa. Corpse paint facoltativo.',
   steps:[{goto:'fuel',getfuel:1,txt:'Riempi una tanica al distributore'},{goto:'chiesa',foot:1,burn:1,heat:3,txt:'Dai fuoco alla chiesa in Città (a piedi)'},{lose:1,txt:'Semina la Gendarmeria'}],
@@ -661,7 +661,7 @@ function updMission(dt){const o=pp(),m=st.m;
    else if(s.drop&&player.car!==m.pcar)hint('Torna con '+m.pass+' a bordo');else if(s.drop&&spd>30)hint('Fermati per far scendere '+m.pass);
    else ok=true}}
  if(m.car&&m.car.mode==='wreck')return failM('Il veicolo è distrutto');
- if(ok){if(s.heat){crime(s.heat,true);popup(o.x,o.y-20,'ALLARME!','#ff5a5a')}if(s.drop){popup(o.x,o.y-18,m.pass+' scende','#ffd21f');m.pass=null;m.pcar=null}if(s.getbeer){m.beer=100;popup(o.x,o.y-18,'BIRRA SPECIALE PRESA','#ffd21f')}if(s.getfuel){popup(o.x,o.y-18,'TANICA PIENA','#ffd21f')}
+ if(ok){if(s.heat){crime(s.heat,true);popup(o.x,o.y-20,'ALLARME!','#ff5a5a')}if(s.drop){popup(o.x,o.y-18,m.pass+' scende','#ffd21f');m.pass=null;m.pcar=null}if(s.getbeer){m.beer=100;popup(o.x,o.y-18,'BIRRA SPECIALE 28° PRESA','#ffd21f')}if(s.getfuel){popup(o.x,o.y-18,'TANICA PIENA','#ffd21f')}
   if(s.burn){fires.push({x:o.x,y:o.y,t:90});popup(o.x,o.y-20,'FUOCO!','#ff7a1a');sfx('boom')}
   if(s.beer){m.beer=null}
   if(s.rig){m.bomb=player.car;player.car.bomb=1;player.car.target=true;popup(o.x,o.y-18,'AUTOBOMBA PRONTA','#ff5a5a');sfx('door')}
@@ -788,7 +788,7 @@ function hudTick(dt){const mny='$'+String(st.money).padStart(8,'0');if(hud.money
  hud.sp.forEach((s,i)=>s.classList.toggle('on',i<st.wanted));hud.stars.classList.toggle('blink',(time*4|0)%2===0);
  const hp=player.car?player.car.hp:player.hp;hud.hpb.style.width=clamp(hp,0,100)+'%';hud.hpb.style.background=hp<30?'#e0201b':hp<60?'#ffd21f':'#4bd34b';hud.hpl.textContent=player.car?'AUTO':'VITA';
  const ck=String(Math.floor(st.clock)).padStart(2,'0')+':'+String(Math.floor(st.clock%1*60/10)*10).padStart(2,'0');if(ck!==lastClock){hud.clock.textContent=ck;lastClock=ck}
- let h;if(st.hintT>0){st.hintT-=dt;h='<b>'+st.hint+'</b>'}else if(st.m){const s=st.m.def.steps[st.m.i];h=(s?s.txt:'')+(st.m.def.time?' <b>'+Math.ceil(st.m.t)+'s</b>':'')+(st.m.pass?'<br>A bordo: <b>'+st.m.pass+'</b>':'')+(st.m.beer!=null?'<br>Birra: <b>'+st.m.beer+'%</b>':'')+(st.m.items?'<br>Caccole: <b>'+st.m.got+'/'+(st.m.got+st.m.items.length)+'</b>':'')}
+ let h;if(st.hintT>0){st.hintT-=dt;h='<b>'+st.hint+'</b>'}else if(st.m){const s=st.m.def.steps[st.m.i];h=(s?s.txt:'')+(st.m.def.time?' <b>'+Math.ceil(st.m.t)+'s</b>':'')+(st.m.pass?'<br>A bordo: <b>'+st.m.pass+'</b>':'')+(st.m.beer!=null?'<br>Birra 28°: <b>'+st.m.beer+'%</b>':'')+(st.m.items?'<br>Caccole: <b>'+st.m.got+'/'+(st.m.got+st.m.items.length)+'</b>':'')}
  else if(avail().length&&!givers().length)h='Missione compiuta. Nuovi incarichi tra poco…';else{const a=givers();const nm=[...new Set(a.map(m=>GV[m.giver].n))];h=nm.length?'Vai da <b>'+nm.join('</b>, <b>').replace(/, <b>([^,]*)$/,' o <b>$1')+'</b>':'Gira libero per il Titano'}
  if(!player.car&&st.hintT<=0){const dl=nearDealer();if(dl)h='<b>'+esc(dl.name)+'</b>: premi AUTO per comprare un\'auto<br>'+h;const rf=dl?null:nearFood(),sm=(rf||dl)?null:nearStop();if(rf)h='<b>'+esc(rf.name)+'</b>: premi AUTO per mangiare<br>'+h;else if(sm)h='<b>Smuvi</b>: premi AUTO per prendere il bus<br>'+h}
  if(h!==lastH){hud.obj.innerHTML=h;lastH=h}
