@@ -67,7 +67,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 .tutp h4{margin:14px 0 6px;font:10px "Press Start 2P",monospace;color:#7fd0ff}.tutp ul{margin:0;padding-left:18px;font-size:19px;line-height:1.1;color:#e8ecef}.tutp li{margin-bottom:5px}.tutp b{color:var(--yl);font-weight:400}.tutp{max-height:90vh;overflow-y:auto;touch-action:pan-y}#tut{z-index:6}
 #epi{z-index:8;background:#000;opacity:0;transition:opacity 1.6s;pointer-events:none}#epi.on{opacity:1;pointer-events:auto}#epi .epiBox{width:min(620px,92vw);max-height:90vh;overflow-y:auto;opacity:0;transition:opacity 1.2s 1.6s}#epi.on .epiBox{opacity:1}
 #epi p{font-size:22px;line-height:1.15;color:#e8ecef;margin:0 0 16px}#epi b{color:var(--yl);font-weight:400}#epi .big{margin-top:8px}
-#cred{background:#000;z-index:7;overflow:hidden;align-items:flex-start}#credRoll{width:min(560px,92vw);margin:0 auto;text-align:center;padding-top:100vh;animation:roll 46s linear forwards}
+#cred{background:#000;z-index:7;overflow:hidden;align-items:flex-start;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#credRoll{width:min(560px,92vw);margin:0 auto;text-align:center;padding-top:100vh;animation:roll 46s linear forwards}
 @keyframes roll{to{transform:translateY(calc(-100% + 30vh))}}
 #credRoll h1{font:clamp(28px,9vw,48px) "Press Start 2P",monospace;color:#fff;text-shadow:4px 4px 0 #e0201b;margin:0}#credRoll h1 span{color:var(--yl)}
 .cr-sub{font-size:20px;color:#9fb0ba;margin:10px 0 60px}.cr{display:flex;align-items:center;gap:18px;margin:0 0 70px;text-align:left}.cr.r{flex-direction:row-reverse;text-align:right}
@@ -123,7 +123,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <div class="story">In Abruzzo il lavoro è saltato, e la convivenza con la morosa pure. Torni a San Marino col pullman, senza un soldo in tasca, e scendi al Ponte di Confine di Dogana, sotto la scritta "Benvenuti nell'antica terra della libertà".<br><br>Al telefono risponde solo <b>Simon</b>: amico di sempre, sbirro, e non proprio onesto. Presto ritroverai anche il <b>Dottor Mike</b>, sempre di turno all'Ospedale di Stato, e <b>Luke</b>, ingegnere meccanico di Falciano. E poi c'è <b>G</b>, l'amico d'infanzia, che da Rimini continua a chiederti quando passi a trovarlo.</div>
   <div class="row"><button class="big" id="play" disabled>CARICO LA MAPPA…</button><button class="big alt" id="tutB">TUTORIAL</button><button class="big alt" id="finB" disabled style="font-size:15px">FINALE (DEBUG)</button></div>
   <div id="load">Scarico lo stradario di San Marino…</div>
-  <p class="fine">Versione 75 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+  <p class="fine">Versione 76 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
  </div>
 </div>
 <div class="ov" id="tut"><div class="panel tutp">
@@ -157,7 +157,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <div class="row"><button class="sb" id="tutX">CHIUDI</button></div>
 </div></div>
 <div class="ov" id="epi"><div class="epiBox">
- <p>Ce l'avete fatta. Al bordo della mappa G vi aspettava con quattro birre in mano.</p>
+ <p>Ce l'avete fatta. A Rimini G vi aspettava con quattro birre in mano.</p>
  <p>Il <b>Dottor Mike</b> oggi è diventato primario, in un ospedale fuori da San Marino: niente più debiti da coprire, e finalmente qualche turno in meno.</p>
  <p><b>Luke</b> ha aperto un'officina tutta sua, pagata con i soldi dell'ex Capo. Sull'insegna c'è scritto: "Collaudi garantiti".</p>
  <p>E <b>G</b>? Ha sbocciato le birre e acceso la Polystation per festeggiare. Stavolta a Rimini sei riuscito a passarci, e restarci, davvero.</p>
@@ -175,7 +175,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <h2>FINE</h2><p class="cr-txt">...o forse no. Il Titano è tuo.</p>
 </div><button class="big" id="credX">CONTINUA A GIOCARE</button></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v75</span></h3><ol id="mlist"></ol>
+ <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v76</span></h3><ol id="mlist"></ol>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
@@ -1095,6 +1095,7 @@ $('mzIn').addEventListener('click',()=>mapZoom(1.5));$('mzOut').addEventListener
 function toggleMenu(){if(!running)return;const mn=$('menu');if(mn.classList.toggle('on')){paused=true;const av=avail();
   $('mlist').innerHTML=MS.map(ms=>`<li class="${st.done[ms.id]?'done':av.includes(ms)?'cur':'lock'}">${GV[ms.giver].n.replace('Dottor ','')}: ${ms.t} — $${ms.pay.toLocaleString('it-IT')} <button class="sb play" data-id="${ms.id}">GIOCA</button></li>`).join('')}else paused=$('mapov').classList.contains('on')}
 $('bMenu').addEventListener('click',toggleMenu);
+{const cr=$('cred'),fast=v=>{for(const a of $('credRoll').getAnimations())a.playbackRate=v?5:1};cr.addEventListener('pointerdown',e=>{if(e.target.id!=='credX')fast(1)});for(const ev of['pointerup','pointercancel','pointerleave'])cr.addEventListener(ev,()=>fast(0))}
 $('credX').addEventListener('click',()=>{$('cred').classList.remove('on');if(st.finale)finishFinale();paused=false});
 $('epiX').addEventListener('click',()=>{$('epi').classList.remove('on');showCredits()});
 $('shopX').addEventListener('click',closeShop);$('shopL').addEventListener('click',e=>{const b=e.target.closest('button[data-ty]');if(b)buy(b.dataset.ty)});
