@@ -121,7 +121,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <div class="story">In Abruzzo il lavoro è saltato, e la convivenza con la morosa pure. Torni a San Marino col pullman, senza un soldo in tasca, e scendi al Ponte di Confine di Dogana, sotto la scritta "Benvenuti nell'antica terra della libertà".<br><br>Al telefono risponde solo <b>Simon</b>: amico di sempre, sbirro, e non proprio onesto. Presto ritroverai anche il <b>Dottor Mike</b>, sempre di turno all'Ospedale di Stato, e <b>Luke</b>, ingegnere meccanico di Falciano. E poi c'è <b>G</b>, l'amico d'infanzia, che da Rimini continua a chiederti quando passi a trovarlo.</div>
   <div class="row"><button class="big" id="play" disabled>CARICO LA MAPPA…</button><button class="big alt" id="tutB">TUTORIAL</button></div>
   <div id="load">Scarico lo stradario di San Marino…</div>
-  <p class="fine">Versione 69 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+  <p class="fine">Versione 71 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
  </div>
 </div>
 <div class="ov" id="tut"><div class="panel tutp">
@@ -167,7 +167,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <h2>FINE</h2><p class="cr-txt">...o forse no. Il Titano è tuo.</p>
 </div><button class="big" id="credX">CONTINUA A GIOCARE</button></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v69</span></h3><ol id="mlist"></ol>
+ <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v71</span></h3><ol id="mlist"></ol>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
@@ -377,6 +377,9 @@ function locate(){
  L.fun=fv;L.funB=snap(fv?(fv[0][1]<fv[1][1]?fv[0]:fv[1]):ll(43.9405,12.4497),onRoad);
  L.border=snap(ll(43.9875,12.4935),onRoad);
  L.luke=snap(place('Falciano',43.9840,12.4790),onRoad);
+ {const sid=meta.streets.indexOf('Via Tre Settembre');if(sid>0){const st0=L.luke,key=(i,j)=>j*W+i,prev=new Map([[key(...st0),-1]]),q=[st0];let end=null;
+  for(let h=0;h<q.length&&h<60000;h++){const [i,j]=q[h];if(sl[key(i,j)]===sid){end=[i,j];break}for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const ni=i+a,nj=j+b;if(ni<0||nj<0||ni>=W||nj>=H)continue;const k=key(ni,nj);if(prev.has(k)||tt[k]!==R)continue;prev.set(k,key(i,j));q.push([ni,nj])}}
+  if(end){const path=[];let k=key(...end);while(k!==-1){path.push([k%W,(k/W)|0]);k=prev.get(k)}const pick=path[Math.min(path.length-1,9)];if(pick)L.luke=pick}}}
  L.chiesa=snap(poi(['place_of_worship'],/basilica|pieve|san marino/i,43.9375,12.4474,700),(v)=>v===S||v===Q||v===P||v===URB);
  L.fuel=snap(poi(['fuel'],null,43.9420,12.4520,4000),onRoad);
  {let bi=null,bs=-1e9;for(let j=2;j<H-2;j++)for(let i=2;i<W-2;i++){if(i>12&&j>12&&i<W-12&&j<H-12)continue;if(tt[j*W+i]!==R)continue;const sc=i-j;if(sc>bs){bs=sc;bi=[i,j]}}L.gEdge=bi||[W-6,6]}
@@ -714,7 +717,7 @@ function buildMissions(){const S_='SIMON',M_='DOTTOR MIKE';
   outro:'Il Capo è in ottime mani, quelle dell\'Ospedale di Stato. Mike dice che se la caverà, purtroppo. Comunque grazie bel: da domani il capo sono io.'},
  {id:'F1',who:S_,giver:'hospF',t:'Fuga dal Titano',req:['S4','M4','L3','G3'],pay:25000,
   intro:'La mala vuole tutti e tre. Prendi l\'ambulanza, carica Mike qui e me al Comando, e portaci al confine di Dogana. Poi Rimini e nuova vita!',
-  spawn:{type:'amb',at:'hosp',hp:250},
+  spawn:{type:'amb',at:'hosp',hp:300},
   steps:[{grab:true,alarm:10,crew:'Mike',txt:'Sali sull\'ambulanza dell\'Ospedale: Mike ti aspetta già dentro'},{pick:'Simon',at:'cmd',tgt:true,nostop:1,txt:'Carica Simon al Comando'},{pick:'Luke',at:'luke',tgt:true,nostop:1,txt:'Carica Luke alla sua officina di Falciano'},{goto:'gEdge',tgt:true,hostile:4,meetG:1,noItaly:1,txt:'Raggiungi G al bordo della mappa, verso Rimini'}],
   outro:'Ce l\'avete fatta tutti e quattro! G vi aspettava al confine con quattro birre in mano. Finalmente passi a Rimini a trovarlo. Il Titano però resta tuo: torna quando vuoi.'},
  {id:'G1',who:'G',giver:'g',phone:1,t:'Caccole di troll',req:[],pay:3000,time:200,
