@@ -435,6 +435,16 @@ function collideCars(){const o=pp(),Lc=cars.filter(c=>Math.abs(c.x-o.x)<700&&Mat
    if(cl>60&&Math.max(a.bump,b.bump)<=0){dmg(a,cl*.07);dmg(b,cl*.07);a.bump=b.bump=.3;spark((a.x+b.x)/2,(a.y+b.y)/2);if(pl)sfx('crash')}
    if(pl){const ot=a===player.car?b:a;if(ot.type==='pol'&&cl>40)crime(1,true)}}}}
 const RADIOS=['Radio Titano 99.3','Libertas FM','Onda Serenissima','Radio Tre Torri','Superstrada Hits','Radio Piadina Groove'];
+let gasT=0;
+function gas(){if(!running||paused||st.over||player.down>0||time<gasT)return;gasT=time+.8;const fart=Math.random()<.5,o=player;
+ if(AC&&!muted){const t0=AC.currentTime,d=fart?.55+Math.random()*.4:.6+Math.random()*.4;
+  if(fart){const b=AC.createBuffer(1,AC.sampleRate*d|0,AC.sampleRate),a=b.getChannelData(0);let ph=0;for(let i=0;i<a.length;i++){const f=70+40*Math.sin(i/AC.sampleRate*23)+Math.random()*25;ph+=f/AC.sampleRate;a[i]=((ph%1)<.5?1:-1)*.6+(Math.random()*2-1)*.4}
+   const sN=AC.createBufferSource(),lp=AC.createBiquadFilter(),g=AC.createGain();sN.buffer=b;lp.type='lowpass';lp.frequency.value=420;g.gain.setValueAtTime(.001,t0);g.gain.linearRampToValueAtTime(.22,t0+.04);g.gain.setValueAtTime(.2,t0+d*.7);g.gain.exponentialRampToValueAtTime(.001,t0+d);sN.connect(lp).connect(g).connect(AC.destination);sN.start()}
+  else{const os=AC.createOscillator(),lf=AC.createOscillator(),lg=AC.createGain(),lp=AC.createBiquadFilter(),g=AC.createGain();os.type='sawtooth';os.frequency.setValueAtTime(115,t0);os.frequency.linearRampToValueAtTime(78,t0+d);lf.frequency.value=17;lg.gain.value=22;lf.connect(lg).connect(os.frequency);
+   lp.type='bandpass';lp.frequency.value=330;lp.Q.value=1.4;g.gain.setValueAtTime(.001,t0);g.gain.linearRampToValueAtTime(.3,t0+.06);g.gain.exponentialRampToValueAtTime(.001,t0+d);os.connect(lp).connect(g).connect(AC.destination);os.start();lf.start();os.stop(t0+d+.05);lf.stop(t0+d+.05)}}
+ popup(o.x,o.y-16,fart?['PRRRT!','PROOOT!','FRRRP!'][Math.random()*3|0]:['BUUURP!','BURRRP!','BLEAH!'][Math.random()*3|0],fart?'#9ccc3a':'#ffd21f');
+ if(fart)for(let i=0;i<10;i++){const a=o.a+PI+(Math.random()-.5)*1.4,v=10+Math.random()*25;parts.push({x:o.x-Math.cos(o.a)*5,y:o.y-Math.sin(o.a)*5,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1+Math.random()*.8,c:'rgba(150,190,60,.6)',s:4,smoke:1})}
+ let said=false;for(const p of peds)if(!p.cop&&!p.vip&&p.down<=0&&hyp(p.x-o.x,p.y-o.y)<(fart?55:45)){p.panic=1.6;p.fx=o.x;p.fy=o.y;if(!said&&Math.random()<.7){said=true;popup(p.x,p.y-12,['Che schifo!','Maleducato!','Ma dai!','Bleah!','Che porco!'][Math.random()*5|0],'#fff')}}}
 function toggleCar(){if(st.over||!running||paused)return;
  if(player.car){const c=player.car;if(Math.abs(c.spd)>90)return hint('Rallenta per scendere');
   const ca=Math.cos(c.a),sa=Math.sin(c.a);let spot=null;
@@ -582,14 +592,14 @@ function updWeapons(dt){for(const b of bullets){const nx=b.x+b.vx*dt,ny=b.y+b.vy
 
 /* ================= INPUT ================= */
 const keys=new Set(),joy={on:false,id:null,ox:0,oy:0,x:0,y:0};let hbBtn=false;
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys.add(k);if(k==='e'||k==='f'||k==='enter')toggleCar();if(k==='m')toggleMap();if(k==='escape')toggleMenu();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault()});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k===' '&&!e.repeat&&!player.car)gas();keys.add(k);if(k==='e'||k==='f'||k==='enter')toggleCar();if(k==='m')toggleMap();if(k==='escape')toggleMenu();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault()});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 const lz=$('lz'),jb=$('joy'),kn=$('knob');
 lz.addEventListener('pointerdown',e=>{joy.on=true;joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;joy.x=joy.y=0;jb.style.left=e.clientX+'px';jb.style.top=e.clientY+'px';jb.style.display='block';kn.style.transform='';try{lz.setPointerCapture(e.pointerId)}catch(_){}});
 lz.addEventListener('pointermove',e=>{if(!joy.on||e.pointerId!==joy.id)return;let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const d=hyp(dx,dy);if(d>52){dx*=52/d;dy*=52/d}joy.x=dx/52;joy.y=dy/52;kn.style.transform=`translate(${dx}px,${dy}px)`});
 const jEnd=e=>{if(e.pointerId!==joy.id)return;joy.on=false;joy.x=joy.y=0;jb.style.display='none'};lz.addEventListener('pointerup',jEnd);lz.addEventListener('pointercancel',jEnd);
 $('bCar').addEventListener('pointerdown',e=>{e.preventDefault();toggleCar()});
-const hb=$('bHb');hb.addEventListener('pointerdown',e=>{e.preventDefault();hbBtn=true;hb.classList.add('dn')});for(const ev of ['pointerup','pointercancel','pointerleave'])hb.addEventListener(ev,()=>{hbBtn=false;hb.classList.remove('dn')});
+const hb=$('bHb');hb.addEventListener('pointerdown',e=>{e.preventDefault();hbBtn=true;hb.classList.add('dn');if(!player.car)gas()});for(const ev of ['pointerup','pointercancel','pointerleave'])hb.addEventListener(ev,()=>{hbBtn=false;hb.classList.remove('dn')});
 function inp(){const k=a=>a.some(x=>keys.has(x)),r=k(['arrowright','d']),l=k(['arrowleft','a']),u=k(['arrowup','w']),dn=k(['arrowdown','s']);
  const I={jx:0,jy:0,tank:false,th:0,stv:0,hb:keys.has(' ')||hbBtn};
  if(joy.on){I.jx=joy.x;I.jy=joy.y}else if(player.car){I.tank=true;I.th=u-dn;I.stv=r-l}else{I.jx=r-l;I.jy=dn-u;const d=hyp(I.jx,I.jy);if(d>1){I.jx/=d;I.jy/=d}}return I}
