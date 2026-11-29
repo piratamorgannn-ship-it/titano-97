@@ -272,8 +272,12 @@ const cam={x:0,y:0,z:1.5};let time=0,running=false,paused=false;
 function mkCar(type,x,y,a,mode,col){const t=CT[type];const hp0=type==='amb'?AMB_HP:100;return{type,x,y,a,spd:0,hp:hp0,mh:hp0,mode,col:col||t.cols[Math.floor(Math.random()*t.cols.length)],ti:0,tj:0,h:a,hist:[],stk:0,sx:x,sy:y,rev:0,bump:0,brake:0,lastSkid:0}}
 const randType=()=>{const r=Math.random();return r<.3?'ponda':r<.47?'oddi':r<.62?'merce':r<.7?'rum':r<.78?'micro':r<.86?'moto':r<.93?'van':'bus'};
 function mkPed(x,y,o={}){return Object.assign({x,y,a:Math.random()*6.3,col:SHIRTS[Math.floor(Math.random()*SHIRTS.length)],hair:HAIR[Math.floor(Math.random()*HAIR.length)],leg:'#2b2f3a',walk:0,down:0,vx:0,vy:0,tx:x,ty:y,panic:0,fx:0,fy:0},o)}
+/* le auto della Gendarmeria (e SWAT, esercito) non escono mai da San Marino */
+const STATE_CARS={pol:1,swat:1,army:1};
+const inSM=(x,y)=>{const i=Math.floor(x/TS),j=Math.floor(y/TS);return i>=0&&j>=0&&i<W&&j<H&&zl[j*W+i]>0};
 function hitC(c,x,y,a=c.a){const t=CT[c.type],hl=t.len/2-1,hw=t.wd/2-1,ca=Math.cos(a),sa=Math.sin(a);
- for(const [u,v] of [[hl,hw],[hl,-hw],[-hl,hw],[-hl,-hw],[hl,0],[-hl,0]])if(solidC(x+ca*u-sa*v,y+sa*u+ca*v))return true;return false}
+ const bord=STATE_CARS[c.type]&&c!==player.car&&inSM(c.x,c.y);
+ for(const [u,v] of [[hl,hw],[hl,-hw],[-hl,hw],[-hl,-hw],[hl,0],[-hl,0]]){const px=x+ca*u-sa*v,py=y+sa*u+ca*v;if(solidC(px,py)||(bord&&!inSM(px,py)))return true}return false}
 function inCar(c,x,y,mg){const t=CT[c.type],dx=x-c.x,dy=y-c.y,ca=Math.cos(c.a),sa=Math.sin(c.a),u=dx*ca+dy*sa,v=-dx*sa+dy*ca;return Math.abs(u)<t.len/2+mg&&Math.abs(v)<t.wd/2+mg}
 const pp=()=>player.car?{x:player.car.x,y:player.car.y}:{x:player.x,y:player.y};
 const ctrT=(i,j)=>[(i+.5)*TS,(j+.5)*TS];
@@ -708,7 +712,7 @@ function populate(){const o=pp(),vr=visR(),dist=c=>hyp(c.x-o.x,c.y-o.y)/TS;
 let spT=0,artT=0;
 function spawnCop(kind){const t=ringTile(visR()-2,visR()+6,v=>v===S||v===Q||v===R||v===P);if(!t)return;const [x,y]=ctrT(...t);
  peds.push(mkPed(x,y,kind==='swat'?{cop:'swat',col:'#15171a',hair:'#2b2b2b',leg:'#15171a'}:{cop:'cop',col:'#1f3f7a',hair:'#111',leg:'#16264a'}))}
-function spawnPolCar(type){const o=pp();const t=ringTile(visR()+1,visR()+10,v=>v===R);if(!t)return;const c=mkCar(type,...ctrT(...t),Math.atan2(o.y/TS-t[1],o.x/TS-t[0]),'police');if(!hitC(c,c.x,c.y))cars.push(c)}
+function spawnPolCar(type){const o=pp();const t=ringTile(visR()+1,visR()+10,(v,i,j)=>v===R&&zl[j*W+i]>0);if(!t)return;const c=mkCar(type,...ctrT(...t),Math.atan2(o.y/TS-t[1],o.x/TS-t[0]),'police');if(!hitC(c,c.x,c.y))cars.push(c)}
 function wantedTick(dt){const o=pp(),w=st.wanted;
  const copP=peds.filter(p=>p.cop==='cop'&&p.down<=0).length,swP=peds.filter(p=>p.cop==='swat'&&p.down<=0).length,
   polC=cars.filter(c=>c.mode==='police'&&c.type==='pol').length,swC=cars.filter(c=>c.mode==='police'&&c.type==='swat').length,arC=cars.filter(c=>c.mode==='police'&&c.type==='army').length;
