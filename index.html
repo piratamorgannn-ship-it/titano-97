@@ -584,7 +584,7 @@ function buildMissions(){const S_='SIMON',M_='DOTTOR MIKE';
   steps:[{pick:'Simon',at:'simon',hostile:3,txt:'Recupera Simon sotto casa sua'},{drop:true,at:'funB',txt:'Porta Simon alla funivia di Borgo'}],
   outro:'Mi hai salvato la vita. Da domani giuro fedeltà. A una. Forse.'},
  {id:'M4',who:M_,giver:'hospF',t:'Il debito',req:['M3'],pay:10000,
-  intro:'Ho un paziente in sala operatoria e il cercapersone che non si placa, dunque andrai tu. La malavita si è impossessata della Mercedenz nera del direttore sanitario, con a bordo cartelle cliniche che non devono assolutamente circolare. Si trova a Montegiardino: riportala qui, te ne prego.',
+  intro:'Ho un paziente in sala operatoria e il cercapersone che non si placa, dunque andrai tu. La malavita si è impossessata della Mercedenz nera del direttore sanitario, con a bordo cartelle cliniche che non devono assolutamente circolare. Si trova a Montegiardino: riportala qui, te ne prego. Un\'avvertenza, però: la malavita ha scoperto che sei tu a sbrigare le faccende del primario e vuole regolare i conti con te. Tra una decina di secondi i loro scagnozzi ti saranno addosso: non farti trovare fermo.',
   spawn:{type:'merce',col:'#141416',at:'monte'},
   steps:[{grab:true,hostile:3,txt:'Ruba la Mercedenz nera a Montegiardino'},{goto:'hosp',tgt:true,txt:'Riporta la Mercedenz all\'Ospedale'}],
   outro:'Cartelle in salvo, direttore in salvo, primario quasi in salvo. Un\'ultima cosa: Simon e io abbiamo elaborato un piano.'},
@@ -636,8 +636,8 @@ function stepStart(){const m=st.m,s=m.def.steps[m.i];if(!s)return;
  if(s.meetG){const at=s.goto==='gEdge'?L.gEdge:snap(L[s.goto],onCurb,20);const [x,y]=ctrT(...at);m.vip=mkPed(x,y,{vip:'G',col:'#1b1b1e',hair:'#6b7b4f',leg:'#1b1b1e'});peds.push(m.vip)}
  if(s.boss){const [x,y]=ctrT(...snap(L.citta,v=>v===S||v===Q,20));m.boss=mkPed(x,y,{boss:1,col:'#2c3e50',hair:'#c8c8c8',leg:'#1b1b1e'});peds.push(m.boss)}
  if(s.pick){const [x,y]=ctrT(...snap(L[s.at],onCurb,20));m.vip=mkPed(x,y,Object.assign({vip:s.pick},CHAR[s.pick]||{}));peds.push(m.vip)}
- if(s.hostile){for(let k=0;k<s.hostile;k++){const sp=ringTile(10,18,v=>v===R);if(!sp)continue;const [x,y]=ctrT(...sp);const c=mkCar(['oddi','merce','rum'][k%3],x,y,0,'gang',['#141416','#5a2430','#1b1b1e'][k%3]);c.hp=80;cars.push(c);m.hostiles.push(c)}
-  if(s.hostile)popup(pp().x,pp().y-24,'TI STANNO SEGUENDO!','#ff5a5a')}}
+ if(s.hostile){m.hostPend=s.hostile;m.hostT=m.i===0?10:4}}
+function spawnHostiles(n){const m=st.m;for(let k=0;k<n;k++){const sp=ringTile(10,18,v=>v===R);if(!sp)continue;const [x,y]=ctrT(...sp);const c=mkCar(['oddi','merce','rum'][k%3],x,y,0,'gang',['#141416','#5a2430','#1b1b1e'][k%3]);c.hp=80;cars.push(c);m.hostiles.push(c)}popup(pp().x,pp().y-24,'ARRIVA LA MALA!','#ff5a5a');sfx('fail')}
 function endMission(){const m=st.m;if(!m)return;structs=structs.filter(o=>!m.structs.includes(o)||o.dead);if(m.bomb){m.bomb.bomb=0;m.bomb.target=false}if(m.boss&&!m.boss.dead){const i=peds.indexOf(m.boss);if(i>=0)peds.splice(i,1)}if(m.car)m.car.target=false;for(const c of m.hostiles)if(c.mode==='gang')aiReset(c);if(m.vip){const i=peds.indexOf(m.vip);if(i>=0)peds.splice(i,1)}st.m=null}
 function passM(){const m=st.m;st.gcool[m.def.giver]=13;if(m.def.giver!=='g'){st.gCnt=(st.gCnt||0)+1;if(!st.gNeed)st.gNeed=2+(Math.random()<.5?1:0);if(st.gCnt>=st.gNeed){st.gPend=1;st.gCnt=0;st.gNeed=2+(Math.random()<.5?1:0);st.gWait=16}}st.money+=m.def.pay;st.done[m.def.id]=1;endMission();sfx('chime');big('MISSIONE COMPIUTA','+$'+m.def.pay.toLocaleString('it-IT'),3);
  setTimeout(()=>phone(m.def.who,m.def.outro,9),3200);
@@ -645,6 +645,7 @@ function passM(){const m=st.m;st.gcool[m.def.giver]=13;if(m.def.giver!=='g'){st.
 function failM(why,silent){if(!st.m)return;endMission();if(!silent){big('MISSIONE FALLITA',why,3);sfx('fail')}}
 function updMission(dt){const o=pp(),m=st.m;
  for(const k in st.gcool)if(st.gcool[k]>0)st.gcool[k]-=dt;
+ if(m&&m.hostPend&&!hud.phone.classList.contains('on')){m.hostT-=dt;if(m.hostT<=0){spawnHostiles(m.hostPend);m.hostPend=0}}
  if(st.gPend&&!m&&!st.over){st.gWait=(st.gWait||0)-dt;if(st.gWait<=0&&!hud.phone.classList.contains('on')){st.gPend=0;gCall();return}}
  if(!m){if(st.over)return;for(const d of givers()){const [x,y]=ctrT(...d.gpos);if(hyp(o.x-x,o.y-y)<TS*1.6){startMission(d);break}}return}
  if(m.def.time){m.t-=dt;if(m.t<=0)return failM('Tempo scaduto')}
