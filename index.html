@@ -106,7 +106,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <div class="story">In Abruzzo il lavoro è saltato, e la convivenza con la morosa pure. Torni a San Marino col pullman, senza un soldo in tasca, e scendi al Ponte di Confine di Dogana, sotto la scritta "Benvenuti nell'antica terra della libertà".<br><br>Al telefono risponde solo <b>Simon</b>: amico di sempre, sbirro, e non proprio onesto. Presto ritroverai anche il <b>Dottor Mike</b>, sempre di turno all'Ospedale di Stato, e <b>Luke</b>, ingegnere meccanico di Falciano. E poi c'è <b>G</b>, l'amico d'infanzia, che da Rimini continua a chiederti quando passi a trovarlo.</div>
   <div class="row"><button class="big" id="play" disabled>CARICO LA MAPPA…</button><button class="big alt" id="tutB">TUTORIAL</button></div>
   <div id="load">Scarico lo stradario di San Marino…</div>
-  <p class="fine">Versione 49 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+  <p class="fine">Versione 50 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
  </div>
 </div>
 <div class="ov" id="tut"><div class="panel tutp">
@@ -138,7 +138,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <div class="row"><button class="sb" id="tutX">CHIUDI</button></div>
 </div></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v49</span></h3><ol id="mlist"></ol>
+ <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v50</span></h3><ol id="mlist"></ol>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
@@ -687,8 +687,8 @@ function buildMissions(){const S_='SIMON',M_='DOTTOR MIKE';
   intro:'Ad Acquaviva c\'è una birra speciale, artigianale, introvabile, con una gradazione alcolica altissima: 28 gradi, roba da stendere un vichingo. Prendila e portamela a Dogana, io ti aspetto lì. Intera, mi raccomando: se la rompi non ti parlo più.',
   steps:[{goto:'acqua',getbeer:1,txt:'Ritira la birra speciale ad Acquaviva'},{goto:'dogana',beer:1,meetG:1,txt:'Porta la birra a G a Dogana, senza romperla'}],
   outro:'Fresca e intera. Questa è amicizia vera. Però da solo non la apro: a 28 gradi va bevuta in compagnia. Vieni a Rimini e ce la scoliamo insieme, io porto i bicchieri, tu porti te stesso. Quando passi?'},
- {id:'G3',who:'G',giver:'g',phone:1,t:'In nome del black metal',req:['G2'],pay:9000,
-  intro:'In nome del black metal: procurati una tanica di benzina al distributore e dai fuoco alla chiesa su in Città. Poi scappa. Corpse paint facoltativo.',
+ {id:'G3',who:'G',giver:'g',phone:1,noRimini:1,t:'In nome del black metal',req:['G2'],pay:9000,
+  intro:'In nome del black metal: procurati una tanica di benzina al distributore e dai fuoco alla chiesa su in Città. Poi scappa. Corpse paint facoltativo. Appena hai finito il lavoro vieni da me: ti offro volentieri un sushi.',
   steps:[{goto:'fuel',getfuel:1,txt:'Riempi una tanica al distributore'},{goto:'chiesa',foot:1,burn:1,heat:3,txt:'Dai fuoco alla chiesa in Città (a piedi)'},{lose:1,txt:'Semina la Gendarmeria'}],
   outro:'Ce l\'hai fatta, ma che fatica. In Norvegia è più facile: le chiese sono di legno, qui sono tutte di pietra. Mannaggia ai Romani.'}];
  MS.find(m=>m.id==='F1').intro='La mala vuole tutti e tre: me, Mike e Luke. Mike è già sull\'ambulanza qui all\'Ospedale: sali, poi carica me al Comando e Luke alla sua officina di Falciano, poi portaci fuori verso Rimini: G ci aspetta al bordo della mappa. Nuova vita e piadina!';
@@ -699,7 +699,7 @@ const avail=()=>MS.filter(m=>!m.phone&&!st.done[m.id]&&m.req.every(r=>st.done[r]
 st.gcool={};
 const givers=()=>avail().filter(m=>!(st.gcool[m.giver]>0));
 function startMission(def){st.m={def,i:0,t:def.time||0,car:null,pcar:null,pass:null,hostiles:[],structs:[]};
- if(def.structs)for(const [kd,at,nm] of def.structs){const sp=snap(L[at],(v,i,j)=>v===S&&(tl(i+1,j)===R||tl(i-1,j)===R||tl(i,j+1)===R||tl(i,j-1)===R),25);const o=mkStruct(kd,sp,nm);structs.push(o);st.m.structs.push(o)}phone(def.who,def.introNow||(def.who==='G'?RIMINI[Math.random()*RIMINI.length|0]+' Intanto però mi serve un favore. '+def.intro:def.intro));def.introNow=null;
+ if(def.structs)for(const [kd,at,nm] of def.structs){const sp=snap(L[at],(v,i,j)=>v===S&&(tl(i+1,j)===R||tl(i-1,j)===R||tl(i,j+1)===R||tl(i,j-1)===R),25);const o=mkStruct(kd,sp,nm);structs.push(o);st.m.structs.push(o)}phone(def.who,def.introNow||(def.who==='G'&&!def.noRimini?RIMINI[Math.random()*RIMINI.length|0]+' Intanto però mi serve un favore. '+def.intro:def.intro));def.introNow=null;
  if(def.spawn){const at=L[def.spawn.at];const sp=snap(at,v=>v===R||v===PARK||v===S,30);const [x,y]=ctrT(...sp);const c=mkCar(def.spawn.type,x,y,0,'park',def.spawn.col);
   for(let k=0;k<8&&hitC(c,c.x,c.y);k++)c.a+=PI/4;c.target=true;if(def.spawn.hp)c.hp=c.mh=def.spawn.hp;cars.push(c);st.m.car=c}
  stepStart()}
@@ -744,7 +744,7 @@ function updMission(dt){const o=pp(),m=st.m;
   m.i++;if(m.i>=m.def.steps.length)passM();else{sfx('chime');stepStart()}}}
 const RIMINI=['Ciao. Ma quando passi a Rimini a trovarmi?','Ehi. Sono a Rimini, il mare è lì, la piadina pure. Tu quando vieni?','Pronto? Ti sto aspettando a Rimini da settimane. Il divano è pronto.','Ciao. Rimini, lungomare, birra. Quando? Dimmi un giorno.','Oh. Senti, ma tu a Rimini ci passi o no? Sono quindici minuti di macchina.','Ciao. Ho comprato un disco nuovo, si ascolta solo dal vivo, cioè a casa mia, a Rimini. Quando passi?'];
 function gCall(){const ask=RIMINI[Math.random()*RIMINI.length|0];const def=MS.find(m=>m.giver==='g'&&!st.done[m.id]&&m.req.every(r=>st.done[r]));
- if(def){def.introNow=ask+' Intanto però mi serve un favore. '+def.intro;startMission(def)}else phone('G',ask);save()}
+ if(def){def.introNow=def.noRimini?def.intro:ask+' Intanto però mi serve un favore. '+def.intro;startMission(def)}else phone('G',ask);save()}
 function target(){const m=st.m;if(!m){const a=givers();if(!a.length)return null;const o=pp();a.sort((p,q)=>hyp(ctrT(...p.gpos)[0]-o.x,ctrT(...p.gpos)[1]-o.y)-hyp(ctrT(...q.gpos)[0]-o.x,ctrT(...q.gpos)[1]-o.y));return ctrT(...a[0].gpos)}
  const s=m.def.steps[m.i];if(s.collect){if(!m.items||!m.items.length)return null;const o=pp();let b=null,bd=1e9;for(const it of m.items){const [x,y]=ctrT(...it),d=hyp(x-o.x,y-o.y);if(d<bd){bd=d;b=[x,y]}}return b}if(s.meetG&&m.vip)return [m.vip.x,m.vip.y];if(s.grab)return m.car?[m.car.x,m.car.y]:null;if(s.destroy!=null){const o=m.structs[s.destroy];return [o.x,o.y]}if(s.boss)return m.boss?[m.boss.x,m.boss.y]:null;if(s.detonate||s.lose)return null;if(s.spray){const o=pp();let b=null,bd=1e9;for(const g of SPRAY){const [x,y]=ctrT(g.x,g.y),d=hyp(x-o.x,y-o.y);if(d<bd){bd=d;b=[x,y]}}return b}if(s.pick)return m.vip?[m.vip.x,m.vip.y]:null;return ctrT(...(s.at?L[s.at]:L[s.goto]))}
 
