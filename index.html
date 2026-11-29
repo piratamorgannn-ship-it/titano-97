@@ -114,7 +114,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <div class="story">In Abruzzo il lavoro è saltato, e la convivenza con la morosa pure. Torni a San Marino col pullman, senza un soldo in tasca, e scendi al Ponte di Confine di Dogana, sotto la scritta "Benvenuti nell'antica terra della libertà".<br><br>Al telefono risponde solo <b>Simon</b>: amico di sempre, sbirro, e non proprio onesto. Presto ritroverai anche il <b>Dottor Mike</b>, sempre di turno all'Ospedale di Stato, e <b>Luke</b>, ingegnere meccanico di Falciano. E poi c'è <b>G</b>, l'amico d'infanzia, che da Rimini continua a chiederti quando passi a trovarlo.</div>
   <div class="row"><button class="big" id="play" disabled>CARICO LA MAPPA…</button><button class="big alt" id="tutB">TUTORIAL</button></div>
   <div id="load">Scarico lo stradario di San Marino…</div>
-  <p class="fine">Versione 53 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+  <p class="fine">Versione 54 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
  </div>
 </div>
 <div class="ov" id="tut"><div class="panel tutp">
@@ -148,7 +148,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <div class="row"><button class="sb" id="tutX">CHIUDI</button></div>
 </div></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v53</span></h3><ol id="mlist"></ol>
+ <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v54</span></h3><ol id="mlist"></ol>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
@@ -449,7 +449,7 @@ let structs=[],fires=[];
 function sprayTick(dt){for(const g of SPRAY)if(g.cd>0)g.cd-=dt;const c=player.car;
  if(st.spray){st.spray.t-=dt;if(c){c.spd=0}st.bust=0;if(st.spray.t<=0){const sp=st.spray;st.spray=null;if(c&&c.mode!=='wreck'){const cols=['#2a7a3a','#1f4fb0','#e9b62e','#e8e4d6','#8e44ad','#1b1b1e','#d8662a','#5eb6e4','#c8302a','#7f8c8d'].filter(x=>x!==c.col);c.col=cols[Math.random()*cols.length|0]}
    st.wanted=0;st.cool=0;for(const q of cars)if(q.mode==='police')aiReset(q);peds=peds.filter(p=>!p.cop||vis(p.x,p.y,10));for(const p of peds)if(p.cop)p.cop=0;sp.g.cd=20;if(st.m)st.m.sprayed=1;sfx('chime');big('SCHIZZA&SCAPPA',sp.w?'Nuovo colore: la Gendarmeria non ti riconosce più':'Nuovo colore, nuova vita!',2.6)}return}
- if(!c||st.over)return;for(const g of SPRAY){const [x,y]=ctrT(g.x,g.y);const dr=g.dir||[0,0],sx2=x+dr[0]*TS*1.6,sy2=y+dr[1]*TS*1.6;if(hyp(c.x-x,c.y-y)<TS*3.2||hyp(c.x-sx2,c.y-sy2)<TS*2.6){if(g.cd>0)continue;
+ if(!c||st.over)return;for(const g of SPRAY){const [x,y]=ctrT(g.x,g.y);const dr=g.dir||[0,0],sx2=x+dr[0]*TS*1.6,sy2=y+dr[1]*TS*1.6;if(hyp(c.x-x,c.y-y)<TS*3.2||hyp(c.x-sx2,c.y-sy2)<TS*2.6){if(g.cd>0)continue;if(st.m&&st.m.def.id==='F1'){if(!g.msg||time-g.msg>4){g.msg=time;hint('Durante la fuga finale lo Schizza&Scappa è chiuso!')}continue}
    st.spray={t:2,g,w:st.wanted>0};c.x=x;c.y=y;c.spd=0;popup(x,y-22,'SPRUZZ...','#ff4fa3');sfx('skid');return}}}
 function drawSpray(){for(const g of SPRAY){const x=(g.x+.5)*TS,y=(g.y+.5)*TS;if(!vis(x,y,160))continue;
  if(!g.dir){g.dir=[0,1];for(const [a,b] of [[0,1],[1,0],[0,-1],[-1,0]])if(tl(g.x+a,g.y+b)===R){g.dir=[a,b];break}}
@@ -684,7 +684,7 @@ function buildMissions(){const S_='SIMON',M_='DOTTOR MIKE';
   intro:'Bel, ascolta: il mio Capo firma progetti di motori che si piantano e dà la colpa a me. Oggi passeggia in Città con la scorta. Investilo. Ripeto: investilo. Poi fila dritto allo Schizza&Scappa più vicino, che ti cambiano colore e la Gendarmeria ti perde.',
   steps:[{boss:true,hostile:2,car:true,txt:'Investi il Capo di Luke in Città'},{spray:1,txt:'Vai allo Schizza&Scappa più vicino'}],
   outro:'Il Capo è in ottime mani, quelle dell\'Ospedale di Stato. Mike dice che se la caverà, purtroppo. Comunque grazie bel: da domani il capo sono io.'},
- {id:'F1',who:S_,giver:'hospF',t:'Fuga dal Titano',req:['S4','M4'],pay:25000,
+ {id:'F1',who:S_,giver:'hospF',t:'Fuga dal Titano',req:['S4','M4','L3','G3'],pay:25000,
   intro:'La mala vuole tutti e tre. Prendi l\'ambulanza, carica Mike qui e me al Comando, e portaci al confine di Dogana. Poi Rimini, piadina e nuova vita!',
   spawn:{type:'amb',at:'hosp'},
   steps:[{grab:true,heat:3,crew:'Mike',txt:'Sali sull\'ambulanza dell\'Ospedale: Mike ti aspetta già dentro'},{pick:'Simon',at:'cmd',tgt:true,txt:'Carica Simon al Comando'},{pick:'Luke',at:'luke',tgt:true,txt:'Carica Luke alla sua officina di Falciano'},{goto:'gEdge',tgt:true,hostile:4,meetG:1,noItaly:1,txt:'Raggiungi G al bordo della mappa, verso Rimini'}],
@@ -722,7 +722,7 @@ function stepStart(){const m=st.m,s=m.def.steps[m.i];if(!s)return;
  if(s.hostile){m.hostPend=s.hostile;m.hostT=m.i===0?10:4}}
 function spawnHostiles(n){const m=st.m;for(let k=0;k<n;k++){const sp=ringTile(10,18,v=>v===R);if(!sp)continue;const [x,y]=ctrT(...sp);const c=mkCar(['oddi','merce','rum'][k%3],x,y,0,'gang',['#141416','#5a2430','#1b1b1e'][k%3]);c.hp=c.mh=80;cars.push(c);m.hostiles.push(c)}popup(pp().x,pp().y-24,'ARRIVA LA MALA!','#ff5a5a');sfx('fail')}
 function endMission(){const m=st.m;if(!m)return;structs=structs.filter(o=>!m.structs.includes(o)||o.dead);if(m.bomb){m.bomb.bomb=0;m.bomb.target=false}if(m.boss&&!m.boss.dead){const i=peds.indexOf(m.boss);if(i>=0)peds.splice(i,1)}if(m.car)m.car.target=false;for(const c of m.hostiles)if(c.mode==='gang')aiReset(c);if(m.vip){const i=peds.indexOf(m.vip);if(i>=0)peds.splice(i,1)}st.m=null}
-function passM(){const m=st.m;st.gcool[m.def.giver]=13;if(m.def.giver!=='g'){st.gCnt=(st.gCnt||0)+1;if(!st.gNeed)st.gNeed=2+(Math.random()<.5?1:0);if(st.gCnt>=st.gNeed){st.gPend=1;st.gCnt=0;st.gNeed=2+(Math.random()<.5?1:0);st.gWait=16}}st.money+=m.def.pay;st.done[m.def.id]=1;endMission();sfx('chime');big('MISSIONE COMPIUTA','+$'+m.def.pay.toLocaleString('it-IT'),3);
+function passM(){const m=st.m;st.gcool[m.def.giver]=13;if(m.def.giver!=='g'){st.gCnt=(st.gCnt||0)+1;if(!st.gNeed)st.gNeed=2+(Math.random()<.5?1:0);const restG=MS.some(q=>q.giver==='g'&&!st.done[q.id]),restO=MS.some(q=>!q.phone&&q.id!=='F1'&&!st.done[q.id]&&q.id!==m.def.id);if(restG&&!restO)st.gCnt=st.gNeed;if(st.gCnt>=st.gNeed){st.gPend=1;st.gCnt=0;st.gNeed=2+(Math.random()<.5?1:0);st.gWait=16}}st.money+=m.def.pay;st.done[m.def.id]=1;{const rg=MS.some(q=>q.giver==='g'&&!st.done[q.id]),ro=MS.some(q=>!q.phone&&q.id!=='F1'&&!st.done[q.id]);if(rg&&!ro){st.gPend=1;st.gWait=16}}endMission();sfx('chime');big('MISSIONE COMPIUTA','+$'+m.def.pay.toLocaleString('it-IT'),3);
  setTimeout(()=>phone(m.def.who,m.def.outro,9),3200);
  if(!avail().length&&!st.won){st.won=true;setTimeout(()=>big('IL TITANO È TUO','Storia completata. Gira libero per San Marino.',6),12500)}save()}
 function failM(why,silent){if(!st.m)return;endMission();if(!silent){big('MISSIONE FALLITA',why,3);sfx('fail')}}
