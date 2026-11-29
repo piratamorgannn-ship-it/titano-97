@@ -533,7 +533,8 @@ function buildMissions(){const S_='SIMON',M_='DOTTOR MIKE';
   outro:'Ce l\'avete fatta. Simon e Mike salutano dal finestrino. Tu resti: ormai il Titano è tuo.'}];
  const G2={simon:L.simon,hospF:L.hospF};for(const m of MS)m.gpos=G2[m.giver]}
 const avail=()=>MS.filter(m=>!st.done[m.id]&&m.req.every(r=>st.done[r]));
-const givers=()=>st.mcool>0?[]:avail();
+st.gcool={};
+const givers=()=>avail().filter(m=>!(st.gcool[m.giver]>0));
 function startMission(def){st.m={def,i:0,t:def.time||0,car:null,pcar:null,pass:null,hostiles:[]};phone(def.who,def.intro,10);
  if(def.spawn){const at=L[def.spawn.at];const sp=snap(at,v=>v===R||v===PARK||v===S,30);const [x,y]=ctrT(...sp);const c=mkCar(def.spawn.type,x,y,0,'park',def.spawn.col);
   for(let k=0;k<8&&hitC(c,c.x,c.y);k++)c.a+=PI/4;c.target=true;cars.push(c);st.m.car=c}
@@ -543,12 +544,13 @@ function stepStart(){const m=st.m,s=m.def.steps[m.i];if(!s)return;
  if(s.hostile){for(let k=0;k<s.hostile;k++){const sp=ringTile(10,18,v=>v===R);if(!sp)continue;const [x,y]=ctrT(...sp);const c=mkCar(['oddi','merce','rum'][k%3],x,y,0,'gang',['#141416','#5a2430','#1b1b1e'][k%3]);c.hp=80;cars.push(c);m.hostiles.push(c)}
   if(s.hostile)popup(pp().x,pp().y-24,'TI STANNO SEGUENDO!','#ff5a5a')}}
 function endMission(){const m=st.m;if(!m)return;if(m.car)m.car.target=false;for(const c of m.hostiles)if(c.mode==='gang')aiReset(c);if(m.vip){const i=peds.indexOf(m.vip);if(i>=0)peds.splice(i,1)}st.m=null}
-function passM(){const m=st.m;st.mcool=13;st.money+=m.def.pay;st.done[m.def.id]=1;endMission();sfx('chime');big('MISSIONE COMPIUTA','+$'+m.def.pay.toLocaleString('it-IT'),3);
+function passM(){const m=st.m;st.gcool[m.def.giver]=13;st.money+=m.def.pay;st.done[m.def.id]=1;endMission();sfx('chime');big('MISSIONE COMPIUTA','+$'+m.def.pay.toLocaleString('it-IT'),3);
  setTimeout(()=>phone(m.def.who,m.def.outro,9),3200);
  if(!avail().length&&!st.won){st.won=true;setTimeout(()=>big('IL TITANO È TUO','Storia completata. Gira libero per San Marino.',6),12500)}save()}
 function failM(why,silent){if(!st.m)return;endMission();if(!silent){big('MISSIONE FALLITA',why,3);sfx('fail')}}
 function updMission(dt){const o=pp(),m=st.m;
- if(!m){if(st.mcool>0){st.mcool-=dt;return}if(st.over)return;for(const d of givers()){const [x,y]=ctrT(...d.gpos);if(hyp(o.x-x,o.y-y)<TS*1.6){startMission(d);break}}return}
+ for(const k in st.gcool)if(st.gcool[k]>0)st.gcool[k]-=dt;
+ if(!m){if(st.over)return;for(const d of givers()){const [x,y]=ctrT(...d.gpos);if(hyp(o.x-x,o.y-y)<TS*1.6){startMission(d);break}}return}
  if(m.def.time){m.t-=dt;if(m.t<=0)return failM('Tempo scaduto')}
  const s=m.def.steps[m.i];let ok=false;const spd=player.car?Math.abs(player.car.spd):0;
  if(s.grab)ok=player.car===m.car;
@@ -675,7 +677,7 @@ function hudTick(dt){const mny='$'+String(st.money).padStart(8,'0');if(hud.money
  const hp=player.car?player.car.hp:player.hp;hud.hpb.style.width=clamp(hp,0,100)+'%';hud.hpb.style.background=hp<30?'#e0201b':hp<60?'#ffd21f':'#4bd34b';hud.hpl.textContent=player.car?'AUTO':'VITA';
  const ck=String(Math.floor(st.clock)).padStart(2,'0')+':'+String(Math.floor(st.clock%1*60/10)*10).padStart(2,'0');if(ck!==lastClock){hud.clock.textContent=ck;lastClock=ck}
  let h;if(st.hintT>0){st.hintT-=dt;h='<b>'+st.hint+'</b>'}else if(st.m){const s=st.m.def.steps[st.m.i];h=(s?s.txt:'')+(st.m.def.time?' <b>'+Math.ceil(st.m.t)+'s</b>':'')+(st.m.pass?'<br>A bordo: <b>'+st.m.pass+'</b>':'')}
- else if(st.mcool>0)h='Missione compiuta. Nuovi incarichi tra poco…';else{const a=avail();h=a.length?'Vai da <b>'+(a[0].giver==='simon'?'Simon':'Dottor Mike')+'</b>'+(a.length>1?' o <b>'+(a[1].giver==='simon'?'Simon':'Dottor Mike')+'</b>':''):'Gira libero per il Titano'}
+ else if(avail().length&&!givers().length)h='Missione compiuta. Nuovi incarichi tra poco…';else{const a=givers();h=a.length?'Vai da <b>'+(a[0].giver==='simon'?'Simon':'Dottor Mike')+'</b>'+(a.length>1?' o <b>'+(a[1].giver==='simon'?'Simon':'Dottor Mike')+'</b>':''):'Gira libero per il Titano'}
  if(!player.car&&st.hintT<=0){const rf=nearFood(),sm=rf?null:nearStop();if(rf)h='<b>'+esc(rf.name)+'</b>: premi AUTO per mangiare<br>'+h;else if(sm)h='<b>Smuvi</b>: premi AUTO per prendere il bus<br>'+h}
  if(h!==lastH){hud.obj.innerHTML=h;lastH=h}
  if(st.phT>0){st.phT-=dt;if(st.phT<=0)hud.phone.classList.remove('on')}
