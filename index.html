@@ -108,10 +108,10 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <li>Tastiera: frecce o WASD, E auto, Spazio freno, Q sirena, M mappa</li>
   <li>Per installarlo: menu del browser, "Aggiungi a schermata Home"</li>
  </ul>
- <p class="fine">Versione 43 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+ <p class="fine">Versione 44 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
 </div></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v43</span></h3><ol id="mlist"></ol>
+ <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v44</span></h3><ol id="mlist"></ol>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
@@ -355,6 +355,9 @@ function travelTo(sm){closeMap();if(st.wanted>0){big('SMUVI','Con la polizia all
 let AC=null,muted=false,sir=null,eng=null;
 function tone(f,d,type='square',v=.05,sl=0){if(!AC||muted)return;const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime;o.type=type;o.frequency.setValueAtTime(f,t0);if(sl)o.frequency.linearRampToValueAtTime(Math.max(20,f+sl),t0+d);g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g).connect(AC.destination);o.start();o.stop(t0+d+.02)}
 function noise(d,v){if(!AC||muted)return;const b=AC.createBuffer(1,AC.sampleRate*d|0,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(AC.destination);s.start()}
+function ringG(){if(!AC||muted)return;const N={E6:1318.5,D6:1174.7,C6:1046.5,B5:987.8,A5:880,G5:784,'F#5':740,E5:659.3,D5:587.3};
+ const mel=[['E6',1],['C6',1],['G5',1],['C6',1],['E6',1],['G6',0],['D6',2],['B5',1],['D6',1],['F#5',2],['A5',2],['G5',4]],u=.085;let t=AC.currentTime+.05;
+ for(let rep=0;rep<2;rep++){for(const [n,d] of mel){if(!d)continue;const f=N[n]||1568,o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.045,t);g.gain.setValueAtTime(.045,t+d*u*.8);g.gain.linearRampToValueAtTime(0,t+d*u*.95);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d*u);t+=d*u}t+=.35}}
 function sfx(k){if(k==='crash')noise(.22,.25);else if(k==='boom'){noise(.9,.5);tone(70,.7,'sawtooth',.12,-40)}else if(k==='hit')tone(320,.12,'square',.05,-220);
  else if(k==='ring'){for(let i=0;i<4;i++)setTimeout(()=>tone(1320,.08,'square',.035),i*110)}else if(k==='chime'){tone(660,.12,'square',.05);setTimeout(()=>tone(990,.18,'square',.05),120)}
  else if(k==='door')tone(140,.08,'square',.06,-60);else if(k==='fail')tone(300,.5,'sawtooth',.06,-200);else if(k==='skid')noise(.12,.05);else if(k==='shot'){noise(.07,.18);tone(900,.05,'square',.03,-600)}}
@@ -366,7 +369,7 @@ function loops(){if(!AC)return;const o=pp();const on=!muted&&running&&!paused&&(
 const hud={money:$('money'),stars:$('stars'),sp:[...$('stars').children],hpb:$('hpb'),hpl:$('hpl'),obj:$('obj'),phone:$('phone'),pwho:$('pwho'),ptxt:$('ptxt'),big:$('big'),place:$('place'),radio:$('radio'),clock:$('clock')};
 const phQ=[];
 const AVA={SIMON:'simon.png','DOTTOR MIKE':'mike.png',LUKE:'luke.png',G:'g.png'};
-function phShow(who,txt){const av=AVA[who];$('pav').classList.toggle('on',!!av);if(av)$('pav').src=av;$('phint').textContent='tocca per chiudere'+(phQ.length?' (+'+phQ.length+')':'')+(matchMedia('(pointer:fine)').matches?' · Invio':'');hud.pwho.textContent=who;hud.ptxt.textContent=txt;hud.phone.classList.add('on');const sc=hud.phone.querySelector('.scr');sc.scrollTop=0;if(sc.scrollHeight>sc.clientHeight+4)$('phint').textContent='scorri per leggere tutto · '+$('phint').textContent;sfx('ring')}
+function phShow(who,txt){const av=AVA[who];$('pav').classList.toggle('on',!!av);if(av)$('pav').src=av;$('phint').textContent='tocca per chiudere'+(phQ.length?' (+'+phQ.length+')':'')+(matchMedia('(pointer:fine)').matches?' · Invio':'');hud.pwho.textContent=who;hud.ptxt.textContent=txt;hud.phone.classList.add('on');const sc=hud.phone.querySelector('.scr');sc.scrollTop=0;if(sc.scrollHeight>sc.clientHeight+4)$('phint').textContent='scorri per leggere tutto · '+$('phint').textContent;if(who==='G')ringG();else sfx('ring')}
 function phone(who,txt){if(hud.phone.classList.contains('on')){if(hud.ptxt.textContent!==txt){phQ.push([who,txt]);$('phint').textContent='tocca per chiudere (+'+phQ.length+')'}return}phShow(who,txt)}
 let phY=null;hud.phone.addEventListener('pointerdown',e=>{e.stopPropagation();phY=[e.clientX,e.clientY]});hud.phone.addEventListener('pointerup',e=>{e.stopPropagation();if(!phY||hyp(e.clientX-phY[0],e.clientY-phY[1])>8){phY=null;return}phY=null;hud.phone.classList.remove('on');if(phQ.length){const [w,t]=phQ.shift();setTimeout(()=>phShow(w,t),250)}});
 function big(t,s,d=3){hud.big.querySelector('h2').textContent=t;hud.big.querySelector('p').textContent=s;hud.big.classList.add('on');st.bigT=d}
