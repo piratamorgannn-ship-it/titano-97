@@ -114,7 +114,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <div class="story">In Abruzzo il lavoro è saltato, e la convivenza con la morosa pure. Torni a San Marino col pullman, senza un soldo in tasca, e scendi al Ponte di Confine di Dogana, sotto la scritta "Benvenuti nell'antica terra della libertà".<br><br>Al telefono risponde solo <b>Simon</b>: amico di sempre, sbirro, e non proprio onesto. Presto ritroverai anche il <b>Dottor Mike</b>, sempre di turno all'Ospedale di Stato, e <b>Luke</b>, ingegnere meccanico di Falciano. E poi c'è <b>G</b>, l'amico d'infanzia, che da Rimini continua a chiederti quando passi a trovarlo.</div>
   <div class="row"><button class="big" id="play" disabled>CARICO LA MAPPA…</button><button class="big alt" id="tutB">TUTORIAL</button></div>
   <div id="load">Scarico lo stradario di San Marino…</div>
-  <p class="fine">Versione 61 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+  <p class="fine">Versione 62 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
  </div>
 </div>
 <div class="ov" id="tut"><div class="panel tutp">
@@ -148,7 +148,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <div class="row"><button class="sb" id="tutX">CHIUDI</button></div>
 </div></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v61</span></h3><ol id="mlist"></ol>
+ <h3>PAUSA — SCEGLI UNA MISSIONE <span style="color:#7fd0ff">· v62</span></h3><ol id="mlist"></ol>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
@@ -1082,7 +1082,7 @@ $('play').addEventListener('click',()=>{try{AC=new(window.AudioContext||window.w
  if(!Object.keys(st.done).length&&!player.car&&hyp(player.x-ctrT(...(L.start||L.dogF))[0],player.y-ctrT(...(L.start||L.dogF))[1])<50)intro();else phone('SIMON','Bentornato sul Titano, fratm\'.',4)});
 if(location.search.includes('debug'))window.T97={st,player,get L(){return L},get cars(){return cars},get MS(){return MS},startMission,cam,tAt,mkCar,get structs(){return structs},get peds(){return peds},get SMUVI(){return SMUVI},get RISTORI(){return RISTORI},get dealers(){return DEALERS},get spray(){return SPRAY},openMap,travelTo};
 boot();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl&&!running){rl=true;location.reload()}})}
 let last=performance.now();
 function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(running&&!paused&&tt){try{update(dt)}catch(e){console.error(e)}}else{if(carSir){carSir.o.stop();carSir=null}if(ambS){ambS.o.stop();ambS=null}}try{render()}catch(e){console.error(e)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
