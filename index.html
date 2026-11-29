@@ -655,7 +655,7 @@ function stepStart(){const m=st.m,s=m.def.steps[m.i];if(!s)return;
  if(s.collect){m.items=[];const zi=meta.zones.indexOf('Chiesanuova')+1;const c=L[s.at];for(let n=0;n<400&&m.items.length<s.collect;n++){const i=Math.round(c[0]+(Math.random()-.5)*60),j=Math.round(c[1]+(Math.random()-.5)*60);const v=tl(i,j);if(!(v===R||v===S||v===Q))continue;if(zi>0&&zl[j*W+i]!==zi)continue;if(m.items.some(q=>hyp(q[0]-i,q[1]-j)<8))continue;m.items.push([i,j])}
   while(m.items.length<s.collect){const t=snap([c[0]+(Math.random()-.5)*30,c[1]+(Math.random()-.5)*30],onRoad,20);m.items.push(t)}m.got=0}
  if(s.meetG){const at=s.goto==='gEdge'?L.gEdge:snap(L[s.goto],onCurb,20);const [x,y]=ctrT(...at);m.vip=mkPed(x,y,{vip:'G',col:'#1b1b1e',hair:'#6b7b4f',leg:'#1b1b1e'});peds.push(m.vip)}
- if(s.boss){const [x,y]=ctrT(...snap(L.citta,v=>v===S||v===Q,20));m.boss=mkPed(x,y,{boss:1,col:'#2c3e50',hair:'#c8c8c8',leg:'#1b1b1e'});peds.push(m.boss)}
+ if(s.boss){const [x,y]=ctrT(...snap(L.citta,(v,i,j)=>(v===S||v===Q)&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>tl(i+a,j+b)===R),25));m.boss=mkPed(x,y,{boss:1,col:'#2c3e50',hair:'#c8c8c8',leg:'#1b1b1e'});peds.push(m.boss)}
  if(s.pick){const [x,y]=ctrT(...snap(L[s.at],onCurb,20));m.vip=mkPed(x,y,Object.assign({vip:s.pick},CHAR[s.pick]||{}));peds.push(m.vip)}
  if(s.hostile){m.hostPend=s.hostile;m.hostT=m.i===0?10:4}}
 function spawnHostiles(n){const m=st.m;for(let k=0;k<n;k++){const sp=ringTile(10,18,v=>v===R);if(!sp)continue;const [x,y]=ctrT(...sp);const c=mkCar(['oddi','merce','rum'][k%3],x,y,0,'gang',['#141416','#5a2430','#1b1b1e'][k%3]);c.hp=c.mh=80;cars.push(c);m.hostiles.push(c)}popup(pp().x,pp().y-24,'ARRIVA LA MALA!','#ff5a5a');sfx('fail')}
@@ -793,6 +793,7 @@ function italyTick(dt){const o=pp(),i=Math.floor(o.x/TS),j=Math.floor(o.y/TS),in
  else{italyT=0;ov.classList.remove('on')}
  if((!inIt||paused||muted)&&carSir){carSir.o.stop();carSir=null}}
 function mvFoot(dx,dy){const r=4,ok=(x,y)=>!solidF(x-r,y-r)&&!solidF(x+r,y-r)&&!solidF(x-r,y+r)&&!solidF(x+r,y+r);if(ok(player.x+dx,player.y))player.x+=dx;if(ok(player.x,player.y+dy))player.y+=dy}
+const carOK=v=>v===S||v===Q||v===PARK||v===R;
 function updPed(p,dt){if(p.medic)return medicTick(p,dt);if(p.down>0){if(!p.dead)p.down-=dt;const nx=p.x+p.vx*dt,ny=p.y+p.vy*dt;if(!solidF(nx,ny)){p.x=nx;p.y=ny}p.vx*=.9;p.vy*=.9;return}
  if(p.vip){const o=pp();p.a=Math.atan2(o.y-p.y,o.x-p.x);return}
  if(p.cop&&st.wanted>0){const o=pp(),dx=o.x-p.x,dy=o.y-p.y,d=hyp(dx,dy)||1,sp=p.cop==='swat'?78:72;p.a=Math.atan2(dy,dx);
@@ -801,10 +802,10 @@ function updPed(p,dt){if(p.medic)return medicTick(p,dt);if(p.down>0){if(!p.dead)
   if(st.wanted>=3&&d<170)shootFrom(p,p.cop==='swat'?1:1.9,p.cop==='swat'?7:5,dt);return}
  let sp=22,gx=p.tx,gy=p.ty;
  if(p.panic>0){p.panic-=dt;sp=68;const dx=p.x-p.fx,dy=p.y-p.fy,d=hyp(dx,dy)||1;gx=p.x+dx/d*30;gy=p.y+dy/d*30}
- else if(hyp(gx-p.x,gy-p.y)<3){const i=Math.floor(p.x/TS),j=Math.floor(p.y/TS),o=[];for(const [dx,dy] of N8)if(PEDW[tl(i+dx,j+dy)])o.push([i+dx,j+dy]);
+ else if(hyp(gx-p.x,gy-p.y)<3){const i=Math.floor(p.x/TS),j=Math.floor(p.y/TS),o=[];for(const [dx,dy] of N8)if(p.boss?carOK(tl(i+dx,j+dy)):PEDW[tl(i+dx,j+dy)])o.push([i+dx,j+dy]);
   const t=o.length?o[Math.floor(Math.random()*o.length)]:[i,j];p.tx=(t[0]+.2+Math.random()*.6)*TS;p.ty=(t[1]+.2+Math.random()*.6)*TS;return}
  const dx=gx-p.x,dy=gy-p.y,d=hyp(dx,dy)||1,nx=p.x+dx/d*sp*dt,ny=p.y+dy/d*sp*dt;
- if(!solidF(nx,ny)&&(p.panic>0||PEDW[tAt(nx,ny)])){p.x=nx;p.y=ny;p.a=Math.atan2(dy,dx);p.walk+=dt*sp*.35}else{p.tx=p.x;p.ty=p.y}
+ if(!solidF(nx,ny)&&(p.boss?carOK(tAt(nx,ny)):(p.panic>0||PEDW[tAt(nx,ny)]))){p.x=nx;p.y=ny;p.a=Math.atan2(dy,dx);p.walk+=dt*sp*.35}else{p.tx=p.x;p.ty=p.y}
  if(p.panic<=0)for(const c of cars)if(Math.abs(c.spd)>110&&Math.abs(c.x-p.x)<60&&hyp(c.x-p.x,c.y-p.y)<60){p.panic=2;p.fx=c.x;p.fy=c.y;break}}
 let lastH='',lastClock='';
 function hudTick(dt){{const pc=player.car,sb=$('bSir');if(sb)sb.classList.toggle('on',!!(pc&&pc.type==='amb'&&!st.over))}const mny='$'+String(st.money).padStart(8,'0');if(hud.money.textContent!==mny)hud.money.textContent=mny;
