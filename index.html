@@ -72,8 +72,9 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 .panel ol{padding-left:22px;font-size:20px;line-height:1.12;margin:0 0 14px}
 .panel li{margin-bottom:6px}.panel li .play{margin:0 0 0 6px;min-height:30px;padding:6px 8px;font-size:8px}.panel li.done{color:#7fd67f}.panel li.cur{color:var(--yl)}.panel li.lock{color:#6c7a84}
 .panel .row{display:flex;flex-wrap:wrap;gap:10px}.panel .sb{margin:0}
-#mapwrap{position:relative;max-width:100%;max-height:100%}
-#mapc{display:block;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);border:3px solid var(--az)}
+#mapov{padding:0;background:#1b2a16}#mapc{position:absolute;inset:0;width:100vw;height:100vh;touch-action:none}
+#mapHead{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 10px);text-align:center;font:10px/1.4 "Press Start 2P",monospace;color:var(--yl);text-shadow:2px 2px 0 #000;pointer-events:none;padding:0 12px}
+#mapBtns{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;justify-content:center;gap:8px;flex-wrap:wrap}#mapBtns .sb{margin:0;min-width:48px;min-height:46px;font-size:11px}
 </style></head><body>
 <canvas id="c"></canvas><div id="crt"></div>
 <div id="hud">
@@ -106,7 +107,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <h3>PAUSA — SCEGLI UNA MISSIONE</h3><ol id="mlist"></ol>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
-<div class="ov" id="mapov"><div id="mapwrap"><canvas id="mapc"></canvas></div></div>
+<div class="ov" id="mapov"><canvas id="mapc"></canvas><div id="mapHead">MAPPA</div><div id="mapBtns"><button class="sb" id="mzIn">+</button><button class="sb" id="mzOut">−</button><button class="sb" id="mzMe">DOVE SONO</button><button class="sb" id="mzX">CHIUDI</button></div></div>
 
 <script>
 {
@@ -292,7 +293,24 @@ function locate(){
  L.tw=[[/guaita|prima torre/i,43.9357,12.4483],[/cesta|seconda torre/i,43.9339,12.4497],[/montale|terza torre/i,43.9319,12.4516]].map(([re,a,b])=>snap(poi(null,re,a,b,400),(v)=>v===P||v===Q||v===S));
  let fv=null;if(meta.funivia&&meta.funivia.length){const f=meta.funivia[0];fv=[f[0],f[f.length-1]];}
  L.fun=fv;L.funB=snap(fv?(fv[0][1]<fv[1][1]?fv[0]:fv[1]):ll(43.9405,12.4497),onRoad);
- L.border=snap(ll(43.9875,12.4935),onRoad)}
+ L.border=snap(ll(43.9875,12.4935),onRoad);
+ SMUVI=(meta.smuvi||[]).map(([x,y,st2,zn])=>({x,y,name:(st2?st2:'Fermata')+' — '+zn,zone:zn}));
+ const FOODK=['bar','restaurant','cafe','fast_food','pub','ice_cream','biergarten'],seen2=new Set();
+ RISTORI=(meta.pois||[]).filter(p=>FOODK.includes(p.k)&&p.n).filter(p=>{const k=p.n+'|'+Math.round(p.x/5)+'|'+Math.round(p.y/5);if(seen2.has(k))return false;seen2.add(k);return true}).map(p=>{const t=snap([p.x,p.y],v=>v===S||v===Q||v===P||v===URB||v===PARK||v===G,6);return {x:t[0],y:t[1],name:p.n,k:p.k}});
+ if(!RISTORI.some(r=>/matt?[ae]rello/i.test(r.name))){const sid=meta.streets.indexOf('Via Consiglio dei Sessanta');if(sid>0){const [dx,dy]=place('Dogana',43.9810,12.4890);let best=null,bd=1e9;for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(sl[j*W+i]===sid){const d=(i-dx)**2+(j-dy)**2;if(d<bd){bd=d;best=[i,j]}}
+   if(best){const t=snap(best,onCurb,8);RISTORI.push({x:t[0],y:t[1],name:'Il Matterello',k:'fast_food'})}}}
+ for(const r of RISTORI)r.star=/guaita|matt?[ae]rello|angela|millenn|pizzeria\s*(0|o)2\b/i.test(r.name)}
+let SMUVI=[],RISTORI=[];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function nearStop(){if(player.car)return null;let b=null,bd=TS*1.6;for(const sm of SMUVI){const d=hyp((sm.x+.5)*TS-player.x,(sm.y+.5)*TS-player.y);if(d<bd){bd=d;b=sm}}return b}
+function nearFood(){if(player.car)return null;let b=null,bd=TS*1.5;for(const r of RISTORI){const d=hyp((r.x+.5)*TS-player.x,(r.y+.5)*TS-player.y);if(d<bd){bd=d;b=r}}return b}
+function eat(r){if(player.hp>=100){hint('Sei già sazio');return}const n=r.name.toLowerCase();const what=/piad|matt?[ae]rello|angela/.test(n)?'una piadina':/pizz/.test(n)?'una pizza':r.k==='bar'||r.k==='cafe'?'cappuccino e brioche':r.k==='ice_cream'?'un gelato':'un bel piatto di cappelletti';
+ const cost=10;if(st.money>=cost){st.money-=cost;popup(player.x,player.y-18,'-$'+cost,'#ffd21f')}else popup(player.x,player.y-18,'Offre la casa!','#7fd67f');
+ player.hp=100;sfx('chime');big(r.name.toUpperCase(),'Ti mangi '+what+'. Vita al massimo!',2.4)}
+function travelTo(sm){closeMap();if(st.wanted>0){big('SMUVI','Con la polizia alle calcagna il bus non parte',2);return}
+ const [x,y]=ctrT(sm.x,sm.y);player.x=x;player.y=y;cam.x=x;cam.y=y;player.down=0;
+ cars=cars.filter(c=>c.target||(st.m&&st.m.pcar===c)||hyp(c.x-x,c.y-y)<300*TS);peds=peds.filter(p=>p.vip);populate();
+ const fare=2;if(st.money>=fare)st.money-=fare;sfx('door');big('SMUVI','Arrivato: '+sm.name,2.4)}
 
 /* ================= AUDIO ================= */
 let AC=null,muted=false,sir=null,eng=null;
@@ -423,6 +441,7 @@ function toggleCar(){if(st.over||!running||paused)return;
   for(const [u,v] of [[0,-14],[0,14],[-18,0],[18,0]]){const x=c.x+ca*u-sa*v,y=c.y+sa*u+ca*v;if(!solidF(x,y)){spot=[x,y];break}}
   if(!spot)return hint('Non c\'è spazio per scendere');player.x=spot[0];player.y=spot[1];c.mode='park';c.spd*=.3;player.car=null;sfx('door');return}
  let best=null,bd=30;for(const c of cars){if(c.mode==='wreck')continue;const d=hyp(c.x-player.x,c.y-player.y);if(d<bd){bd=d;best=c}}
+ if(!best||bd>18){const rf=nearFood();if(rf){eat(rf);return}const sm=nearStop();if(sm){openMap(true);return}}
  if(!best)return;const c=best;
  if(c.mode==='ai'||c.mode==='police'||c.mode==='gang'){const p=mkPed(c.x-Math.sin(c.a)*14,c.y+Math.cos(c.a)*14);if(c.type==='pol'){p.col='#1f3f7a';p.hair='#111'}p.panic=3;p.fx=player.x;p.fy=player.y;peds.push(p);
   popup(c.x,c.y-16,c.type==='pol'?'La mia auto di servizio!':'La mia macchina!');crime(c.type==='pol'||c.type==='swat'?2:1,c.type==='pol'||c.type==='swat')}
@@ -439,7 +458,7 @@ const CHAR={Jessica:{col:'#ff5fa2',hair:'#d9a441'},Debora:{col:'#8e44ad',hair:'#
 let MS=[];
 function buildMissions(){const S_='SIMON',M_='DOTTOR MIKE';
  MS=[
- {id:'S1',who:S_,giver:'simon',t:'Il passaggio di Jessica',req:[],pay:1500,time:130,
+ {id:'S1',who:S_,giver:'simon',t:'Il passaggio di Jessica',req:[],pay:1500,time:90,
   intro:'Fratè, sei tornato! Brutta storia l\'Abruzzo, lo so. Senti, fammi un favore: Jessica è a Borgo Maggiore, portala a casa mia. Veloce, che alle sette arriva Debora.',
   steps:[{pick:'Jessica',at:'borgo',txt:'Prendi Jessica a Borgo Maggiore'},{drop:true,at:'simon',txt:'Porta Jessica a casa di Simon'}],
   outro:'Perfetto. Jessica non sa di Debora, e Debora non sa di Jessica. Tu non sai niente di nessuna, ok?'},
@@ -452,15 +471,15 @@ function buildMissions(){const S_='SIMON',M_='DOTTOR MIKE';
   intro:'Tu sei quello tornato dall\'Abruzzo? Simon mi ha parlato di te. Senti: il primario deve dei soldi a gente brutta. Porta questa busta al loro uomo a Faetano. Poi torna qui senza farti seguire... o almeno prova.',
   steps:[{goto:'faet',car:true,txt:'Consegna la busta a Faetano'},{goto:'hosp',car:true,hostile:2,txt:'Torna all\'Ospedale: ti seguono!'}],
   outro:'Sei ancora vivo, ottimo segno. La mala vuole di più, però.'},
- {id:'M1',who:M_,giver:'hospF',t:'Ricetta speciale',req:['M2'],pay:3000,time:150,
+ {id:'M1',who:M_,giver:'hospF',t:'Ricetta speciale',req:['M2'],pay:3000,time:100,
   intro:'Ho un altro lavoretto. C\'è una scatola di farmaci al pronto soccorso che deve arrivare in una farmacia a Serravalle. Niente domande, niente ricevute.',
   steps:[{goto:'hosp',txt:'Ritira la scatola al pronto soccorso',heat:1},{goto:'pharm',car:true,txt:'Consegna alla farmacia di Serravalle'}],
   outro:'Puntuale. Con questi soldi il primario paga un\'altra rata alla mala.'},
- {id:'S3',who:S_,giver:'simon',t:'Debora al Comando',req:['S2'],pay:3000,time:170,
+ {id:'S3',who:S_,giver:'simon',t:'Debora al Comando',req:['S2'],pay:3000,time:120,
   intro:'Debora vuole vedermi in servizio, le piacciono le divise. È a Dogana: portala al Comando. E se vedi la Panda di Jessica, cambia strada!',
   steps:[{pick:'Debora',at:'dogana',txt:'Prendi Debora a Dogana'},{drop:true,at:'cmd',txt:'Porta Debora al Comando'}],
   outro:'...Fratè. Jessica era al bar davanti al Comando. Le ha viste tutte e due insieme. Ho un brutto presentimento.'},
- {id:'M3',who:M_,giver:'hospF',t:'Pillole a domicilio',req:['M1'],pay:7000,time:260,
+ {id:'M3',who:M_,giver:'hospF',t:'Pillole a domicilio',req:['M1'],pay:7000,time:170,
   intro:'Tre clienti affezionati, tre consegne: Domagnano, Fiorentino, Chiesanuova. La merce scade, e anche la mia pazienza.',
   steps:[{goto:'doma',car:true,txt:'Consegna a Domagnano'},{goto:'fior',car:true,txt:'Consegna a Fiorentino'},{goto:'chie',car:true,txt:'Consegna a Chiesanuova'}],
   outro:'Il primario ha pagato una rata. Ne mancano solo... tutte le altre.'},
@@ -622,6 +641,7 @@ function hudTick(dt){const mny='$'+String(st.money).padStart(8,'0');if(hud.money
  const ck=String(Math.floor(st.clock)).padStart(2,'0')+':'+String(Math.floor(st.clock%1*60/10)*10).padStart(2,'0');if(ck!==lastClock){hud.clock.textContent=ck;lastClock=ck}
  let h;if(st.hintT>0){st.hintT-=dt;h='<b>'+st.hint+'</b>'}else if(st.m){const s=st.m.def.steps[st.m.i];h=(s?s.txt:'')+(st.m.def.time?' <b>'+Math.ceil(st.m.t)+'s</b>':'')+(st.m.pass?'<br>A bordo: <b>'+st.m.pass+'</b>':'')}
  else{const a=avail();h=a.length?'Vai da <b>'+(a[0].giver==='simon'?'Simon':'Dottor Mike')+'</b>'+(a.length>1?' o <b>'+(a[1].giver==='simon'?'Simon':'Dottor Mike')+'</b>':''):'Gira libero per il Titano'}
+ if(!player.car&&st.hintT<=0){const rf=nearFood(),sm=rf?null:nearStop();if(rf)h='<b>'+esc(rf.name)+'</b>: premi AUTO per mangiare<br>'+h;else if(sm)h='<b>Smuvi</b>: premi AUTO per prendere il bus<br>'+h}
  if(h!==lastH){hud.obj.innerHTML=h;lastH=h}
  if(st.phT>0){st.phT-=dt;if(st.phT<=0)hud.phone.classList.remove('on')}
  if(st.bigT>0){st.bigT-=dt;if(st.bigT<=0)hud.big.classList.remove('on')}
@@ -670,6 +690,11 @@ function render(){frame++;const cw=cv.width,ch=cv.height,z=cam.z;ctx.setTransfor
  if(!st.m)for(const d of avail()){const [x,y]=ctrT(...d.gpos);if(!vis(x,y))continue;const lt=d.giver==='simon'?'S':'M',col=d.giver==='simon'?'#2a5cff':'#2ecc71';
   ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,13+3*Math.sin(time*5),0,7);ctx.stroke();ctx.fillStyle=col;circ(x,y,8);ctx.fillStyle='#fff';ctx.font='8px "Press Start 2P",monospace';ctx.textAlign='center';ctx.fillText(lt,x+.5,y+4)}
  const tg=target();if(tg&&st.m&&vis(tg[0],tg[1])){ctx.strokeStyle='#ffd21f';ctx.lineWidth=3;ctx.beginPath();ctx.arc(tg[0],tg[1],15+4*Math.sin(time*5),0,7);ctx.stroke()}
+ for(const sm of SMUVI){const x=sm.x*TS,y=sm.y*TS;if(!vis(x,y,40))continue;ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(x+3,y+7,22,10);ctx.fillStyle='#2b2f33';ctx.fillRect(x+1,y+4,22,10);ctx.fillStyle='rgba(170,215,240,.75)';ctx.fillRect(x+2,y+5,20,8);ctx.fillStyle='#ff8a1f';ctx.fillRect(x,y+3,24,3);
+  ctx.fillStyle='#2b2f33';ctx.fillRect(x+22,y-4,2,9);ctx.fillStyle='#ff8a1f';ctx.fillRect(x+17,y-9,12,7);ctx.fillStyle='#0d1418';ctx.font='4px "Press Start 2P",monospace';ctx.textAlign='center';ctx.fillText('SMUVI',x+23,y-4)}
+ for(const r of RISTORI){const x=r.x*TS,y=r.y*TS;if(!vis(x,y,40))continue;ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.arc(x+14,y+14,8,0,7);ctx.fill();ctx.fillStyle=r.star?'#ffd21f':'#fff';ctx.beginPath();ctx.arc(x+12,y+12,8,0,7);ctx.fill();ctx.fillStyle='#d23a2a';ctx.beginPath();ctx.arc(x+12,y+12,6,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.fillRect(x+9,y+8,1.2,8);ctx.fillRect(x+8,y+8,.8,3);ctx.fillRect(x+10.4,y+8,.8,3);ctx.fillRect(x+14,y+8,2,8);
+  if(hyp(x-player.x,y-player.y)<TS*8){ctx.font='5px "Press Start 2P",monospace';ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText(r.name,x+13,y-1);ctx.fillStyle=r.star?'#ffd21f':'#fff';ctx.fillText(r.name,x+12,y-2)}}
  for(const p of peds)if(p.down>0&&vis(p.x,p.y))drawPed(p);
  for(const c of cars)if(c.mode==='wreck'&&vis(c.x,c.y))drawCar(c);
  for(const p of peds)if(p.down<=0&&vis(p.x,p.y))drawPed(p);
@@ -724,20 +749,49 @@ function draw3D(night){const z=cam.z,vw=cv.width/z,vh=cv.height/z,i0=Math.floor(
 
 /* ================= MAPPA, MENU ================= */
 let mapImg=null;
-function buildMapImg(){const s=2,w=Math.ceil(W/s),h=Math.ceil(H/s),c=mk(w,h,()=>{}),g=c.getContext('2d'),id=g.createImageData(w,h),d=id.data;
- const PAL=[[95,154,58],[70,70,78],[190,182,166],[176,96,66],[48,96,40],[134,123,106],[194,166,116],[200,190,160],[214,202,176],[76,154,56],[168,155,85],[44,107,152],[85,86,92],[61,106,44],[160,150,130],[152,124,85],[127,143,92],[99,165,64],[119,134,106]];
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=tt[(y*s)*W+x*s],p=PAL[v]||PAL[0],q=(y*w+x)*4;d[q]=p[0];d[q+1]=p[1];d[q+2]=p[2];d[q+3]=255}
- g.putImageData(id,0,0);if(meta.border&&meta.border.length){g.strokeStyle='rgba(255,255,255,.85)';g.setLineDash([4,3]);g.lineWidth=1.5;for(const ring of meta.border){g.beginPath();ring.forEach(([x,y],k)=>k?g.lineTo(x/s,y/s):g.moveTo(x/s,y/s));g.closePath();g.stroke()}}
+function buildMapImg(){const w=W,h=H,c=mk(w,h,()=>{}),g=c.getContext('2d'),id=g.createImageData(w,h),d=id.data;
+ const PAL=[[95,154,58],[62,63,68],[176,174,166],[176,96,66],[44,90,38],[134,123,106],[194,166,116],[200,190,160],[214,202,176],[76,154,56],[168,155,85],[44,107,152],[85,86,92],[61,106,44],[160,150,130],[152,124,85],[127,143,92],[99,165,64],[119,134,106]];
+ for(let i=0;i<w*h;i++){const v=tt[i];let p=PAL[v]||PAL[0];const q=i*4;if(v===B){const st2=hh[i]>>4;p=st2<3||st2===8?[170,88,62]:st2===15?[214,204,176]:[150,148,144]}d[q]=p[0];d[q+1]=p[1];d[q+2]=p[2];d[q+3]=255}
+ g.putImageData(id,0,0);if(meta.border&&meta.border.length){g.strokeStyle='rgba(255,255,255,.9)';g.setLineDash([5,4]);g.lineWidth=1.5;for(const ring of meta.border){g.beginPath();ring.forEach(([x,y],k)=>k?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.stroke()}}
  mapImg=c}
-function toggleMap(){if(!tt)return;const ov=$('mapov');if(ov.classList.toggle('on')){paused=true;if(!mapImg)buildMapImg();const c=$('mapc'),s=W/mapImg.width;c.width=mapImg.width;c.height=mapImg.height;const g=c.getContext('2d');g.drawImage(mapImg,0,0);
-  g.font='7px "Press Start 2P",monospace';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.fillStyle='#fff';
-  for(const p of meta.places||[])if(['town','village'].includes(p[3])){g.strokeText(p[0],p[1]/s,p[2]/s);g.fillText(p[0],p[1]/s,p[2]/s)}
-  for(const d of avail()){const [x,y]=d.gpos;g.fillStyle=d.giver==='simon'?'#2a5cff':'#2ecc71';g.beginPath();g.arc(x/s,y/s,7,0,7);g.fill();g.fillStyle='#fff';g.fillText(d.giver==='simon'?'S':'M',x/s,y/s+3)}
-  const tg=target();if(tg){g.strokeStyle='#ffd21f';g.lineWidth=3;g.beginPath();g.arc(tg[0]/TS/s,tg[1]/TS/s,9,0,7);g.stroke()}
-  g.fillStyle='#2a5cff';for(const c2 of cars)if(c2.mode==='police')g.fillRect(c2.x/TS/s-2,c2.y/TS/s-2,4,4);
-  const o=pp();g.fillStyle='#fff';g.fillRect(o.x/TS/s-5,o.y/TS/s-5,10,10);g.fillStyle='#e23b2e';g.fillRect(o.x/TS/s-3.5,o.y/TS/s-3.5,7,7)}
- else paused=$('menu').classList.contains('on')}
-$('mapov').addEventListener('click',toggleMap);$('bMap').addEventListener('click',toggleMap);
+const MV={s:1,cx:0,cy:0,travel:false,ptr:new Map(),moved:0,pinch:0,raf:0};
+function mapFit(){const c=$('mapc');MV.s=Math.min(c.width/W,c.height/H)*.95;MV.cx=W/2;MV.cy=H/2}
+function mapCenter(z){const o=pp(),c=$('mapc');MV.cx=o.x/TS;MV.cy=o.y/TS;MV.s=Math.max(MV.s,z||Math.min(c.width/W,c.height/H)*3)}
+function m2s(x,y){const c=$('mapc');return [c.width/2+(x-MV.cx)*MV.s,c.height/2+(y-MV.cy)*MV.s]}
+function s2m(x,y){const c=$('mapc');return [(x-c.width/2)/MV.s+MV.cx,(y-c.height/2)/MV.s+MV.cy]}
+function mapZoom(f,sx,sy){const c=$('mapc');if(sx==null){sx=c.width/2;sy=c.height/2}const [mx,my]=s2m(sx,sy);const mn=Math.min(c.width/W,c.height/H)*.8;MV.s=clamp(MV.s*f,mn,14);const [nx,ny]=s2m(sx,sy);MV.cx+=mx-nx;MV.cy+=my-ny;drawMap()}
+function drawMap(){const c=$('mapc'),g=c.getContext('2d');if(!mapImg)buildMapImg();g.setTransform(1,0,0,1,0,0);g.fillStyle='#1b2a16';g.fillRect(0,0,c.width,c.height);
+ const [ox,oy]=m2s(0,0);g.imageSmoothingEnabled=MV.s<2;g.drawImage(mapImg,ox,oy,W*MV.s,H*MV.s);
+ const lbl=(t2,x,y,f,col='#fff')=>{g.font=f+'px "Press Start 2P",monospace';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(t2,x,y);g.fillStyle=col;g.fillText(t2,x,y)};
+ for(const p of meta.places||[]){const big2=['town','village'].includes(p[3]);if(!big2&&MV.s<3)continue;const [x,y]=m2s(p[1],p[2]);lbl(p[0],x,y,big2?9:7,big2?'#fff':'#dde')}
+ if(MV.s>4.5){g.font='7px "VT323",monospace'}
+ // pensiline Smuvi
+ for(const sm of SMUVI){const [x,y]=m2s(sm.x,sm.y),r=MV.travel?9:6;g.fillStyle='#0d1418';g.fillRect(x-r-1,y-r-1,r*2+2,r*2+2);g.fillStyle=sm===nearStop()?'#ffd21f':'#ff8a1f';g.fillRect(x-r,y-r,r*2,r*2);g.fillStyle='#0d1418';g.font=(MV.travel?9:7)+'px "Press Start 2P",monospace';g.textAlign='center';g.fillText('B',x+.5,y+(MV.travel?4:3));
+  if(MV.travel&&MV.s>2.2)lbl(sm.name,x,y-r-5,6,'#ffd21f')}
+ if(!MV.travel)for(const r of RISTORI){if(!r.star&&MV.s<2.5)continue;const [x,y]=m2s(r.x,r.y);g.fillStyle='#000';g.beginPath();g.arc(x,y,5.5,0,7);g.fill();g.fillStyle=r.star?'#ffd21f':'#d23a2a';g.beginPath();g.arc(x,y,4.2,0,7);g.fill();if(MV.s>4||r.star&&MV.s>1.6)lbl(r.name,x,y-8,6,r.star?'#ffd21f':'#ffb0a8')}
+ for(const d of avail()){if(st.m)break;const [x,y]=m2s(...d.gpos);g.fillStyle='#000';g.beginPath();g.arc(x,y,10,0,7);g.fill();g.fillStyle=d.giver==='simon'?'#2a5cff':'#2ecc71';g.beginPath();g.arc(x,y,8.5,0,7);g.fill();lbl(d.giver==='simon'?'S':'M',x+.5,y+4,8);if(MV.s>2)lbl(d.giver==='simon'?'Simon':'Dottor Mike',x,y-14,7)}
+ const tg=target();if(tg){const [x,y]=m2s(tg[0]/TS,tg[1]/TS);g.strokeStyle='#000';g.lineWidth=5;g.beginPath();g.arc(x,y,11,0,7);g.stroke();g.strokeStyle='#ffd21f';g.lineWidth=3;g.beginPath();g.arc(x,y,11,0,7);g.stroke();if(st.m)lbl(st.m.def.steps[st.m.i]?.txt||'',x,y-17,7,'#ffd21f')}
+ for(const c2 of cars)if(c2.mode==='police'){const [x,y]=m2s(c2.x/TS,c2.y/TS);g.fillStyle='#2a5cff';g.fillRect(x-3,y-3,6,6)}
+ const o=pp(),[px2,py2]=m2s(o.x/TS,o.y/TS),a=player.car?player.car.a:player.a,bl=(performance.now()/300|0)%2;
+ g.save();g.translate(px2,py2);g.rotate(a);g.fillStyle='#000';g.beginPath();g.moveTo(13,0);g.lineTo(-8,-9);g.lineTo(-4,0);g.lineTo(-8,9);g.closePath();g.fill();g.fillStyle=bl?'#ff3b2e':'#fff';g.beginPath();g.moveTo(10,0);g.lineTo(-6,-7);g.lineTo(-3,0);g.lineTo(-6,7);g.closePath();g.fill();g.restore();lbl('TU',px2,py2-14,7,'#ff6b5e');
+ $('mapHead').textContent=MV.travel?'SMUVI — tocca la pensilina dove vuoi andare':'MAPPA — '+(st.zone||'San Marino')}
+function mapLoop(){if(!$('mapov').classList.contains('on'))return;drawMap();MV.raf=setTimeout(mapLoop,300)}
+function openMap(travel){if(!tt)return;const ov=$('mapov'),c=$('mapc');ov.classList.add('on');paused=true;MV.travel=!!travel;c.width=innerWidth;c.height=innerHeight;
+ if(!MV.init){mapFit();MV.init=1}mapCenter(travel?Math.min(c.width/W,c.height/H)*2.2:0);drawMap();clearTimeout(MV.raf);mapLoop()}
+function closeMap(){$('mapov').classList.remove('on');MV.travel=false;paused=$('menu').classList.contains('on')}
+function toggleMap(){if($('mapov').classList.contains('on'))closeMap();else openMap(false)}
+{const c=$('mapc');
+ c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);MV.ptr.set(e.pointerId,[e.clientX,e.clientY]);MV.moved=0;if(MV.ptr.size===2){const [p1,p2]=[...MV.ptr.values()];MV.pinch=hyp(p1[0]-p2[0],p1[1]-p2[1])}});
+ c.addEventListener('pointermove',e=>{if(!MV.ptr.has(e.pointerId))return;const [lx,ly]=MV.ptr.get(e.pointerId);MV.ptr.set(e.pointerId,[e.clientX,e.clientY]);
+  if(MV.ptr.size===1){MV.cx-=(e.clientX-lx)/MV.s;MV.cy-=(e.clientY-ly)/MV.s;MV.moved+=Math.abs(e.clientX-lx)+Math.abs(e.clientY-ly);drawMap()}
+  else if(MV.ptr.size===2){const [p1,p2]=[...MV.ptr.values()],d=hyp(p1[0]-p2[0],p1[1]-p2[1]);if(MV.pinch){mapZoom(d/MV.pinch,(p1[0]+p2[0])/2,(p1[1]+p2[1])/2)}MV.pinch=d;MV.moved=99}});
+ const up=e=>{if(!MV.ptr.has(e.pointerId))return;MV.ptr.delete(e.pointerId);if(MV.ptr.size<2)MV.pinch=0;if(e.type==='pointerup'&&MV.moved<8&&MV.ptr.size===0)mapTap(e.clientX,e.clientY)};
+ c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+ c.addEventListener('wheel',e=>{e.preventDefault();mapZoom(e.deltaY<0?1.2:1/1.2,e.clientX,e.clientY)},{passive:false})}
+function mapTap(x,y){if(!MV.travel)return;let best=null,bd=26;for(const sm of SMUVI){const [sx,sy]=m2s(sm.x,sm.y),d=hyp(sx-x,sy-y);if(d<bd){bd=d;best=sm}}
+ if(!best)return;const here=nearStop();if(best===here){hint('Sei già qui');return}travelTo(best)}
+$('bMap').addEventListener('click',toggleMap);
+$('mzIn').addEventListener('click',()=>mapZoom(1.5));$('mzOut').addEventListener('click',()=>mapZoom(1/1.5));$('mzMe').addEventListener('click',()=>{mapCenter();drawMap()});$('mzX').addEventListener('click',closeMap);
 function toggleMenu(){if(!running)return;const mn=$('menu');if(mn.classList.toggle('on')){paused=true;const av=avail();
   $('mlist').innerHTML=MS.map(ms=>`<li class="${st.done[ms.id]?'done':av.includes(ms)?'cur':'lock'}">${ms.giver==='simon'?'Simon':'Mike'}: ${ms.t} — $${ms.pay.toLocaleString('it-IT')} <button class="sb play" data-id="${ms.id}">GIOCA</button></li>`).join('')}else paused=$('mapov').classList.contains('on')}
 $('bMenu').addEventListener('click',toggleMenu);
@@ -764,7 +818,7 @@ async function boot(){const lb=$('load');try{
  catch(e){console.error(e);lb.textContent='Lo stradario non è ancora pronto (la GitHub Action lo sta costruendo). Riprova tra qualche minuto.'}}
 $('play').addEventListener('click',()=>{try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}$('title').classList.remove('on');running=true;populate();
  if(!Object.keys(st.done).length&&!player.car&&hyp(player.x-ctrT(...L.dogF)[0],player.y-ctrT(...L.dogF)[1])<50)intro();else phone('SIMON','Bentornato sul Titano, fratè.',4)});
-if(location.search.includes('debug'))window.T97={st,player,get L(){return L},get cars(){return cars},get MS(){return MS},startMission,cam,tAt};
+if(location.search.includes('debug'))window.T97={st,player,get L(){return L},get cars(){return cars},get MS(){return MS},startMission,cam,tAt,get SMUVI(){return SMUVI},get RISTORI(){return RISTORI},openMap,travelTo};
 boot();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 let last=performance.now();
