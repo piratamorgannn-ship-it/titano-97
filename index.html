@@ -33,6 +33,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 #phone{margin-top:10px;display:none;pointer-events:auto;background:#2b2f33;border-radius:14px 14px 10px 10px;padding:8px 9px 10px;border:2px solid #000;box-shadow:0 4px 0 #000;max-width:340px}
 #phone.on{display:block}
 #phone .scr{background:var(--lcd);color:var(--lcdk);border-radius:4px;padding:6px 8px;font-size:17px;max-height:42vh;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;line-height:1.02;box-shadow:inset 0 0 0 2px #7d9a44}
+#pav{display:none;float:left;width:54px;height:54px;margin:0 8px 4px 0;border:2px solid var(--lcdk);image-rendering:pixelated}#pav.on{display:block}
 #phone .who{font:9px "Press Start 2P",monospace;display:flex;justify-content:space-between;margin-bottom:6px}
 #phone .hint{font-size:15px;color:#aab;margin-top:5px;text-align:right}
 #place{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 156px);text-align:center;opacity:0;transition:opacity .5s}
@@ -83,7 +84,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 <canvas id="c"></canvas><div id="crt"></div>
 <div id="hud">
  <div id="tl"><button class="sb" id="bMenu">MENU</button><button class="sb" id="bMap">MAPPA</button><button class="sb" id="bSave">SALVA</button><div id="obj"></div>
-  <div id="phone"><div class="scr"><div class="who"><span id="pwho">SIMON</span><span>▮▮▮</span></div><div id="ptxt"></div></div><div class="hint" id="phint">tocca per chiudere</div></div></div>
+  <div id="phone"><div class="scr"><img id="pav" alt="" src="luke.png"><div class="who"><span id="pwho">SIMON</span><span>▮▮▮</span></div><div id="ptxt"></div></div><div class="hint" id="phint">tocca per chiudere</div></div></div>
  <div id="tr"><div id="money">$00000000</div><div id="stars"><i></i><i></i><i></i><i></i><i></i></div><div id="hpw"><div id="hpb"></div></div><div id="hpl">VITA</div><div id="clock">12:00</div></div>
  <div id="place"><b></b><span></span></div>
  <div id="big"><h2></h2><p></p></div>
@@ -102,7 +103,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <li>Joystick a sinistra: cammini o guidi nella direzione che indichi</li>
   <li>AUTO: sali o scendi. Se c'è qualcuno al volante, lo fai scendere tu</li>
   <li>FRENO: freno a mano, per le curve strette e le sgommate</li>
-  <li>Le icone S (Simon) e M (Dottor Mike) sulla mappa sono le missioni</li>
+  <li>Le icone S (Simon), M (Dottor Mike) e L (Luke) sulla mappa sono le missioni</li>
   <li>Tastiera: frecce o WASD, E auto, Spazio freno, M mappa</li>
   <li>Per installarlo: menu del browser, "Aggiungi a schermata Home"</li>
  </ul>
@@ -306,7 +307,7 @@ function locate(){
  let fv=null;if(meta.funivia&&meta.funivia.length){const f=meta.funivia[0];fv=[f[0],f[f.length-1]];}
  L.fun=fv;L.funB=snap(fv?(fv[0][1]<fv[1][1]?fv[0]:fv[1]):ll(43.9405,12.4497),onRoad);
  L.border=snap(ll(43.9875,12.4935),onRoad);
- L.luke=snap([L.stadio[0]+14,L.stadio[1]-8],onRoad);L.bombT=snap([L.borgo[0]+9,L.borgo[1]+5],onCurb);
+ L.luke=snap(place('Falciano',43.9840,12.4790),onRoad);L.bombT=snap([L.borgo[0]+9,L.borgo[1]+5],onCurb);
  SMUVI=(meta.smuvi||[]).map(([x,y,st2,zn])=>({x,y,name:(st2?st2:'Fermata')+' — '+zn,zone:zn}));
  const FOODK=['bar','restaurant','cafe','fast_food','pub','ice_cream','biergarten'],seen2=new Set();
  RISTORI=(meta.pois||[]).filter(p=>FOODK.includes(p.k)&&p.n).filter(p=>{const k=p.n+'|'+Math.round(p.x/5)+'|'+Math.round(p.y/5);if(seen2.has(k))return false;seen2.add(k);return true}).map(p=>{const t=snap([p.x,p.y],v=>v===S||v===Q||v===P||v===URB||v===PARK||v===G,6);return {x:t[0],y:t[1],name:p.n,k:p.k}});
@@ -339,7 +340,7 @@ function loops(){if(!AC)return;const o=pp();const on=!muted&&running&&!paused&&c
 /* ================= HUD ================= */
 const hud={money:$('money'),stars:$('stars'),sp:[...$('stars').children],hpb:$('hpb'),hpl:$('hpl'),obj:$('obj'),phone:$('phone'),pwho:$('pwho'),ptxt:$('ptxt'),big:$('big'),place:$('place'),radio:$('radio'),clock:$('clock')};
 const phQ=[];
-function phShow(who,txt){$('phint').textContent='tocca per chiudere'+(phQ.length?' (+'+phQ.length+')':'')+(matchMedia('(pointer:fine)').matches?' · Invio':'');hud.pwho.textContent=who;hud.ptxt.textContent=txt;hud.phone.classList.add('on');const sc=hud.phone.querySelector('.scr');sc.scrollTop=0;if(sc.scrollHeight>sc.clientHeight+4)$('phint').textContent='scorri per leggere tutto · '+$('phint').textContent;sfx('ring')}
+function phShow(who,txt){$('pav').classList.toggle('on',who==='LUKE');$('phint').textContent='tocca per chiudere'+(phQ.length?' (+'+phQ.length+')':'')+(matchMedia('(pointer:fine)').matches?' · Invio':'');hud.pwho.textContent=who;hud.ptxt.textContent=txt;hud.phone.classList.add('on');const sc=hud.phone.querySelector('.scr');sc.scrollTop=0;if(sc.scrollHeight>sc.clientHeight+4)$('phint').textContent='scorri per leggere tutto · '+$('phint').textContent;sfx('ring')}
 function phone(who,txt){if(hud.phone.classList.contains('on')){if(hud.ptxt.textContent!==txt){phQ.push([who,txt]);$('phint').textContent='tocca per chiudere (+'+phQ.length+')'}return}phShow(who,txt)}
 let phY=null;hud.phone.addEventListener('pointerdown',e=>{e.stopPropagation();phY=[e.clientX,e.clientY]});hud.phone.addEventListener('pointerup',e=>{e.stopPropagation();if(!phY||hyp(e.clientX-phY[0],e.clientY-phY[1])>8){phY=null;return}phY=null;hud.phone.classList.remove('on');if(phQ.length){const [w,t]=phQ.shift();setTimeout(()=>phShow(w,t),250)}});
 function big(t,s,d=3){hud.big.querySelector('h2').textContent=t;hud.big.querySelector('p').textContent=s;hud.big.classList.add('on');st.bigT=d}
@@ -535,13 +536,13 @@ function buildMissions(){const S_='SIMON',M_='DOTTOR MIKE';
  {id:'S1',who:S_,giver:'simon',t:'Il passaggio di Jessica',req:[],pay:1500,time:90,
   intro:'Fratm\', sei tornato! Brutta storia l\'Abruzzo, lo so. Senti, fammi un favore: Jessica è a Borgo Maggiore, portala a casa mia. Veloce, che alle sette arriva Debora.',
   steps:[{pick:'Jessica',at:'borgo',txt:'Prendi Jessica a Borgo Maggiore'},{drop:true,at:'simon',txt:'Porta Jessica a casa di Simon'}],
-  outro:'Perfetto. Jessica non sa di Debora, e Debora non sa di Jessica. Tu non sai niente di nessuna, ok?'},
+  outro:'Perfetto. Jessica non sa di Debora, e Debora non sa di Jessica. Tu non sai niente di nessuna, ok? Ah, passa a salutare Mike all\'Ospedale e Luke giù a Falciano: si ricordano tutti di te.'},
  {id:'S2',who:S_,giver:'simon',t:'Merce sequestrata',req:['S1'],pay:4000,
   intro:'Al Comando c\'è un furgone pieno di roba sequestrata. Diciamo che deve sparire prima dell\'inventario. Prendilo e portalo a casa mia. Io non ti ho visto.',
   spawn:{type:'van',col:'#6e7b84',at:'cmd'},
   steps:[{grab:true,heat:2,txt:'Ruba il furgone dal Comando'},{goto:'simon',tgt:true,txt:'Porta il furgone a casa di Simon'}],
   outro:'Bravo. Ah, e passa da Mike all\'Ospedale: lavora sempre, ma per un vecchio amico un lavoretto strano lo trova.'},
- {id:'M2',who:M_,giver:'hospF',t:'Il primario squattrinato',req:[],pay:6000,
+ {id:'M2',who:M_,giver:'hospF',t:'Il primario squattrinato',req:['S1'],pay:6000,
   intro:'Mio caro amico, che piacere rivederti dopo tanto tempo! Perdona la fretta: sono al terzo turno consecutivo e non varco la soglia dell\'Ospedale da martedì. Giacché sei qui, potresti rendermi un servigio? Il primario ha contratto debiti con persone assai poco raccomandabili. Recapita questa busta al loro emissario a Faetano, poi torna qui senza farti seguire... o perlomeno provaci.',
   steps:[{goto:'faet',car:true,txt:'Consegna la busta a Faetano'},{goto:'hosp',car:true,hostile:2,txt:'Torna all\'Ospedale: ti seguono!'}],
   outro:'Constato con sollievo che sei ancora tutto intero. Purtroppo la malavita pretende di più.'},
@@ -566,7 +567,7 @@ function buildMissions(){const S_='SIMON',M_='DOTTOR MIKE';
   spawn:{type:'merce',col:'#141416',at:'monte'},
   steps:[{grab:true,hostile:3,txt:'Ruba la Mercedenz nera a Montegiardino'},{goto:'hosp',tgt:true,txt:'Riporta la Mercedenz all\'Ospedale'}],
   outro:'Cartelle in salvo, direttore in salvo, primario quasi in salvo. Un\'ultima cosa: Simon e io abbiamo elaborato un piano.'},
- {id:'L1',who:'LUKE',giver:'luke',t:'Collaudo distruttivo',req:[],pay:6000,time:240,
+ {id:'L1',who:'LUKE',giver:'luke',t:'Collaudo distruttivo',req:['S1'],pay:6000,time:240,
   intro:'Ehi, ma guarda chi si rivede! Simon e Mike mi avevano detto che eri tornato. Senti, faccio l\'ingegnere, mica il santo: ci sono tre strutture di un concorrente che "non hanno superato il collaudo". Buttale giù con la macchina. Velocità e massa, è fisica.',
   structs:[['cabina','dogana','Box di cantiere'],['cartellone','stadio','Cartellone abusivo'],['cabina','doma','Gabbiotto del cantiere']],
   steps:[{destroy:0,car:true,txt:'Sfonda con l\'auto il box di cantiere a Dogana'},{destroy:1,car:true,txt:'Abbatti il cartellone abusivo allo stadio'},{destroy:2,car:true,txt:'Distruggi il gabbiotto a Domagnano'}],
@@ -654,8 +655,6 @@ function wantedTick(dt){const o=pp(),w=st.wanted;
    if(copP<[0,3,3,3,2,2][w])spawnCop('cop');else if(polC<[0,0,2,3,3,3][w])spawnPolCar('pol');else if(swP<[0,0,0,0,3,3][w])spawnCop('swat');else if(swC<[0,0,0,0,2,2][w])spawnPolCar('swat');else if(arC<[0,0,0,0,0,2][w])spawnPolCar('army')}
   const close=cars.some(c=>c.mode==='police'&&hyp(c.x-o.x,c.y-o.y)<9*TS)||peds.some(p=>p.cop&&p.down<=0&&hyp(p.x-o.x,p.y-o.y)<8*TS);
   if(close)st.cool=0;else{st.cool+=dt;if(st.cool>6){st.wanted--;st.cool=0}}}
- if(w>=5&&!st.over){artT-=dt;if(artT<=0){artT=2+Math.random();const pc=player.car,vx=pc?Math.cos(pc.a)*pc.spd:0,vy=pc?Math.sin(pc.a)*pc.spd:0;
-   shells.push({x:o.x+vx*1.1+(Math.random()-.5)*70,y:o.y+vy*1.1+(Math.random()-.5)*70,t:1.4});popup(o.x,o.y-26,'ARTIGLIERIA!','#ff5a5a')}}
  if(st.over)return;let near=0;
  for(const p of peds)if(p.cop&&p.down<=0){const d=hyp(p.x-o.x,p.y-o.y);if(!player.car&&d<14)near=.7;if(player.car&&d<20&&Math.abs(player.car.spd)<15)near=Math.max(near,1.2)}
  if(w>=2)for(const c of cars)if(c.mode==='police'&&!(c.recoil>0)){const d=hyp(c.x-o.x,c.y-o.y);if(!player.car&&d<36&&Math.abs(c.spd)<60)near=near||.9;if(player.car&&d<42&&Math.abs(player.car.spd)<10)near=near||3.5}
