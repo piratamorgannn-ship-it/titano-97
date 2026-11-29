@@ -83,7 +83,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 <canvas id="c"></canvas><div id="crt"></div>
 <div id="hud">
  <div id="tl"><button class="sb" id="bMenu">MENU</button><button class="sb" id="bMap">MAPPA</button><button class="sb" id="bSave">SALVA</button><div id="obj"></div>
-  <div id="phone"><div class="scr"><div class="who"><span id="pwho">SIMON</span><span>▮▮▮</span></div><div id="ptxt"></div></div><div class="hint">tocca per chiudere</div></div></div>
+  <div id="phone"><div class="scr"><div class="who"><span id="pwho">SIMON</span><span>▮▮▮</span></div><div id="ptxt"></div></div><div class="hint" id="phint">tocca per chiudere</div></div></div>
  <div id="tr"><div id="money">$00000000</div><div id="stars"><i></i><i></i><i></i><i></i><i></i></div><div id="hpw"><div id="hpb"></div></div><div id="hpl">VITA</div><div id="clock">12:00</div></div>
  <div id="place"><b></b><span></span></div>
  <div id="big"><h2></h2><p></p></div>
@@ -337,8 +337,10 @@ function loops(){if(!AC)return;const o=pp();const on=!muted&&running&&!paused&&c
 
 /* ================= HUD ================= */
 const hud={money:$('money'),stars:$('stars'),sp:[...$('stars').children],hpb:$('hpb'),hpl:$('hpl'),obj:$('obj'),phone:$('phone'),pwho:$('pwho'),ptxt:$('ptxt'),big:$('big'),place:$('place'),radio:$('radio'),clock:$('clock')};
-function phone(who,txt,d=9){hud.pwho.textContent=who;hud.ptxt.textContent=txt;hud.phone.classList.add('on');st.phT=d;sfx('ring')}
-hud.phone.addEventListener('pointerdown',e=>{e.stopPropagation();hud.phone.classList.remove('on');st.phT=0});
+const phQ=[];
+function phShow(who,txt){$('phint').textContent='tocca per chiudere'+(phQ.length?' (+'+phQ.length+')':'')+(matchMedia('(pointer:fine)').matches?' · Invio':'');hud.pwho.textContent=who;hud.ptxt.textContent=txt;hud.phone.classList.add('on');sfx('ring')}
+function phone(who,txt){if(hud.phone.classList.contains('on')){if(hud.ptxt.textContent!==txt){phQ.push([who,txt]);$('phint').textContent='tocca per chiudere (+'+phQ.length+')'}return}phShow(who,txt)}
+hud.phone.addEventListener('pointerdown',e=>{e.stopPropagation();hud.phone.classList.remove('on');if(phQ.length){const [w,t]=phQ.shift();setTimeout(()=>phShow(w,t),250)}});
 function big(t,s,d=3){hud.big.querySelector('h2').textContent=t;hud.big.querySelector('p').textContent=s;hud.big.classList.add('on');st.bigT=d}
 function hint(s){st.hint=s;st.hintT=1.6}
 function popup(x,y,t,c='#fff'){pops.push({x,y,t,c,l:1.3})}
@@ -629,7 +631,7 @@ function updWeapons(dt){for(const b of bullets){const nx=b.x+b.vx*dt,ny=b.y+b.vy
 
 /* ================= INPUT ================= */
 const keys=new Set(),joy={on:false,id:null,ox:0,oy:0,x:0,y:0};let hbBtn=false;
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k===' '&&!e.repeat&&!player.car)gas();keys.add(k);if(k==='e'||k==='f'||k==='enter')toggleCar();if(k==='m')toggleMap();if(k==='escape')toggleMenu();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault()});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='enter'&&hud.phone.classList.contains('on')){hud.phone.dispatchEvent(new Event('pointerdown'));return}if(k===' '&&!e.repeat&&!player.car)gas();keys.add(k);if(k==='e'||k==='f'||k==='enter')toggleCar();if(k==='m')toggleMap();if(k==='escape')toggleMenu();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault()});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 const lz=$('lz'),jb=$('joy'),kn=$('knob');
 lz.addEventListener('pointerdown',e=>{joy.on=true;joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;joy.x=joy.y=0;jb.style.left=e.clientX+'px';jb.style.top=e.clientY+'px';jb.style.display='block';kn.style.transform='';try{lz.setPointerCapture(e.pointerId)}catch(_){}});
@@ -698,7 +700,6 @@ function hudTick(dt){const mny='$'+String(st.money).padStart(8,'0');if(hud.money
  else if(avail().length&&!givers().length)h='Missione compiuta. Nuovi incarichi tra poco…';else{const a=givers();h=a.length?'Vai da <b>'+(a[0].giver==='simon'?'Simon':'Dottor Mike')+'</b>'+(a.length>1?' o <b>'+(a[1].giver==='simon'?'Simon':'Dottor Mike')+'</b>':''):'Gira libero per il Titano'}
  if(!player.car&&st.hintT<=0){const rf=nearFood(),sm=rf?null:nearStop();if(rf)h='<b>'+esc(rf.name)+'</b>: premi AUTO per mangiare<br>'+h;else if(sm)h='<b>Smuvi</b>: premi AUTO per prendere il bus<br>'+h}
  if(h!==lastH){hud.obj.innerHTML=h;lastH=h}
- if(st.phT>0){st.phT-=dt;if(st.phT<=0)hud.phone.classList.remove('on')}
  if(st.bigT>0){st.bigT-=dt;if(st.bigT<=0)hud.big.classList.remove('on')}
  if(st.rt>0){st.rt-=dt;if(st.rt<=0)hud.radio.classList.remove('on')}
  st.zt-=dt;if(st.zt<0){st.zt=.35;const o=pp(),i=Math.floor(o.x/TS),j=Math.floor(o.y/TS);let sid=0;
