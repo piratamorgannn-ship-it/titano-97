@@ -35,7 +35,9 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 @media (orientation:landscape){#tl{width:min(56vw,540px)}#phone{max-width:520px}#phone .scr{max-height:52vh}}
 #phone .scr{background:var(--lcd);color:var(--lcdk);border-radius:4px;padding:6px 8px;font-size:17px;max-height:42vh;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;line-height:1.02;box-shadow:inset 0 0 0 2px #7d9a44}
 #pav{display:none;width:56px;height:56px;border:2px solid var(--lcdk);image-rendering:pixelated;align-self:start}#pav.on{display:block}
-#phone .scr.av{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:9px}#phone .scr.av #pav{grid-row:1/3}#phone .scr.av .who,#phone .scr.av #ptxt{grid-column:2}
+#phone .scr.av{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:9px}#phone .scr.av #pav{grid-row:1;grid-column:1}#phone .scr.av .who{grid-column:2;grid-row:1;align-self:center;font-size:11px;margin:0}#phone .scr.av #ptxt{grid-column:1/-1;grid-row:2;margin-top:7px}
+@media (orientation:landscape){#phone .scr.av #pav{grid-row:1/3}#phone .scr.av .who{align-self:start;font-size:9px;margin-bottom:6px}#phone .scr.av #ptxt{grid-column:2;margin-top:0}}
+#place.hid{visibility:hidden}
 #phone .who{font:9px "Press Start 2P",monospace;display:flex;justify-content:space-between;margin-bottom:6px}
 #phone .hint{font-size:15px;color:#aab;margin-top:5px;text-align:right}
 #place{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 156px);text-align:center;opacity:0;transition:opacity .5s}
@@ -123,7 +125,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <div class="story">In Abruzzo il lavoro è saltato, e la convivenza con la morosa pure. Torni a San Marino col pullman, senza un soldo in tasca, e scendi al Ponte di Confine di Dogana, sotto la scritta "Benvenuti nell'antica terra della libertà".<br><br>Al telefono risponde solo <b>Simon</b>: amico di sempre, sbirro, e non proprio onesto. Presto ritroverai anche il <b>Dottor Mike</b>, sempre di turno all'Ospedale di Stato, e <b>Luke</b>, ingegnere meccanico di Falciano. E poi c'è <b>G</b>, l'amico d'infanzia, che da Rimini non vede l'ora che passi a trovarlo.</div>
   <div class="row"><button class="big" id="play" disabled>CARICO LA MAPPA…</button><button class="big alt" id="tutB">TUTORIAL</button></div>
   <div id="load">Scarico lo stradario di San Marino…</div>
-  <p class="fine">Versione 1.1.2 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+  <p class="fine">Versione 1.1.3 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
  </div>
 </div>
 <div class="ov" id="tut"><div class="panel tutp">
@@ -182,7 +184,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <h2>FINE</h2><p class="cr-txt">...o forse no. Il Titano è tuo.</p>
 </div><button class="big" id="credX">CONTINUA A GIOCARE</button></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA <span style="color:#7fd0ff">· v1.1.2</span></h3><p id="mlH" style="display:none;margin:4px 0;color:#ffd21f">Gioco finito! Rifai le missioni che vuoi:</p><ol id="mlist"></ol>
+ <h3>PAUSA <span style="color:#7fd0ff">· v1.1.3</span></h3><p id="mlH" style="display:none;margin:4px 0;color:#ffd21f">Gioco finito! Rifai le missioni che vuoi:</p><ol id="mlist"></ol>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><p id="mDiag" style="font-size:11px;color:#8aa;margin:8px 0 0;word-break:break-all"></p><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
@@ -460,7 +462,7 @@ function musEl(M){if(M.el)return M.el;const a=new Audio();a.src=M.url;a.loop=tru
  a.volume=M.gain?1:M.vol;a.addEventListener('error',()=>{M.err=(a.error&&a.error.code)||1});return a}
 function musUnlock(){for(const k in MUS){const M=MUS[k];if(M.ctx&&M.ctx!==AC){M.el=null}const a=musEl(M);if(a.paused&&!M.on){const p=a.play();if(p&&p.then)p.then(()=>{if(!M.on)a.pause()}).catch(()=>{})}}}
 function musDiag(){const f=M=>{const a=M.el;if(!a)return'-';return`${a.paused?'pausa':'suona'} t${a.currentTime.toFixed(0)} rs${a.readyState} ns${a.networkState}${a.error?' ERR'+a.error.code:''}${M.gain?' g':''}${M.perr?' '+M.perr:''}`};
- return `v1.1.2 · audio ${AC?AC.state:'nessuno'} · auto: ${f(MUS.car)} · piedi: ${f(MUS.foot)}`}
+ return `v1.1.3 · audio ${AC?AC.state:'nessuno'} · auto: ${f(MUS.car)} · piedi: ${f(MUS.foot)}`}
 function musicTick(){const base=!muted&&running&&!paused&&!st.over&&!$('cred').classList.contains('on')&&!document.hidden;const cur=base?(player.car?'car':'foot'):null;
  for(const k in MUS){const M=MUS[k],want=k===cur;if(!M.el&&!want)continue;const a=musEl(M);
   if(want&&!M.on){M.on=true;const p=a.play();if(p&&p.catch)p.catch(e=>{M.on=false;M.perr=(e&&e.name)||'err'})}
@@ -813,7 +815,7 @@ function updMission(dt){const o=pp(),m=st.m;
  if(m&&m.alarmT>0){m.alarmT-=dt;if(m.alarmT<=0){m.alarmT=0;st.wanted=5;st.cool=0;m.minW=4;big('MASSIMA ALLERTA','Gendarmeria, SWAT ed Esercito vi danno la caccia!',3);sfx('fail')}}
  if(m&&m.minW&&st.wanted<m.minW)st.wanted=m.minW;
  if(m&&m.hostPend&&!hud.phone.classList.contains('on')){m.hostT-=dt;if(m.hostT<=0){spawnHostiles(m.hostPend);m.hostPend=0}}
- if(st.gPend&&!m&&!st.over){st.gWait=(st.gWait||0)-dt;if(st.gWait<=0&&!hud.phone.classList.contains('on')){st.gPend=0;gCall();return}}
+ if(m||st.over||st.finale)st.gWait=16;else if(gDue()){st.gWait=(st.gWait==null?16:st.gWait)-dt;if(st.gWait<=0&&!hud.phone.classList.contains('on')&&!phQ.length){st.gWait=16;gCall();return}}
  if(!m){if(st.over)return;for(const d of givers()){const [x,y]=ctrT(...d.gpos);if(hyp(o.x-x,o.y-y)<TS*1.6){startMission(d);break}}return}
  if(m.def.time){m.t-=dt;if(m.t<=0)return failM('Tempo scaduto')}
  const s=m.def.steps[m.i];let ok=false;const spd=player.car?Math.abs(player.car.spd):0;
@@ -837,6 +839,7 @@ function updMission(dt){const o=pp(),m=st.m;
   if(s.rig){m.bomb=player.car;player.car.bomb=1;player.car.target=true;popup(o.x,o.y-18,'AUTOBOMBA PRONTA','#ff5a5a');sfx('door')}
   m.i++;if(m.i>=m.def.steps.length)passM();else{sfx('chime');stepStart()}}}
 const RIMINI=['Ciao. Ma quando passi a Rimini a trovarmi?','Ehi. Sono a Rimini, il mare è lì, la piadina pure. Tu quando vieni?','Pronto? Ti sto aspettando a Rimini da settimane. Il divano è pronto.','Ciao. Rimini, lungomare, birra. Quando? Dimmi un giorno.','Oh. Senti, ma tu a Rimini ci passi o no? Sono quindici minuti di macchina.','Ciao. Ho comprato un disco nuovo, si ascolta solo dal vivo, cioè a casa mia, a Rimini. Quando passi?'];
+function gDue(){const gd=MS.filter(q=>q.giver==='g'&&st.done[q.id]).length;if(gd>=3)return false;const nd=MS.filter(q=>!q.phone&&st.done[q.id]).length,restO=MS.some(q=>!q.phone&&q.id!=='F1'&&!st.done[q.id]);return nd>=[2,5,8][gd]||!restO}
 function gCall(){const ask=RIMINI[Math.random()*RIMINI.length|0];const def=MS.find(m=>m.giver==='g'&&!st.done[m.id]&&m.req.every(r=>st.done[r]));
  if(def){def.introNow=def.noRimini?def.intro:ask+' Intanto però mi serve un favore. '+def.intro;startMission(def)}else phone('G',ask);save()}
 function target(){const m=st.m;if(!m){const a=givers();if(!a.length)return null;const o=pp();a.sort((p,q)=>hyp(ctrT(...p.gpos)[0]-o.x,ctrT(...p.gpos)[1]-o.y)-hyp(ctrT(...q.gpos)[0]-o.x,ctrT(...q.gpos)[1]-o.y));return ctrT(...a[0].gpos)}
@@ -970,7 +973,7 @@ function updPed(p,dt){if(p.medic)return medicTick(p,dt);
  if(!solidF(nx,ny)&&(p.boss?carOK(tAt(nx,ny)):(p.panic>0||PEDW[tAt(nx,ny)]))){p.x=nx;p.y=ny;p.a=Math.atan2(dy,dx);p.walk+=dt*sp*.35}else{p.tx=p.x;p.ty=p.y}
  if(p.panic<=0)for(const c of cars)if(Math.abs(c.spd)>110&&Math.abs(c.x-p.x)<60&&hyp(c.x-p.x,c.y-p.y)<60){p.panic=2;p.fx=c.x;p.fy=c.y;break}}
 let lastH='',lastClock='';
-function hudTick(dt){{const inA=!!(player.car&&player.car.type==='amb');$('bSir').classList.toggle('on',inA);if(!inA&&st.sir){st.sir=false;$('bSir').classList.remove('dn')}}{const pc=player.car,gb=$('bGun');gb.classList.toggle('on',!!(pc&&pc.type==='mack'&&!st.over));if(!(pc&&pc.type==='mack'))gunBtn=false}{const pc=player.car,sb=$('bSir');if(sb)sb.classList.toggle('on',!!(pc&&pc.type==='amb'&&!st.over))}const mny='$'+String(st.money).padStart(8,'0');if(hud.money.textContent!==mny)hud.money.textContent=mny;
+function hudTick(dt){$('place').classList.toggle('hid',hud.phone.classList.contains('on')||$('big').classList.contains('on'));{const inA=!!(player.car&&player.car.type==='amb');$('bSir').classList.toggle('on',inA);if(!inA&&st.sir){st.sir=false;$('bSir').classList.remove('dn')}}{const pc=player.car,gb=$('bGun');gb.classList.toggle('on',!!(pc&&pc.type==='mack'&&!st.over));if(!(pc&&pc.type==='mack'))gunBtn=false}{const pc=player.car,sb=$('bSir');if(sb)sb.classList.toggle('on',!!(pc&&pc.type==='amb'&&!st.over))}const mny='$'+String(st.money).padStart(8,'0');if(hud.money.textContent!==mny)hud.money.textContent=mny;
  hud.sp.forEach((s,i)=>s.classList.toggle('on',i<st.wanted));hud.stars.classList.toggle('blink',(time*4|0)%2===0);
  const hp=player.car?player.car.hp/(player.car.mh||100)*100:player.hp;hud.hpb.style.width=clamp(hp,0,100)+'%';hud.hpb.style.background=hp<30?'#e0201b':hp<60?'#ffd21f':'#4bd34b';hud.hpl.textContent=player.car?'AUTO':'VITA';
  const ck=String(Math.floor(st.clock)).padStart(2,'0')+':'+String(Math.floor(st.clock%1*60/10)*10).padStart(2,'0');if(ck!==lastClock){hud.clock.textContent=ck;lastClock=ck}
@@ -1180,7 +1183,7 @@ $('splash').addEventListener('click',()=>{$('splash').hidden=true;$('introP').hi
 $('tutB').addEventListener('click',()=>$('tut').classList.add('on'));$('tutX').addEventListener('click',()=>$('tut').classList.remove('on'));
 $('play').addEventListener('click',()=>{try{AC=new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}musUnlock();wakeAudio.u=1;$('title').classList.remove('on');running=true;populate();
  if(!Object.keys(st.done).length&&!player.car&&hyp(player.x-ctrT(...(L.start||L.dogF))[0],player.y-ctrT(...(L.start||L.dogF))[1])<50)intro();else phone('SIMON','Bentornato sul Titano, fratm\'.',4)});
-if(location.search.includes('debug'))window.T97={st,player,openShop,dmg,get L(){return L},get cars(){return cars},get MS(){return MS},startMission,cam,tAt,showCredits,showEpilogue,passM,mkCar,get structs(){return structs},get peds(){return peds},get SMUVI(){return SMUVI},get RISTORI(){return RISTORI},get dealers(){return DEALERS},get spray(){return SPRAY},openMap,travelTo};
+if(location.search.includes('debug'))window.T97={st,player,openShop,dmg,givers,gDue,get AVA(){return AVA},get L(){return L},get cars(){return cars},get MS(){return MS},startMission,cam,tAt,showCredits,showEpilogue,passM,mkCar,get structs(){return structs},get peds(){return peds},get SMUVI(){return SMUVI},get RISTORI(){return RISTORI},get dealers(){return DEALERS},get spray(){return SPRAY},openMap,travelTo};
 boot();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}
 function wakeAudio(){if(!AC)return;if(AC.state!=='running')AC.resume().catch(()=>{});if(!wakeAudio.u){wakeAudio.u=1;musUnlock()}}
