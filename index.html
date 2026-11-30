@@ -123,7 +123,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <div class="story">In Abruzzo il lavoro è saltato, e la convivenza con la morosa pure. Torni a San Marino col pullman, senza un soldo in tasca, e scendi al Ponte di Confine di Dogana, sotto la scritta "Benvenuti nell'antica terra della libertà".<br><br>Al telefono risponde solo <b>Simon</b>: amico di sempre, sbirro, e non proprio onesto. Presto ritroverai anche il <b>Dottor Mike</b>, sempre di turno all'Ospedale di Stato, e <b>Luke</b>, ingegnere meccanico di Falciano. E poi c'è <b>G</b>, l'amico d'infanzia, che da Rimini non vede l'ora che passi a trovarlo.</div>
   <div class="row"><button class="big" id="play" disabled>CARICO LA MAPPA…</button><button class="big alt" id="tutB">TUTORIAL</button></div>
   <div id="load">Scarico lo stradario di San Marino…</div>
-  <p class="fine">Versione 1.0 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+  <p class="fine">Versione 1.0.1 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
  </div>
 </div>
 <div class="ov" id="tut"><div class="panel tutp">
@@ -138,7 +138,8 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <ul><li>Le icone sulla strada e sulla mappa sono i tuoi amici: <b>S</b> Simon, <b>M</b> Dottor Mike, <b>L</b> Luke. Passaci sopra per avere la missione.</li>
  <li>All'inizio c'è solo Simon; dopo la sua prima missione arrivano Mike e Luke. <b>G</b> ti telefona da Rimini ogni 2 o 3 missioni e ti dà le sue missioni direttamente al telefono.</li>
  <li>La freccia gialla indica sempre il prossimo obiettivo. I messaggi al cellulare si chiudono toccandoli.</li>
- <li><b>MENU</b>: mette in pausa, attiva o toglie l'audio, oppure inizi una nuova partita.</li></ul>
+ <li><b>MENU</b>: mette in pausa, attiva o toglie l'audio, oppure inizi una nuova partita.</li>
+ <li>Finito il gioco, nel MENU puoi rifare tutte le missioni quante volte vuoi.</li></ul>
  <h4>Polizia e stelle</h4>
  <ul><li>Rubare, investire o speronare davanti a un agente ti fa salire di stelle. Allontanati e le perdi una alla volta.</li>
  <li>★ agenti a piedi · ★★ volanti · ★★★ sparano · ★★★★ SWAT · ★★★★★ Esercito.</li>
@@ -179,7 +180,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <h2>FINE</h2><p class="cr-txt">...o forse no. Il Titano è tuo.</p>
 </div><button class="big" id="credX">CONTINUA A GIOCARE</button></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA <span style="color:#7fd0ff">· v1.0</span></h3>
+ <h3>PAUSA <span style="color:#7fd0ff">· v1.0.1</span></h3><p id="mlH" style="display:none;margin:4px 0;color:#ffd21f">Gioco finito! Rifai le missioni che vuoi:</p><ol id="mlist"></ol>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><p id="mDiag" style="font-size:11px;color:#8aa;margin:8px 0 0;word-break:break-all"></p><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
@@ -448,7 +449,7 @@ function musEl(M){if(M.el)return M.el;const a=new Audio();a.src=M.url;a.loop=tru
  a.volume=M.gain?1:M.vol;a.addEventListener('error',()=>{M.err=(a.error&&a.error.code)||1});return a}
 function musUnlock(){for(const k in MUS){const M=MUS[k];if(M.ctx&&M.ctx!==AC){M.el=null}const a=musEl(M);if(a.paused&&!M.on){const p=a.play();if(p&&p.then)p.then(()=>{if(!M.on)a.pause()}).catch(()=>{})}}}
 function musDiag(){const f=M=>{const a=M.el;if(!a)return'-';return`${a.paused?'pausa':'suona'} t${a.currentTime.toFixed(0)} rs${a.readyState} ns${a.networkState}${a.error?' ERR'+a.error.code:''}${M.gain?' g':''}${M.perr?' '+M.perr:''}`};
- return `v1.0 · audio ${AC?AC.state:'nessuno'} · auto: ${f(MUS.car)} · piedi: ${f(MUS.foot)}`}
+ return `v1.0.1 · audio ${AC?AC.state:'nessuno'} · auto: ${f(MUS.car)} · piedi: ${f(MUS.foot)}`}
 function musicTick(){const base=!muted&&running&&!paused&&!st.over&&!$('cred').classList.contains('on')&&!document.hidden;const cur=base?(player.car?'car':'foot'):null;
  for(const k in MUS){const M=MUS[k],want=k===cur;if(!M.el&&!want)continue;const a=musEl(M);
   if(want&&!M.on){M.on=true;const p=a.play();if(p&&p.catch)p.catch(e=>{M.on=false;M.perr=(e&&e.name)||'err'})}
@@ -1114,7 +1115,13 @@ function mapTap(x,y){if(!MV.travel)return;let best=null,bd=26;for(const sm of SM
  if(!best)return;const here=nearStop();if(best===here){hint('Sei già qui');return}travelTo(best)}
 $('bMap').addEventListener('click',toggleMap);
 $('mzIn').addEventListener('click',()=>mapZoom(1.5));$('mzOut').addEventListener('click',()=>mapZoom(1/1.5));$('mzMe').addEventListener('click',()=>{mapCenter();drawMap()});$('mzX').addEventListener('click',closeMap);
-function toggleMenu(){if(!running)return;const mn=$('menu');if(mn.classList.toggle('on')){paused=true;$('mDiag').textContent=musDiag()}
+$('mlist').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b||!st.done.F1)return;const def=MS.find(m=>m.id===b.dataset.id);if(!def)return;
+ toggleMenu();if(st.m)failM('',true);st.wanted=0;st.over=null;player.hp=100;
+ if(!player.car){const o=pp();let spot=null;for(let r=0;r<8&&!spot;r++)for(let k=0;k<12&&!spot;k++){const a=k/12*6.283,x=o.x+Math.cos(a)*(10+r*8),y=o.y+Math.sin(a)*(10+r*8);const c=mkCar('oddi',x,y,a,'player');if(!hitC(c,x,y))spot=c}
+  if(spot){cars.push(spot);player.car=spot}}
+ startMission(def)});
+function toggleMenu(){if(!running)return;const mn=$('menu');if(mn.classList.toggle('on')){paused=true;$('mDiag').textContent=musDiag();const fin=!!st.done.F1;$('mlH').style.display=fin?'':'none';
+  $('mlist').innerHTML=fin?MS.map(ms=>`<li class="done">${GV[ms.giver].n.replace('Dottor ','')}: ${ms.t} — $${ms.pay.toLocaleString('it-IT')} <button class="sb play" data-id="${ms.id}">GIOCA</button></li>`).join(''):''}
   else paused=$('mapov').classList.contains('on')}
 $('bMenu').addEventListener('click',toggleMenu);
 {const cr=$('cred'),fast=v=>{for(const a of $('credRoll').getAnimations())a.playbackRate=v?5:1};cr.addEventListener('pointerdown',e=>{if(e.target.id!=='credX')fast(1)});for(const ev of['pointerup','pointercancel','pointerleave'])cr.addEventListener(ev,()=>fast(0))}
