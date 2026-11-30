@@ -123,7 +123,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <div class="story">In Abruzzo il lavoro è saltato, e la convivenza con la morosa pure. Torni a San Marino col pullman, senza un soldo in tasca, e scendi al Ponte di Confine di Dogana, sotto la scritta "Benvenuti nell'antica terra della libertà".<br><br>Al telefono risponde solo <b>Simon</b>: amico di sempre, sbirro, e non proprio onesto. Presto ritroverai anche il <b>Dottor Mike</b>, sempre di turno all'Ospedale di Stato, e <b>Luke</b>, ingegnere meccanico di Falciano. E poi c'è <b>G</b>, l'amico d'infanzia, che da Rimini non vede l'ora che passi a trovarlo.</div>
   <div class="row"><button class="big" id="play" disabled>CARICO LA MAPPA…</button><button class="big alt" id="tutB">TUTORIAL</button></div>
   <div id="load">Scarico lo stradario di San Marino…</div>
-  <p class="fine">Versione 99 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+  <p class="fine">Versione 100 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
  </div>
 </div>
 <div class="ov" id="tut"><div class="panel tutp">
@@ -149,7 +149,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <ul><li><b>Ospedale di Stato</b>: se muori ricompari lì, con un conto da $300. Le ambulanze rianimano chi investi.</li>
  <li><b>Ristori</b> (cartello rosso con forchetta e coltello): ci arrivi a piedi e premi AUTO per mangiare. Vita piena per $10.</li>
  <li><b>Concessionari</b> (insegna blu, € sulla mappa): compri auto e moto rosso fiammante, più resistenti del 25%.</li>
- <li><b>Smuvi</b> (pensiline arancioni, B sulla mappa): a piedi premi AUTO, scegli una pensilina sulla mappa e ci arrivi subito per $2.</li>
+ <li><b>Smuvi</b> (pensiline azzurre, B sulla mappa): a piedi premi AUTO, scegli una pensilina sulla mappa e ci arrivi subito per $2.</li>
  <li><b>Schizza&amp;Scappa</b> (tetto rosa e giallo, S&amp;S sulla mappa): ci entri in auto anche a tutta velocità, in 2 secondi cambi colore e perdi tutte le stelle.</li>
  <li><b>Tetti di coppi</b> e <b>vialetti in pietra</b> con i dissuasori: zone pedonali, a piedi sì, in auto no.</li>
  <li>Sull'<b>ambulanza</b> compare il pulsante SIRENA: con la bitonale accesa le auto ti fanno strada.</li></ul>
@@ -179,7 +179,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <h2>FINE</h2><p class="cr-txt">...o forse no. Il Titano è tuo.</p>
 </div><button class="big" id="credX">CONTINUA A GIOCARE</button></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA <span style="color:#7fd0ff">· v99</span></h3>
+ <h3>PAUSA <span style="color:#7fd0ff">· v100</span></h3>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><p id="mDiag" style="font-size:11px;color:#8aa;margin:8px 0 0;word-break:break-all"></p><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
@@ -448,7 +448,7 @@ function musEl(M){if(M.el)return M.el;const a=new Audio();a.src=M.url;a.loop=tru
  a.volume=M.gain?1:M.vol;a.addEventListener('error',()=>{M.err=(a.error&&a.error.code)||1});return a}
 function musUnlock(){for(const k in MUS){const M=MUS[k];if(M.ctx&&M.ctx!==AC){M.el=null}const a=musEl(M);if(a.paused&&!M.on){const p=a.play();if(p&&p.then)p.then(()=>{if(!M.on)a.pause()}).catch(()=>{})}}}
 function musDiag(){const f=M=>{const a=M.el;if(!a)return'-';return`${a.paused?'pausa':'suona'} t${a.currentTime.toFixed(0)} rs${a.readyState} ns${a.networkState}${a.error?' ERR'+a.error.code:''}${M.gain?' g':''}${M.perr?' '+M.perr:''}`};
- return `v99 · audio ${AC?AC.state:'nessuno'} · auto: ${f(MUS.car)} · piedi: ${f(MUS.foot)}`}
+ return `v100 · audio ${AC?AC.state:'nessuno'} · auto: ${f(MUS.car)} · piedi: ${f(MUS.foot)}`}
 function musicTick(){const base=!muted&&running&&!paused&&!st.over&&!$('cred').classList.contains('on')&&!document.hidden;const cur=base?(player.car?'car':'foot'):null;
  for(const k in MUS){const M=MUS[k],want=k===cur;if(!M.el&&!want)continue;const a=musEl(M);
   if(want&&!M.on){M.on=true;const p=a.play();if(p&&p.catch)p.catch(e=>{M.on=false;M.perr=(e&&e.name)||'err'})}
@@ -992,8 +992,8 @@ function render(){frame++;const cw=cv.width,ch=cv.height,z=cam.z;ctx.setTransfor
  if(!st.m)for(const d of givers()){const [x,y]=ctrT(...d.gpos);if(!vis(x,y))continue;const lt=GV[d.giver].l,col=GV[d.giver].c;
   ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,13+3*Math.sin(time*5),0,7);ctx.stroke();ctx.fillStyle=col;circ(x,y,8);ctx.fillStyle='#fff';ctx.font='8px "Press Start 2P",monospace';ctx.textAlign='center';ctx.fillText(lt,x+.5,y+4)}
  const tg=target();if(tg&&st.m&&vis(tg[0],tg[1])){ctx.strokeStyle='#ffd21f';ctx.lineWidth=3;ctx.beginPath();ctx.arc(tg[0],tg[1],15+4*Math.sin(time*5),0,7);ctx.stroke()}
- for(const sm of SMUVI){const x=sm.x*TS,y=sm.y*TS;if(!vis(x,y,40))continue;ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(x+3,y+7,22,10);ctx.fillStyle='#2b2f33';ctx.fillRect(x+1,y+4,22,10);ctx.fillStyle='rgba(170,215,240,.75)';ctx.fillRect(x+2,y+5,20,8);ctx.fillStyle='#ff8a1f';ctx.fillRect(x,y+3,24,3);
-  ctx.fillStyle='#2b2f33';ctx.fillRect(x+22,y-4,2,9);ctx.fillStyle='#ff8a1f';ctx.fillRect(x+17,y-9,12,7);ctx.fillStyle='#0d1418';ctx.font='4px "Press Start 2P",monospace';ctx.textAlign='center';ctx.fillText('SMUVI',x+23,y-4)}
+ for(const sm of SMUVI){const x=sm.x*TS,y=sm.y*TS;if(!vis(x,y,50))continue;ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(x+3,y+7,24,11);ctx.fillStyle='#0a5f8a';ctx.fillRect(x+1,y+4,22,10);ctx.fillStyle='rgba(150,235,255,.8)';ctx.fillRect(x+2,y+5,20,8);ctx.fillStyle='#00c8ff';ctx.fillRect(x-1,y+2,26,4);ctx.fillStyle='#bff4ff';ctx.fillRect(x-1,y+2,26,1);
+   ctx.fillStyle='#0a5f8a';ctx.fillRect(x+22,y-4,2,9);ctx.fillStyle='#003a57';ctx.fillRect(x+7,y-15,34,11);ctx.fillStyle='#00c8ff';ctx.fillRect(x+8,y-14,32,9);ctx.font='6px "Press Start 2P",monospace';ctx.textAlign='center';ctx.fillStyle='#003a57';ctx.fillText('SMUVI',x+24.5,y-6.5);ctx.fillStyle='#fff';ctx.fillText('SMUVI',x+24,y-7)}
  if(st.m&&st.m.items)for(const it of st.m.items){const [x,y]=ctrT(...it);if(!vis(x,y))continue;const b=Math.sin(time*4+it[0])*1.5;ctx.fillStyle='rgba(0,0,0,.3)';ell(x+2,y+3,6,3.5);ctx.fillStyle='#4f9a2a';ell(x,y+b,6,4.5);ctx.fillStyle='#7fd04a';ell(x-1.5,y-1+b,3,2);ctx.fillStyle='#d8ff9a';ctx.fillRect(x-2.5,y-2+b,1.5,1.5)}
  for(const d of DEALERS){const x=d.x*TS,y=d.y*TS;if(!vis(x,y,60))continue;ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(x-14,y+4,52,16);ctx.fillStyle='#1f4f8a';ctx.fillRect(x-16,y,52,16);ctx.fillStyle='#ffd21f';ctx.fillRect(x-16,y,52,3);ctx.fillStyle='#fff';ctx.font='4.5px "Press Start 2P",monospace';ctx.textAlign='center';ctx.fillText('CONCESSIONARIO',x+10,y+10);ctx.fillStyle='#ff1a1a';ctx.fillRect(x+2,y+12,16,3);
   if(hyp(x-player.x,y-player.y)<TS*8){ctx.font='5px "Press Start 2P",monospace';ctx.fillStyle='#000';ctx.fillText(d.name,x+11,y-3);ctx.fillStyle='#7fd0ff';ctx.fillText(d.name,x+10,y-4)}}
@@ -1085,7 +1085,7 @@ function drawMap(){const c=$('mapc'),g=c.getContext('2d');if(!mapImg)buildMapImg
  for(const p of meta.places||[]){const big2=['town','village'].includes(p[3]);if(!big2&&MV.s<3)continue;const [x,y]=m2s(p[1],p[2]);lbl(p[0],x,y,big2?9:7,big2?'#fff':'#dde')}
  if(MV.s>4.5){g.font='7px "VT323",monospace'}
  // pensiline Smuvi
- for(const sm of SMUVI){const [x,y]=m2s(sm.x,sm.y),r=MV.travel?9:6;g.fillStyle='#0d1418';g.fillRect(x-r-1,y-r-1,r*2+2,r*2+2);g.fillStyle=sm===nearStop()?'#ffd21f':'#ff8a1f';g.fillRect(x-r,y-r,r*2,r*2);g.fillStyle='#0d1418';g.font=(MV.travel?9:7)+'px "Press Start 2P",monospace';g.textAlign='center';g.fillText('B',x+.5,y+(MV.travel?4:3));
+ for(const sm of SMUVI){const [x,y]=m2s(sm.x,sm.y),r=MV.travel?9:6;g.fillStyle='#0d1418';g.fillRect(x-r-1,y-r-1,r*2+2,r*2+2);g.fillStyle=sm===nearStop()?'#ffd21f':'#00c8ff';g.fillRect(x-r,y-r,r*2,r*2);g.fillStyle=sm===nearStop()?'#0d1418':'#fff';g.font=(MV.travel?9:7)+'px "Press Start 2P",monospace';g.textAlign='center';g.fillText('B',x+.5,y+(MV.travel?4:3));
   if(MV.travel&&MV.s>2.2)lbl(sm.name,x,y-r-5,6,'#ffd21f')}
  if(!MV.travel){for(const g2 of SPRAY){const [x,y]=m2s(g2.x,g2.y);g.fillStyle='#000';g.fillRect(x-7,y-7,14,14);g.fillStyle='#ff4fa3';g.fillRect(x-6,y-6,12,12);g.fillStyle='#fff';g.font='5px "Press Start 2P",monospace';g.textAlign='center';g.fillText('S&S',x,y+2);if(MV.s>1.6)lbl('Schizza&Scappa',x,y-10,6,'#ff8ac4')}
  for(const d of DEALERS){const [x,y]=m2s(d.x,d.y);g.fillStyle='#000';g.fillRect(x-7,y-7,14,14);g.fillStyle='#1f4f8a';g.fillRect(x-6,y-6,12,12);g.fillStyle='#fff';g.font='8px "Press Start 2P",monospace';g.textAlign='center';g.fillText('€',x,y+4);if(MV.s>1.6)lbl(d.name,x,y-10,6,'#7fd0ff')}
