@@ -123,7 +123,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <div class="story">In Abruzzo il lavoro è saltato, e la convivenza con la morosa pure. Torni a San Marino col pullman, senza un soldo in tasca, e scendi al Ponte di Confine di Dogana, sotto la scritta "Benvenuti nell'antica terra della libertà".<br><br>Al telefono risponde solo <b>Simon</b>: amico di sempre, sbirro, e non proprio onesto. Presto ritroverai anche il <b>Dottor Mike</b>, sempre di turno all'Ospedale di Stato, e <b>Luke</b>, ingegnere meccanico di Falciano. E poi c'è <b>G</b>, l'amico d'infanzia, che da Rimini non vede l'ora che passi a trovarlo.</div>
   <div class="row"><button class="big" id="play" disabled>CARICO LA MAPPA…</button><button class="big alt" id="tutB">TUTORIAL</button></div>
   <div id="load">Scarico lo stradario di San Marino…</div>
-  <p class="fine">Versione 1.1 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+  <p class="fine">Versione 1.1.1 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
  </div>
 </div>
 <div class="ov" id="tut"><div class="panel tutp">
@@ -149,7 +149,8 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <h4>Luoghi</h4>
  <ul><li><b>Ospedale di Stato</b>: se muori ricompari lì, con un conto da $300. Le ambulanze rianimano chi investi.</li>
  <li><b>Ristori</b> (cartello rosso con forchetta e coltello): ci arrivi a piedi e premi AUTO per mangiare. Vita piena per $10.</li>
- <li>Le auto che esplodono danneggiano e incendiano quelle vicine: occhio alle reazioni a catena! Se la tua prende fuoco, scendi o corri a uno S&amp;S.</li>
+ <li>Le auto che esplodono danneggiano e incendiano quelle vicine: occhio alle reazioni a catena! Anche un'auto distrutta dagli incidenti prende fuoco: se succede alla tua, scendi o corri a uno S&amp;S.</li>
+<li>Da qualche parte sulla mappa, ogni volta in un punto diverso, c'è una sola MacKaren blu: l'<b>auto dello psichiatra</b>. Velocissima, ma senza mitra.</li>
 <li><b>Concessionari</b> (insegna blu, € sulla mappa): compri auto e moto rosso fiammante, più resistenti del 25%. Per $100.000 c'è la <b>MacKaren</b>, velocissima e con il mitra: tieni premuto il pulsante col mirino per sparare (sulla tastiera G).</li>
  <li><b>Smuvi</b> (pensiline azzurre, B sulla mappa): a piedi premi AUTO, scegli una pensilina sulla mappa e ci arrivi subito per $2.</li>
  <li><b>Schizza&amp;Scappa</b> (tetto rosa e giallo, S&amp;S sulla mappa): ci entri in auto anche a tutta velocità, in 2 secondi cambi colore e perdi tutte le stelle.</li>
@@ -181,7 +182,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <h2>FINE</h2><p class="cr-txt">...o forse no. Il Titano è tuo.</p>
 </div><button class="big" id="credX">CONTINUA A GIOCARE</button></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA <span style="color:#7fd0ff">· v1.1</span></h3><p id="mlH" style="display:none;margin:4px 0;color:#ffd21f">Gioco finito! Rifai le missioni che vuoi:</p><ol id="mlist"></ol>
+ <h3>PAUSA <span style="color:#7fd0ff">· v1.1.1</span></h3><p id="mlH" style="display:none;margin:4px 0;color:#ffd21f">Gioco finito! Rifai le missioni che vuoi:</p><ol id="mlist"></ol>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><p id="mDiag" style="font-size:11px;color:#8aa;margin:8px 0 0;word-break:break-all"></p><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
@@ -298,6 +299,7 @@ const CT={
  swat:{n:'SWAT',len:26,wd:13,max:215,acc:170,turn:2.1,cols:['#15171a']},
  army:{n:'ESERCITO',len:27,wd:14,max:200,acc:165,turn:2.0,cols:['#4b5320']},
  mack:{n:'MACKAREN',len:22,wd:12,max:380,acc:420,turn:3.0,cols:['#ff1a1a']},
+ psy:{n:'AUTO DELLO PSICHIATRA',len:22,wd:12,max:380,acc:420,turn:3.0,cols:['#1f5fe0']},
  amb:{n:'AMBULANZA',len:26,wd:13,max:230,acc:180,turn:2.2,cols:['#f6f6f2']}};
 /* corazza: l'auto più resistente è il furgone di S2 (170); l'ambulanza ha il 35% in più */
 const HP_BUY=125,HP_VAN=170,AMB_HP=Math.ceil(Math.max(HP_BUY,HP_VAN)*1.35);
@@ -331,10 +333,10 @@ function carSprite(type,col,wreck){const key=type+col+(wreck?1:0);let s=SPR.get(
    if(type==='swat'&&!wreck){g.fillStyle='#e8e8e8';g.fillRect(-6,-1,10,2)}
    if(type==='amb'&&!wreck){g.fillStyle='#ff6a1a';g.fillRect(-L/2+1,-Wd/2,L-2,2);g.fillRect(-L/2+1,Wd/2-2,L-2,2);g.fillStyle='#d81e1e';g.fillRect(-4,-1,8,2);g.fillRect(-1,-4,2,8);g.fillStyle='#2a6cff';g.fillRect(L/2-11,-Wd/2+2,2,Wd-4)}
    mirrors(L/2-7);lights(1.1);return}
-  if(type==='mack'){wheels(L*.3,-L*.32,5,3);g.fillStyle=body;g.beginPath();g.moveTo(L/2,-Wd/2+2.6);g.quadraticCurveTo(L/2-1,-Wd/2,L/2-6,-Wd/2);g.lineTo(-L/2+1,-Wd/2);g.lineTo(-L/2,-Wd/2+1);g.lineTo(-L/2,Wd/2-1);g.lineTo(-L/2+1,Wd/2);g.lineTo(L/2-6,Wd/2);g.quadraticCurveTo(L/2-1,Wd/2,L/2,Wd/2-2.6);g.closePath();g.fill();shine(2);
+  if(type==='mack'||type==='psy'){wheels(L*.3,-L*.32,5,3);g.fillStyle=body;g.beginPath();g.moveTo(L/2,-Wd/2+2.6);g.quadraticCurveTo(L/2-1,-Wd/2,L/2-6,-Wd/2);g.lineTo(-L/2+1,-Wd/2);g.lineTo(-L/2,-Wd/2+1);g.lineTo(-L/2,Wd/2-1);g.lineTo(-L/2+1,Wd/2);g.lineTo(L/2-6,Wd/2);g.quadraticCurveTo(L/2-1,Wd/2,L/2,Wd/2-2.6);g.closePath();g.fill();shine(2);
    glass(L*.02,-Wd/2+2.2,L*.2,Wd-4.4,2.4);g.fillStyle=wreck?'#111':'#141414';rrect(-L*.28,-Wd/2+2.4,L*.28,Wd-4.8,1.6);
    if(!wreck){g.fillStyle='#0c0c0c';g.fillRect(-L/2,-Wd/2+.4,2.2,Wd-.8);g.fillStyle=lt;g.fillRect(-L/2+.3,-Wd/2+.6,1,Wd-1.2);g.fillStyle='rgba(0,0,0,.45)';g.fillRect(L*.22,-Wd/2+1.2,L*.22,1);g.fillRect(L*.22,Wd/2-2.2,L*.22,1);g.fillStyle='#222';g.fillRect(-L*.36,-Wd/2+.2,L*.16,1.4);g.fillRect(-L*.36,Wd/2-1.6,L*.16,1.4);
-    g.fillStyle='#2a2a2a';g.fillRect(L/2-4,-1.3,4.6,.9);g.fillRect(L/2-4,.4,4.6,.9);g.fillStyle='#ffd21f';g.fillRect(L/2,-1.1,.8,.5);g.fillRect(L/2,.6,.8,.5)}
+    if(type==='mack'){g.fillStyle='#2a2a2a';g.fillRect(L/2-4,-1.3,4.6,.9);g.fillRect(L/2-4,.4,4.6,.9);g.fillStyle='#ffd21f';g.fillRect(L/2,-1.1,.8,.5);g.fillRect(L/2,.6,.8,.5)}}
    lights(.8);return}
   // berline: oddi, merce, pol
   const hood=type==='merce'?.17:.12,cab=type==='merce'?.47:.5;wheels(L*.3,-L*.3);g.fillStyle=body;rrect(-L/2,-Wd/2,L,Wd,type==='oddi'||type==='pol'?3.8:3);shine(3.4);
@@ -456,7 +458,7 @@ function musEl(M){if(M.el)return M.el;const a=new Audio();a.src=M.url;a.loop=tru
  a.volume=M.gain?1:M.vol;a.addEventListener('error',()=>{M.err=(a.error&&a.error.code)||1});return a}
 function musUnlock(){for(const k in MUS){const M=MUS[k];if(M.ctx&&M.ctx!==AC){M.el=null}const a=musEl(M);if(a.paused&&!M.on){const p=a.play();if(p&&p.then)p.then(()=>{if(!M.on)a.pause()}).catch(()=>{})}}}
 function musDiag(){const f=M=>{const a=M.el;if(!a)return'-';return`${a.paused?'pausa':'suona'} t${a.currentTime.toFixed(0)} rs${a.readyState} ns${a.networkState}${a.error?' ERR'+a.error.code:''}${M.gain?' g':''}${M.perr?' '+M.perr:''}`};
- return `v1.1 · audio ${AC?AC.state:'nessuno'} · auto: ${f(MUS.car)} · piedi: ${f(MUS.foot)}`}
+ return `v1.1.1 · audio ${AC?AC.state:'nessuno'} · auto: ${f(MUS.car)} · piedi: ${f(MUS.foot)}`}
 function musicTick(){const base=!muted&&running&&!paused&&!st.over&&!$('cred').classList.contains('on')&&!document.hidden;const cur=base?(player.car?'car':'foot'):null;
  for(const k in MUS){const M=MUS[k],want=k===cur;if(!M.el&&!want)continue;const a=musEl(M);
   if(want&&!M.on){M.on=true;const p=a.play();if(p&&p.catch)p.catch(e=>{M.on=false;M.perr=(e&&e.name)||'err'})}
@@ -488,12 +490,12 @@ let saved=null;function load(){try{const d=JSON.parse(localStorage.getItem('tita
 /* ================= FISICA E IA ================= */
 function crime(n,force,rad=9){const o=pp();const seen=force||cars.some(c=>(c.type==='pol'||c.type==='swat')&&c.mode!=='wreck'&&hyp(c.x-o.x,c.y-o.y)<rad*TS)||peds.some(p=>p.cop&&p.down<=0&&hyp(p.x-o.x,p.y-o.y)<rad*TS*.8);
  if(seen){const w=st.wanted;st.wanted=Math.min(5,st.wanted+n);st.cool=0;if(w===0&&st.wanted>0)popup(o.x,o.y-20,'GENDARMERIA!','#7fb2ff')}}
-function dmg(c,n){if(c.mode==='wreck')return;c.hp-=n;if(c.hp<=0)explode(c);else if(c.hp<=20&&!c.burn)c.burn=3+Math.random()*2}
+function dmg(c,n,inst){if(c.mode==='wreck')return;c.hp-=n;if(c.hp<=0){c.hp=0;if(inst)explode(c);else if(!c.burn)c.burn=2.5+Math.random()*2}}
 function explode(c){c.mode='wreck';c.hp=0;c.spd=0;sfx('boom');decals.push({x:c.x,y:c.y,r:22});if(decals.length>60)decals.shift();
  parts.push({x:c.x,y:c.y,vx:0,vy:0,l:.5,c:'#fff',s:0,flash:1});
  for(let i=0;i<36;i++){const a=Math.random()*6.3,s=30+Math.random()*130;parts.push({x:c.x,y:c.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.6+Math.random()*.8,c:['#ffd21f','#ff7a1a','#e0201b','#555'][i%4],s:3+Math.random()*4})}
  for(const p of peds)if(hyp(p.x-c.x,p.y-c.y)<50)knock(p,p.x-c.x,p.y-c.y,null,hyp(p.x-c.x,p.y-c.y)<32);
- for(const o of cars){const d=hyp(o.x-c.x,o.y-c.y);if(o!==c&&o.mode!=='wreck'&&d<64)setTimeout(()=>{if(o.mode==='wreck')return;dmg(o,Math.round(50*(1-d/64))+15);if(o.mode!=='wreck'&&(d<36||o.hp<=30)&&!o.burn)o.burn=2.2+Math.random()*2.5},120+Math.random()*120)}
+ for(const o of cars){const d=hyp(o.x-c.x,o.y-c.y);if(o!==c&&o.mode!=='wreck'&&d<64)setTimeout(()=>{if(o.mode==='wreck')return;dmg(o,Math.round(50*(1-d/64))+15,1);if(o.mode!=='wreck'&&(d<36||o.hp<=30)&&!o.burn)o.burn=2.2+Math.random()*2.5},120+Math.random()*120)}
  if(player.car===c){player.car=null;player.x=c.x;player.y=c.y;over('dead')}
  else if(!player.car&&hyp(player.x-c.x,player.y-c.y)<46){player.hp-=45;player.down=1.2}
  if(st.m&&st.m.bomb===c&&!st.m.det){failM('L\'autobomba è esplosa troppo presto');return}
@@ -694,7 +696,7 @@ function toggleCar(){if(st.over||!running||paused)return;
  if(c.mode==='ai'||c.mode==='police'||c.mode==='gang'){const p=mkPed(c.x-Math.sin(c.a)*14,c.y+Math.cos(c.a)*14);if(c.type==='pol'){p.col='#1f3f7a';p.hair='#111'}p.panic=3;p.fx=player.x;p.fy=player.y;peds.push(p);
   popup(c.x,c.y-16,c.type==='pol'?'La mia auto di servizio!':'La mia macchina!');crime(c.type==='pol'||c.type==='swat'?2:1,c.type==='pol'||c.type==='swat')}
  else crime(1,false,5);
- if(c.mode==='amb')ambDone(c);c.mode='player';player.car=c;sfx('door');hud.radio.textContent=CT[c.type].n+(c.type==='moto'||c.type==='micro'?'':'  ·  RADIO: '+RADIOS[Math.floor(Math.random()*RADIOS.length)]);hud.radio.classList.add('on');st.rt=2.5}
+ if(c.mode==='amb')ambDone(c);c.mode='player';player.car=c;if(c.psy&&!c.psyMsg){c.psyMsg=1;big('AUTO DELLO PSICHIATRA','Ne esiste una sola. Con la terapia che si paga, vola.',2.8)}sfx('door');hud.radio.textContent=CT[c.type].n+(c.type==='moto'||c.type==='micro'?'':'  ·  RADIO: '+RADIOS[Math.floor(Math.random()*RADIOS.length)]);hud.radio.classList.add('on');st.rt=2.5}
 function over(kind,why){if(st.over)return;st.over={kind,t:3.4};if(why){if(st.m)failM('',true);big('ARRESTATO',why,3.2);sfx('fail');return}if(st.m)failM(kind==='dead'?'Sei finito all\'ospedale':'Ti hanno arrestato',true);
  big(kind==='dead'?'SEI FRITTO':'ARRESTATO',kind==='dead'?'Ospedale di Stato: conto da $300':'Simon ti fa uscire. Multa: $500',3.2);sfx('fail')}
 function respawn(){const k=st.over.kind,pos=k==='dead'?ctrT(...(L.respawn||L.hospF)):ctrT(...snap(L.cmd,onCurb));if(player.car){if(player.car.mode!=='wreck')player.car.mode='park';player.car=null}
@@ -835,8 +837,10 @@ function target(){const m=st.m;if(!m){const a=givers();if(!a.length)return null;
 function visR(){return hyp(cv.width,cv.height)/(2*cam.z*TS)+3}
 function ringTile(min,max,pred){const o=pp(),oi=o.x/TS,oj=o.y/TS;for(let n=0;n<60;n++){const a=Math.random()*6.3,r=min+Math.random()*(max-min),i=Math.floor(oi+Math.cos(a)*r),j=Math.floor(oj+Math.sin(a)*r);if(pred(tl(i,j),i,j))return [i,j]}return null}
 let popT=0,flowT=0,polT=0;
-function populate(){const o=pp(),vr=visR(),dist=c=>hyp(c.x-o.x,c.y-o.y)/TS;
- cars=cars.filter(c=>c===player.car||c.target||(st.m&&st.m.pcar===c)||!((c.mode==='ai'&&dist(c)>vr+14)||(c.mode==='police'&&dist(c)>vr+24)||(c.mode==='gang'&&dist(c)>vr+30)||(c.mode==='wreck'&&dist(c)>vr+8)||(c.gone&&c.mode==='park'&&!vis(c.x,c.y,30))||(c.mode==='amb'&&dist(c)>vr+30)||(c.mode==='park'&&dist(c)>vr+20)));
+function spawnPsy(){if(!tt||cars.some(c=>c.psy&&c.mode!=='wreck'))return;const o=pp();for(let k=0;k<4000;k++){const i=Math.random()*W|0,j=Math.random()*H|0,q=j*W+i;if(tt[q]!==R||!zl[q])continue;let ok=1;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]])if(tl(i+a,j+b)!==R)ok=0;if(!ok)continue;const [x,y]=ctrT(i,j);if(hyp(x-o.x,y-o.y)<45*TS)continue;
+  const hz=tl(i+2,j)===R&&tl(i-2,j)===R,c=mkCar('psy',x,y,hz?(Math.random()<.5?0:PI):(Math.random()<.5?PI/2:-PI/2),'park','#1f5fe0');c.psy=1;cars.push(c);return c}}
+function populate(){const o=pp(),vr=visR(),dist=c=>hyp(c.x-o.x,c.y-o.y)/TS;spawnPsy();
+ cars=cars.filter(c=>c===player.car||c.target||(c.psy&&c.mode!=='wreck')||(st.m&&st.m.pcar===c)||!((c.mode==='ai'&&dist(c)>vr+14)||(c.mode==='police'&&dist(c)>vr+24)||(c.mode==='gang'&&dist(c)>vr+30)||(c.mode==='wreck'&&dist(c)>vr+8)||(c.gone&&c.mode==='park'&&!vis(c.x,c.y,30))||(c.mode==='amb'&&dist(c)>vr+30)||(c.mode==='park'&&dist(c)>vr+20)));
  peds=peds.filter(p=>p.vip||(dist(p)<vr+12&&!(p.cop&&st.wanted===0&&!vis(p.x,p.y,20))));
  const ai=cars.filter(c=>c.mode==='ai').length;
  for(let n=ai;n<20;n++){const t=ringTile(vr,vr+10,v=>v===R);if(!t)break;if(RG){const ne=nearestEdge((t[0]+.5)*TS,(t[1]+.5)*TS,3);if(!ne)continue;const e=RG.E[ne[0]];let ty=Math.random()<.06?'pol':randType();if(ty==='bus'&&e.w<5)ty='oddi';const c=mkCar(ty,0,0,0,'ai');attach(c,ne[0],ne[1],null);c.k=Math.max(1,c.k-1);const [x,y,dx,dy]=laneTarget(c);c.x=x;c.y=y;c.a=Math.atan2(dy,dx);c.k=Math.min(e.m-1,c.k+1);if(hitC(c,c.x,c.y)||cars.some(q=>hyp(q.x-x,q.y-y)<30))continue;cars.push(c);continue}let ty=Math.random()<.06?'pol':randType();if(ty==='bus'&&!(tl(t[0]+1,t[1])===R&&tl(t[0]-1,t[1])===R||tl(t[0],t[1]+1)===R&&tl(t[0],t[1]-1)===R))ty='oddi';const c=mkCar(ty,...ctrT(...t),0,'ai');c.ti=t[0];c.tj=t[1];
@@ -870,17 +874,17 @@ function shootFrom(e,rate,dmg,dt){if(st.m&&st.m.def.id==='F1'){rate*=1.334;dmg*=
 function blast(x,y,r){sfx('boom');decals.push({x,y,r:r*.6});if(decals.length>60)decals.shift();parts.push({x,y,vx:0,vy:0,l:.5,c:'#fff',s:0,flash:1});
  for(let i=0;i<30;i++){const a=Math.random()*6.3,s=30+Math.random()*130;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.5+Math.random()*.7,c:['#ffd21f','#ff7a1a','#e0201b','#555'][i%4],s:3+Math.random()*4})}
  for(const p of peds)if(hyp(p.x-x,p.y-y)<r)knock(p,p.x-x,p.y-y,null,hyp(p.x-x,p.y-y)<r*.65);
- for(const c of cars)if(c.mode!=='wreck'&&hyp(c.x-x,c.y-y)<r)dmg(c,60*(1-hyp(c.x-x,c.y-y)/r)+15);
+ for(const c of cars)if(c.mode!=='wreck'&&hyp(c.x-x,c.y-y)<r)dmg(c,60*(1-hyp(c.x-x,c.y-y)/r)+15,1);
  if(!player.car&&!st.over&&hyp(player.x-x,player.y-y)<r){player.hp-=55;player.down=1.2;const d=hyp(player.x-x,player.y-y)||1;player.vx=(player.x-x)/d*160;player.vy=(player.y-y)/d*160}}
 function updWeapons(dt){playerGun(dt);
  for(const c of cars)if(c.burn&&c.mode!=='wreck'){c.burn-=dt;if(Math.random()<dt*55){const a=c.a+Math.PI+(Math.random()-.5)*1.2;parts.push({x:c.x+(Math.random()-.5)*8,y:c.y+(Math.random()-.5)*6,vx:Math.cos(a)*10+(Math.random()-.5)*12,vy:Math.sin(a)*10-14,l:.35+Math.random()*.4,c:['#ffd21f','#ff7a1a','#e0201b','#444'][Math.random()*4|0],s:3.5+Math.random()*4.5})}
   if(c===player.car&&!c.burnHint){c.burnHint=1;hint('L\'auto va a fuoco: scendi!')}if(c.burn<=0)explode(c)}
  for(const b of bullets){const nx=b.x+b.vx*dt,ny=b.y+b.vy*dt;b.l-=dt;
   if(SOLIDF[tAt(nx,ny)]&&tAt(nx,ny)!==WATER){b.l=0;spark(b.x,b.y);continue}b.x=nx;b.y=ny;
-  if(b.pl){for(const c of cars)if(c!==player.car&&c.mode!=='wreck'&&inCar(c,b.x,b.y,1)){dmg(c,b.dmg);b.l=0;spark(b.x,b.y);if(c.type==='pol'||c.type==='swat'||c.type==='army'){if(gunCrimeT<=0){crime(1,true);gunCrimeT=2.5}if(c.mode==='wreck'&&c.type!=='army')st.wanted=Math.max(st.wanted,3)}else if(gunCrimeT<=0){crime(1);gunCrimeT=2.5}break}
+  if(b.pl){for(const c of cars)if(c!==player.car&&c.mode!=='wreck'&&inCar(c,b.x,b.y,1)){dmg(c,b.dmg,1);b.l=0;spark(b.x,b.y);if(c.type==='pol'||c.type==='swat'||c.type==='army'){if(gunCrimeT<=0){crime(1,true);gunCrimeT=2.5}if(c.mode==='wreck'&&c.type!=='army')st.wanted=Math.max(st.wanted,3)}else if(gunCrimeT<=0){crime(1);gunCrimeT=2.5}break}
    if(b.l>0)for(const p of peds)if(p.down<=0&&!p.vip&&!p.boss&&Math.abs(p.x-b.x)<5&&Math.abs(p.y-b.y)<5){knock(p,b.vx,b.vy,null,true);b.l=0;if(gunCrimeT<=0){crime(p.cop?2:1,!!p.cop);gunCrimeT=2.5}break}
    continue}
-  if(player.car){if(inCar(player.car,b.x,b.y,1)){dmg(player.car,b.dmg*.7);b.l=0;spark(b.x,b.y)}}
+  if(player.car){if(inCar(player.car,b.x,b.y,1)){dmg(player.car,b.dmg*.7,1);b.l=0;spark(b.x,b.y)}}
   else if(!st.over&&hyp(player.x-b.x,player.y-b.y)<6){player.hp-=b.dmg;b.l=0;parts.push({x:b.x,y:b.y,vx:0,vy:0,l:.25,c:'#b01010',s:3});if(player.hp<=0)over('dead')}
   for(const p of peds)if(!p.cop&&p.down<=0&&!p.vip&&Math.abs(p.x-b.x)<5&&Math.abs(p.y-b.y)<5){knock(p,b.vx,b.vy,null,true);b.l=0}}
  bullets=bullets.filter(b=>b.l>0);
@@ -916,7 +920,7 @@ function update(dt){time+=dt;st.clock=(st.clock+dt/20)%24;const I=st.over?{jx:0,
   else{const mg=hyp(I.jx,I.jy);if(mg>.15){const s=84*Math.min(1,mg);mvFoot(I.jx/Math.max(mg,1)*s*dt,I.jy/Math.max(mg,1)*s*dt);player.a=Math.atan2(I.jy,I.jx);player.walk+=dt*12}}}
  for(const c of cars){if(c.mode==='ai')aiCtl(c,dt);else if(c.mode==='police')chaseCtl(c,dt,false);else if(c.mode==='gang')chaseCtl(c,dt,true);else if(c.mode==='amb')ambCtl(c,dt);else if(c.mode==='park'||c.mode==='wreck'){if(Math.abs(c.spd)>1)drive(c,0,0,true,dt)}
   if(c.mode!=='wreck'&&c.hp<35&&Math.random()<dt*(c.hp<15?18:7))parts.push({x:c.x+(Math.random()-.5)*8,y:c.y+(Math.random()-.5)*8,vx:(Math.random()-.5)*10,vy:-14,l:1,c:c.hp<15?'#ff8a2a':'#777',s:4,smoke:1});
-  if(c.mode!=='wreck'&&c.hp<15){c.hp-=2.5*dt;if(c.hp<=0)explode(c)}}
+  if(c.mode!=='wreck'&&c.hp<15&&!c.burn){c.hp-=2.5*dt;if(c.hp<=0){c.hp=0;c.burn=2.5+Math.random()*2}}}
  collideCars();
  for(const c of cars){if(c.mode==='wreck'||Math.abs(c.spd)<45)continue;
   for(const p of peds)if(p.down<=0&&!p.vip&&Math.abs(p.x-c.x)<20&&Math.abs(p.y-c.y)<20&&inCar(c,p.x,p.y,3))knock(p,p.x-c.x+Math.cos(c.a)*20,p.y-c.y+Math.sin(c.a)*20,c,Math.abs(c.spd)>115);
@@ -1165,7 +1169,7 @@ $('splash').addEventListener('click',()=>{$('splash').hidden=true;$('introP').hi
 $('tutB').addEventListener('click',()=>$('tut').classList.add('on'));$('tutX').addEventListener('click',()=>$('tut').classList.remove('on'));
 $('play').addEventListener('click',()=>{try{AC=new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}musUnlock();wakeAudio.u=1;$('title').classList.remove('on');running=true;populate();
  if(!Object.keys(st.done).length&&!player.car&&hyp(player.x-ctrT(...(L.start||L.dogF))[0],player.y-ctrT(...(L.start||L.dogF))[1])<50)intro();else phone('SIMON','Bentornato sul Titano, fratm\'.',4)});
-if(location.search.includes('debug'))window.T97={st,player,openShop,get L(){return L},get cars(){return cars},get MS(){return MS},startMission,cam,tAt,showCredits,showEpilogue,passM,mkCar,get structs(){return structs},get peds(){return peds},get SMUVI(){return SMUVI},get RISTORI(){return RISTORI},get dealers(){return DEALERS},get spray(){return SPRAY},openMap,travelTo};
+if(location.search.includes('debug'))window.T97={st,player,openShop,dmg,get L(){return L},get cars(){return cars},get MS(){return MS},startMission,cam,tAt,showCredits,showEpilogue,passM,mkCar,get structs(){return structs},get peds(){return peds},get SMUVI(){return SMUVI},get RISTORI(){return RISTORI},get dealers(){return DEALERS},get spray(){return SPRAY},openMap,travelTo};
 boot();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}
 function wakeAudio(){if(!AC)return;if(AC.state!=='running')AC.resume().catch(()=>{});if(!wakeAudio.u){wakeAudio.u=1;musUnlock()}}
