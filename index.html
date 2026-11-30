@@ -125,7 +125,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
   <div class="story">In Abruzzo il lavoro è saltato, e la convivenza con la morosa pure. Torni a San Marino col pullman, senza un soldo in tasca, e scendi al Ponte di Confine di Dogana, sotto la scritta "Benvenuti nell'antica terra della libertà".<br><br>Al telefono risponde solo <b>Simon</b>: amico di sempre, sbirro, e non proprio onesto. Presto ritroverai anche il <b>Dottor Mike</b>, sempre di turno all'Ospedale di Stato, e <b>Luke</b>, ingegnere meccanico di Falciano. E poi c'è <b>G</b>, l'amico d'infanzia, che da Rimini non vede l'ora che passi a trovarlo.</div>
   <div class="row"><button class="big" id="play" disabled>CARICO LA MAPPA…</button><button class="big alt" id="tutB">TUTORIAL</button></div>
   <div id="load">Scarico lo stradario di San Marino…</div>
-  <p class="fine">Versione 1.1.3 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
+  <p class="fine">Versione 1.1.4 · Gioco di fantasia: personaggi e fatti inventati.<br>Mappa © OpenStreetMap contributors (ODbL)</p>
  </div>
 </div>
 <div class="ov" id="tut"><div class="panel tutp">
@@ -184,7 +184,7 @@ canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block}
  <h2>FINE</h2><p class="cr-txt">...o forse no. Il Titano è tuo.</p>
 </div><button class="big" id="credX">CONTINUA A GIOCARE</button></div>
 <div class="ov" id="menu"><div class="panel">
- <h3>PAUSA <span style="color:#7fd0ff">· v1.1.3</span></h3><p id="mlH" style="display:none;margin:4px 0;color:#ffd21f">Gioco finito! Rifai le missioni che vuoi:</p><ol id="mlist"></ol>
+ <h3>PAUSA <span style="color:#7fd0ff">· v1.1.4</span></h3><p id="mlH" style="display:none;margin:4px 0;color:#ffd21f">Gioco finito! Rifai le missioni che vuoi:</p><ol id="mlist"></ol>
  <div class="row"><button class="sb" id="mRes">RIPRENDI</button><button class="sb" id="mAud">AUDIO: SÌ</button><p id="mDiag" style="font-size:11px;color:#8aa;margin:8px 0 0;word-break:break-all"></p><button class="sb" id="mNew">NUOVA PARTITA</button></div>
 </div></div>
 <div class="ov" id="shop"><div class="panel"><h3 id="shopT">CONCESSIONARIO</h3><ul id="shopL"></ul><p id="shopM"></p><div class="row"><button class="sb" id="shopX">ESCI</button></div></div></div>
@@ -462,7 +462,7 @@ function musEl(M){if(M.el)return M.el;const a=new Audio();a.src=M.url;a.loop=tru
  a.volume=M.gain?1:M.vol;a.addEventListener('error',()=>{M.err=(a.error&&a.error.code)||1});return a}
 function musUnlock(){for(const k in MUS){const M=MUS[k];if(M.ctx&&M.ctx!==AC){M.el=null}const a=musEl(M);if(a.paused&&!M.on){const p=a.play();if(p&&p.then)p.then(()=>{if(!M.on)a.pause()}).catch(()=>{})}}}
 function musDiag(){const f=M=>{const a=M.el;if(!a)return'-';return`${a.paused?'pausa':'suona'} t${a.currentTime.toFixed(0)} rs${a.readyState} ns${a.networkState}${a.error?' ERR'+a.error.code:''}${M.gain?' g':''}${M.perr?' '+M.perr:''}`};
- return `v1.1.3 · audio ${AC?AC.state:'nessuno'} · auto: ${f(MUS.car)} · piedi: ${f(MUS.foot)}`}
+ return `v1.1.4 · audio ${AC?AC.state:'nessuno'} · auto: ${f(MUS.car)} · piedi: ${f(MUS.foot)}`}
 function musicTick(){const base=!muted&&running&&!paused&&!st.over&&!$('cred').classList.contains('on')&&!document.hidden;const cur=base?(player.car?'car':'foot'):null;
  for(const k in MUS){const M=MUS[k],want=k===cur;if(!M.el&&!want)continue;const a=musEl(M);
   if(want&&!M.on){M.on=true;const p=a.play();if(p&&p.catch)p.catch(e=>{M.on=false;M.perr=(e&&e.name)||'err'})}
@@ -488,8 +488,8 @@ let phY=null;hud.phone.addEventListener('pointerdown',e=>{e.stopPropagation();ph
 function big(t,s,d=3){hud.big.querySelector('h2').textContent=t;hud.big.querySelector('p').textContent=s;hud.big.classList.add('on');st.bigT=d}
 function hint(s){st.hint=s;st.hintT=1.6}
 function popup(x,y,t,c='#fff'){pops.push({x,y,t,c,l:1.3})}
-function save(full,manual){try{const old=JSON.parse(localStorage.getItem('titano97b')||'{}');if(!manual&&!(old.man||old.pos))return false;const d={man:1,money:st.money,done:st.done,won:st.won,pos:old.pos,clock:old.clock,car:old.car};if(full){const o=pp();d.pos=[o.x,o.y];d.clock=st.clock;d.car=player.car&&player.car.mode!=='wreck'?{type:player.car.type,col:player.car.col,a:player.car.a,hp:player.car.hp,bought:player.car.bought||0}:null}localStorage.setItem('titano97b',JSON.stringify(d));return true}catch(e){return false}}
-let saved=null;function load(){try{const d=JSON.parse(localStorage.getItem('titano97b')||'null');if(d&&(d.man||d.pos)){st.money=d.money|0;st.done=d.done||{};st.won=!!d.won;saved=d;if(typeof d.clock==='number')st.clock=d.clock}}catch(e){}}
+function save(full,manual){try{const old=JSON.parse(localStorage.getItem('titano97b')||'{}');if(!manual&&!(old.man||old.pos))return false;const d={man:1,money:st.money,done:st.done,won:st.won,gAt:st.gAt,gNeed:st.gNeed,pos:old.pos,clock:old.clock,car:old.car};if(full){const o=pp();d.pos=[o.x,o.y];d.clock=st.clock;d.car=player.car&&player.car.mode!=='wreck'?{type:player.car.type,col:player.car.col,a:player.car.a,hp:player.car.hp,bought:player.car.bought||0}:null}localStorage.setItem('titano97b',JSON.stringify(d));return true}catch(e){return false}}
+let saved=null;function load(){try{const d=JSON.parse(localStorage.getItem('titano97b')||'null');if(d&&(d.man||d.pos)){st.money=d.money|0;st.done=d.done||{};st.won=!!d.won;if(typeof d.gAt==='number'){st.gAt=d.gAt;st.gNeed=d.gNeed||2}saved=d;if(typeof d.clock==='number')st.clock=d.clock}}catch(e){}}
 
 /* ================= FISICA E IA ================= */
 function crime(n,force,rad=9){const o=pp();const seen=force||cars.some(c=>(c.type==='pol'||c.type==='swat')&&c.mode!=='wreck'&&hyp(c.x-o.x,c.y-o.y)<rad*TS)||peds.some(p=>p.cop&&p.down<=0&&hyp(p.x-o.x,p.y-o.y)<rad*TS*.8);
@@ -805,7 +805,7 @@ function stepStart(){const m=st.m,s=m.def.steps[m.i];if(!s)return;
  if(s.hostile){m.hostPend=s.hostile;m.hostT=m.i===0?10:4}}
 function spawnHostiles(n){const m=st.m;for(let k=0;k<n;k++){const sp=ringTile(10,18,v=>v===R);if(!sp)continue;const [x,y]=ctrT(...sp);const c=mkCar(['oddi','merce','rum'][k%3],x,y,0,'gang',['#141416','#5a2430','#1b1b1e'][k%3]);c.hp=c.mh=80;cars.push(c);m.hostiles.push(c)}popup(pp().x,pp().y-24,'ARRIVA LA MALA!','#ff5a5a');sfx('fail')}
 function endMission(){const m=st.m;if(!m)return;structs=structs.filter(o=>!m.structs.includes(o)||o.dead);if(m.bomb){m.bomb.bomb=0;m.bomb.target=false}if(m.boss&&!m.boss.dead){const i=peds.indexOf(m.boss);if(i>=0)peds.splice(i,1)}if(m.car)m.car.target=false;for(const c of m.hostiles)if(c.mode==='gang')aiReset(c);if(m.vip){const i=peds.indexOf(m.vip);if(i>=0)peds.splice(i,1)}st.m=null}
-function passM(){const m=st.m;st.gcool[m.def.giver]=13;if(m.def.giver!=='g'){st.gCnt=(st.gCnt||0)+1;if(!st.gNeed)st.gNeed=2+(Math.random()<.5?1:0);const restG=MS.some(q=>q.giver==='g'&&!st.done[q.id]),restO=MS.some(q=>!q.phone&&q.id!=='F1'&&!st.done[q.id]&&q.id!==m.def.id);if(restG&&!restO)st.gCnt=st.gNeed;if(st.gCnt>=st.gNeed){st.gPend=1;st.gCnt=0;st.gNeed=2+(Math.random()<.5?1:0);st.gWait=16}}st.money+=m.def.pay;st.done[m.def.id]=1;{const rg=MS.some(q=>q.giver==='g'&&!st.done[q.id]),ro=MS.some(q=>!q.phone&&q.id!=='F1'&&!st.done[q.id]);if(rg&&!ro){st.gPend=1;st.gWait=16}}endMission();sfx('chime');big('MISSIONE COMPIUTA','+$'+m.def.pay.toLocaleString('it-IT'),3);
+function passM(){const m=st.m;if(m.def.giver==='g'){st.gAt=nDone();st.gNeed=2+(Math.random()<.5?1:0)}st.gcool[m.def.giver]=13;if(m.def.giver!=='g'){st.gCnt=(st.gCnt||0)+1;if(!st.gNeed)st.gNeed=2+(Math.random()<.5?1:0);const restG=MS.some(q=>q.giver==='g'&&!st.done[q.id]),restO=MS.some(q=>!q.phone&&q.id!=='F1'&&!st.done[q.id]&&q.id!==m.def.id);if(restG&&!restO)st.gCnt=st.gNeed;if(st.gCnt>=st.gNeed){st.gPend=1;st.gCnt=0;st.gNeed=2+(Math.random()<.5?1:0);st.gWait=16}}st.money+=m.def.pay;st.done[m.def.id]=1;{const rg=MS.some(q=>q.giver==='g'&&!st.done[q.id]),ro=MS.some(q=>!q.phone&&q.id!=='F1'&&!st.done[q.id]);if(rg&&!ro){st.gPend=1;st.gWait=16}}endMission();sfx('chime');big('MISSIONE COMPIUTA','+$'+m.def.pay.toLocaleString('it-IT'),3);
  if(m.def.id==='F1'){st.finale=1;setTimeout(showEpilogue,600)}else setTimeout(()=>phone(m.def.who,m.def.outro,9),3200);
  if(!avail().length&&!st.won){st.won=true;setTimeout(()=>big('IL TITANO È TUO','Storia completata. Gira libero per San Marino.',6),12500)}save()}
 function failM(why,silent){if(!st.m)return;endMission();if(!silent){big('MISSIONE FALLITA',why,3);sfx('fail')}}
@@ -839,8 +839,10 @@ function updMission(dt){const o=pp(),m=st.m;
   if(s.rig){m.bomb=player.car;player.car.bomb=1;player.car.target=true;popup(o.x,o.y-18,'AUTOBOMBA PRONTA','#ff5a5a');sfx('door')}
   m.i++;if(m.i>=m.def.steps.length)passM();else{sfx('chime');stepStart()}}}
 const RIMINI=['Ciao. Ma quando passi a Rimini a trovarmi?','Ehi. Sono a Rimini, il mare è lì, la piadina pure. Tu quando vieni?','Pronto? Ti sto aspettando a Rimini da settimane. Il divano è pronto.','Ciao. Rimini, lungomare, birra. Quando? Dimmi un giorno.','Oh. Senti, ma tu a Rimini ci passi o no? Sono quindici minuti di macchina.','Ciao. Ho comprato un disco nuovo, si ascolta solo dal vivo, cioè a casa mia, a Rimini. Quando passi?'];
-function gDue(){const gd=MS.filter(q=>q.giver==='g'&&st.done[q.id]).length;if(gd>=3)return false;const nd=MS.filter(q=>!q.phone&&st.done[q.id]).length,restO=MS.some(q=>!q.phone&&q.id!=='F1'&&!st.done[q.id]);return nd>=[2,5,8][gd]||!restO}
-function gCall(){const ask=RIMINI[Math.random()*RIMINI.length|0];const def=MS.find(m=>m.giver==='g'&&!st.done[m.id]&&m.req.every(r=>st.done[r]));
+const nDone=()=>MS.filter(q=>!q.phone&&st.done[q.id]).length;
+function gDue(){const gd=MS.filter(q=>q.giver==='g'&&st.done[q.id]).length;if(gd>=3)return false;const restO=MS.some(q=>!q.phone&&q.id!=='F1'&&!st.done[q.id]);if(!restO)return true;
+ if(gd===0)return nDone()>=2;if(st.gAt==null)st.gAt=nDone();return nDone()-st.gAt>=(st.gNeed||2)}
+function gCall(){const gd=MS.filter(q=>q.giver==='g'&&st.done[q.id]).length,ask=RIMINI[gd%RIMINI.length];const def=MS.find(m=>m.giver==='g'&&!st.done[m.id]&&m.req.every(r=>st.done[r]));
  if(def){def.introNow=def.noRimini?def.intro:ask+' Intanto però mi serve un favore. '+def.intro;startMission(def)}else phone('G',ask);save()}
 function target(){const m=st.m;if(!m){const a=givers();if(!a.length)return null;const o=pp();a.sort((p,q)=>hyp(ctrT(...p.gpos)[0]-o.x,ctrT(...p.gpos)[1]-o.y)-hyp(ctrT(...q.gpos)[0]-o.x,ctrT(...q.gpos)[1]-o.y));return ctrT(...a[0].gpos)}
  const s=m.def.steps[m.i];if(s.collect){if(!m.items||!m.items.length)return null;const o=pp();let b=null,bd=1e9;for(const it of m.items){const [x,y]=ctrT(...it),d=hyp(x-o.x,y-o.y);if(d<bd){bd=d;b=[x,y]}}return b}if(s.meetG&&m.vip)return [m.vip.x,m.vip.y];if(s.grab)return m.car?[m.car.x,m.car.y]:null;if(s.destroy!=null){const o=m.structs[s.destroy];return [o.x,o.y]}if(s.boss)return m.boss?[m.boss.x,m.boss.y]:null;if(s.detonate)return null;if(s.spray||s.lose){const o=pp();let b=null,bd=1e9;for(const g of SPRAY){const [x,y]=ctrT(g.x,g.y),d=hyp(x-o.x,y-o.y);if(d<bd){bd=d;b=[x,y]}}return b}if(s.pick)return m.vip?[m.vip.x,m.vip.y]:null;return ctrT(...(s.at?L[s.at]:L[s.goto]))}
@@ -1165,7 +1167,7 @@ $('epiX').addEventListener('click',()=>{$('epi').classList.remove('on','fade');s
 $('shopX').addEventListener('click',closeShop);$('shopL').addEventListener('click',e=>{const b=e.target.closest('button[data-ty]');if(b)buy(b.dataset.ty)});
 $('bSave').addEventListener('click',()=>{if(!running||st.over)return;if(st.wanted>0){big('NON ORA','Con la polizia alle calcagna non si salva',2);return}const ok=save(true,true);big(ok?'PARTITA SALVATA':'SALVATAGGIO FALLITO',ok?(st.m?'La missione in corso ripartirà da capo':'Riprendi da qui quando vuoi'):'Il browser non permette di salvare',2);sfx('chime')});$('mRes').addEventListener('click',toggleMenu);
 $('mAud').addEventListener('click',()=>{muted=!muted;$('mAud').textContent='AUDIO: '+(muted?'NO':'SÌ')});
-$('mNew').addEventListener('click',()=>{st.money=0;st.done={};st.won=false;st.wanted=0;if(st.m)failM('',true);try{localStorage.removeItem('titano97b')}catch(e){}saved=null;save();spawnStart();toggleMenu();intro()});
+$('mNew').addEventListener('click',()=>{st.money=0;st.done={};st.won=false;st.gAt=null;st.gNeed=2;st.wanted=0;if(st.m)failM('',true);try{localStorage.removeItem('titano97b')}catch(e){}saved=null;save();spawnStart();toggleMenu();intro()});
 function spawnStart(){if(!saved||!saved.pos){const p=ctrT(...(L.start||L.dogF));if(player.car){player.car.mode='park';player.car=null}player.x=cam.x=p[0];player.y=cam.y=p[1];player.hp=100;if(L.arch){player.a=Math.atan2(L.arch.y-p[1],L.arch.x-p[0]);cam.x=L.arch.x;cam.y=L.arch.y}return}if(saved&&saved.pos){const sv=saved;saved=null;player.car=null;player.x=cam.x=sv.pos[0];player.y=cam.y=sv.pos[1];player.hp=100;if(sv.car&&CT[sv.car.type]){const c=mkCar(sv.car.type,sv.pos[0],sv.pos[1],sv.car.a,'player',sv.car.col);c.hp=Math.max(40,sv.car.hp||100);c.bought=sv.car.bought||0;if(c.bought)c.mh=HP_BUY;c.hp=Math.min(c.hp,c.mh);cars.push(c);player.car=c}else if(solidF(player.x,player.y)){const t=snap([player.x/TS,player.y/TS],onCurb,30);[player.x,player.y]=ctrT(...t);cam.x=player.x;cam.y=player.y}return}const p=ctrT(...L.dogF);if(player.car){player.car.mode='park';player.car=null}player.x=cam.x=p[0];player.y=cam.y=p[1];player.hp=100}
 function intro(){phone('SIMON','Pronto? Fratm\', sei tu?! Sei tornato dall\'Abruzzo? Senza lavoro e senza morosa... dai, che ti sistemo io. Prendi una macchina, una qualsiasi, e vieni da me: abito vicino all\'Ospedale di Stato.',12)}
 
